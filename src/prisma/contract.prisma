@@ -1,21 +1,37 @@
 // use prisma-8
 
-model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+model Category {
+  id          String    @id @onCreate(uuid(7))
+  name        String
+  slug        String    @unique
+  description String?
+  imageUrl    String?
+  products    Product[]
+  createdAt   DateTime  @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+model Product {
+  id                 String         @id @onCreate(uuid(7))
+  name               String
+  slug               String         @unique
+  description        String?
+  basePrice          NumericString(10, 2)
+  discountPercentage Int            @default(0)
+  stock              Int            @default(0)
+  isActive           Boolean        @default(true)
+  categoryId         String
+  category           Category       @relation(fields: [categoryId], references: [id])
+  images             ProductImage[]
+  createdAt          DateTime       @default(now()) @onCreate(now())
+  updatedAt          temporal.UpdatedAt
+}
+
+model ProductImage {
+  id        String  @id @onCreate(uuid(7))
+  imageUrl  String
+  alt       String?
+  isPrimary Boolean @default(false)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
 }
