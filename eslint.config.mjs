@@ -32,6 +32,7 @@ const eslintConfig = defineConfig([
     'next-env.d.ts',
     'src/prisma/contract.d.ts',
     'src/prisma/contract.json',
+    'migrations/**',
     '.agents/**',
     '.claude/**',
     '.cursor/**',
