@@ -32,10 +32,19 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
-# vercel
+# prisma agent skills (regenerado por `prisma skills sync` no postinstall)
+.agents/
+.claude/
+.cursor/
+.devin/
+
 .vercel
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+node_modules/
+dist/
+.env
