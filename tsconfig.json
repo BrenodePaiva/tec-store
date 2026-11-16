@@ -24,6 +24,7 @@
     "types": ["node"]
   },
   "include": [
+    "env.d.ts",
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
