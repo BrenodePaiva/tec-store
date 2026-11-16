@@ -10,9 +10,7 @@
     "lint:fix": "eslint --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky",
-    "postinstall": "prisma skills sync || exit 0",
-    "contract:emit": "prisma contract emit"
+    "prepare": "husky"
   },
   "lint-staged": {
     "*.{ts,tsx,mjs,js,jsx}": [
@@ -25,13 +23,16 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@prisma/orm-postgres": "^8.0.0-rc.23",
+    "@better-auth/prisma-adapter": "^1.7.25",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@prisma/extension-accelerate": "^3.0.1",
+    "better-auth": "^1.7.25",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "dotenv": "^18.0.10",
     "lucide-react": "^1.72.0",
     "next": "16.4.6",
-    "postgres": "^4.1.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "shadcn": "^4.23.0",
@@ -40,7 +41,6 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
-    "@prisma/cli-engine": "^0.9.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -53,7 +53,7 @@
     "lint-staged": "^17.6.0",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "prisma": "^8.0.0-rc.33",
+    "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

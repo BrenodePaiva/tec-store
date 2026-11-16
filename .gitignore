@@ -40,6 +40,9 @@ yarn-error.log*
 .cursor/
 .devin/
 
+# prisma client gerado
+src/generated/
+
 .vercel
 
 # typescript
