@@ -1,16 +1,32 @@
+'use client';
+import { useState } from 'react';
+
 import Link from 'next/link';
 
 import {
   HomeIcon,
   ListOrderedIcon,
+  Loader2Icon,
   LogInIcon,
+  LogOutIcon,
   MenuIcon,
   PercentIcon,
   ShoppingCartIcon,
 } from 'lucide-react';
 
+import { useSession, signIn, signOut } from '@/lib/auth-client';
+
+import { Avatar, AvatarFallback, AvatarImage } from './avatar';
 import { Button } from './button';
 import { Card } from './card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from './dropdown-menu';
 import {
   Sheet,
   SheetContent,
@@ -20,7 +36,39 @@ import {
   SheetTrigger,
 } from './sheet';
 
+const getInitials = (name: string) =>
+  name
+    .split(' ')
+    .map((part) => part[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
 const Header = () => {
+  const { data: session, isPending } = useSession();
+  const user = session?.user;
+
+  const [isAuthPending, setIsAuthPending] = useState(false);
+
+  const handleLogin = async () => {
+    try {
+      setIsAuthPending(true);
+      await signIn.social({ provider: 'google', callbackURL: '/' });
+    } finally {
+      setIsAuthPending(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      setIsAuthPending(true);
+      await signOut();
+    } finally {
+      setIsAuthPending(false);
+    }
+  };
+
   return (
     <Card className="sticky top-0 z-40 flex-row items-center justify-between gap-2 rounded-none px-4 py-3 sm:px-6 md:px-8">
       <Sheet>
@@ -45,10 +93,50 @@ const Header = () => {
           </SheetHeader>
 
           <nav className="mt-2 flex flex-col gap-2">
-            <Button variant="outline" className="h-11 w-full justify-start">
-              <LogInIcon size={16} />
-              Fazer login
-            </Button>
+            {isPending ? (
+              <div className="bg-muted h-11 w-full animate-pulse rounded-lg" />
+            ) : user ? (
+              <>
+                <div className="flex items-center gap-3 rounded-lg px-1 py-1">
+                  <Avatar>
+                    {user.image && <AvatarImage src={user.image} alt={user.name} />}
+                    <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{user.name}</p>
+                    <p className="text-muted-foreground truncate text-xs">{user.email}</p>
+                  </div>
+                </div>
+
+                <Button
+                  variant="outline"
+                  className="h-11 w-full justify-start"
+                  disabled={isAuthPending}
+                  onClick={handleLogout}
+                >
+                  {isAuthPending ? (
+                    <Loader2Icon size={16} className="animate-spin" />
+                  ) : (
+                    <LogOutIcon size={16} />
+                  )}
+                  Sair
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="outline"
+                className="h-11 w-full justify-start"
+                disabled={isAuthPending}
+                onClick={handleLogin}
+              >
+                {isAuthPending ? (
+                  <Loader2Icon size={16} className="animate-spin" />
+                ) : (
+                  <LogInIcon size={16} />
+                )}
+                Fazer login
+              </Button>
+            )}
 
             <Button variant="outline" className="h-11 w-full justify-start">
               <HomeIcon size={16} />
@@ -76,15 +164,50 @@ const Header = () => {
 
       <div className="flex items-center gap-2">
         <div className="hidden md:inline-flex">
-          <Button variant="outline">
-            <LogInIcon size={16} />
-            Fazer login
-          </Button>
+          {isPending ? (
+            <div className="bg-muted size-8 animate-pulse rounded-full" />
+          ) : user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label="Abrir menu do usuário"
+                className="focus-visible:ring-ring/50 rounded-full outline-none focus-visible:ring-3"
+              >
+                <Avatar>
+                  {user.image && <AvatarImage src={user.image} alt={user.name} />}
+                  <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                </Avatar>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel className="text-foreground text-sm font-medium">
+                  {user.name}
+                  <span className="text-muted-foreground block text-xs font-normal">
+                    {user.email}
+                  </span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem disabled={isAuthPending} onClick={handleLogout}>
+                  {isAuthPending ? <Loader2Icon className="animate-spin" /> : <LogOutIcon />}
+                  Sair
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <>
+              <Button variant="outline" disabled={isAuthPending} onClick={handleLogin}>
+                {isAuthPending ? (
+                  <Loader2Icon size={16} className="animate-spin" />
+                ) : (
+                  <LogInIcon size={16} />
+                )}
+                Fazer login
+              </Button>
 
-          <Button variant="outline">
-            <PercentIcon size={16} />
-            Ofertas
-          </Button>
+              <Button variant="outline">
+                <PercentIcon size={16} />
+                Ofertas
+              </Button>
+            </>
+          )}
         </div>
 
         <Button size="icon" variant="outline" aria-label="Abrir carrinho">
