@@ -1,5 +1,6 @@
 import Image from 'next/image';
 
+import { Badge } from '@/components/ui/badge';
 import type { ProductWithImages } from '@/lib/product';
 import { computeDiscountedPrice, formatPrice } from '@/lib/product';
 import { cn } from '@/lib/utils';
@@ -34,9 +35,7 @@ const ProductItem = ({
           />
         )}
         {hasDiscount && (
-          <span className="bg-primary text-primary-foreground absolute top-2 left-2 rounded-full px-2 py-0.5 text-xs font-semibold">
-            -{product.discountPercentage}%
-          </span>
+          <Badge className="absolute top-2 left-2">-{product.discountPercentage}%</Badge>
         )}
       </div>
 
