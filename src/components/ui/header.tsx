@@ -70,7 +70,7 @@ const Header = () => {
   };
 
   return (
-    <Card className="sticky top-0 z-40 flex-row items-center justify-between gap-2 rounded-none px-4 py-3 sm:px-6 md:px-8">
+    <Card className="sticky top-0 z-40 flex-row items-center justify-between gap-2 rounded-none px-4 py-6 sm:px-6 md:px-8">
       <Sheet>
         <SheetTrigger
           render={
