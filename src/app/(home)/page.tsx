@@ -2,7 +2,9 @@ import { cacheLife } from 'next/cache';
 import Image from 'next/image';
 
 import CategorySection from '@/app/(home)/components/category-section';
+import DiscountSection from '@/app/(home)/components/discount-section';
 import { prisma } from '@/lib/prisma';
+import { toProductWithImages } from '@/lib/product';
 
 const getCategories = async () => {
   'use cache';
@@ -10,8 +12,24 @@ const getCategories = async () => {
   return prisma.category.findMany({ orderBy: { name: 'asc' } });
 };
 
+const getDiscountedProducts = async () => {
+  'use cache';
+  cacheLife('hours');
+  const products = await prisma.product.findMany({
+    where: { discountPercentage: { gt: 0 }, isActive: true },
+    orderBy: { discountPercentage: 'desc' },
+    take: 8,
+    include: { images: true },
+  });
+
+  return products.map(toProductWithImages);
+};
+
 const Home = async () => {
-  const [categories] = await Promise.all([getCategories()]);
+  const [categories, discountedProducts] = await Promise.all([
+    getCategories(),
+    getDiscountedProducts(),
+  ]);
 
   return (
     <div className="flex flex-col gap-12 py-8 md:gap-16 md:py-12">
@@ -25,6 +43,8 @@ const Home = async () => {
       />
 
       <CategorySection categories={categories} />
+
+      <DiscountSection products={discountedProducts} />
     </div>
   );
 };
