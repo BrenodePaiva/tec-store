@@ -4,6 +4,7 @@ import { Geist_Mono, Inter } from 'next/font/google';
 import './globals.css';
 import Footer from '@/components/ui/footer';
 import Header from '@/components/ui/header';
+import { getCategories } from '@/lib/categories';
 
 const inter = Inter({
   variable: '--font-inter',
@@ -20,13 +21,15 @@ export const metadata: Metadata = {
   description: 'Sua loja de periféricos e eletrônicos',
 };
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default async function RootLayout({ children }: LayoutProps<'/'>) {
+  const categories = await getCategories();
+
   return (
     <html lang="pt-BR" className={`${inter.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <Header />
+        <Header categories={categories} />
         <main className="flex-1">{children}</main>
-        <Footer />
+        <Footer categories={categories} />
       </body>
     </html>
   );

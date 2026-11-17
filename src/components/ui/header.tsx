@@ -4,8 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 
 import {
+  ChevronDownIcon,
   HomeIcon,
-  ListOrderedIcon,
   Loader2Icon,
   LogInIcon,
   LogOutIcon,
@@ -14,7 +14,9 @@ import {
   ShoppingCartIcon,
 } from 'lucide-react';
 
+import type { Category } from '@/generated/prisma/client';
 import { useSession, signIn, signOut } from '@/lib/auth-client';
+import { CategoryIcon } from '@/lib/category-icons';
 
 import { Avatar, AvatarFallback, AvatarImage } from './avatar';
 import { Button } from './button';
@@ -45,7 +47,11 @@ const getInitials = (name: string) =>
     .join('')
     .toUpperCase();
 
-const Header = () => {
+type HeaderProps = {
+  categories: Category[];
+};
+
+const Header = ({ categories }: HeaderProps) => {
   const { data: session, isPending } = useSession();
   const user = session?.user;
 
@@ -138,20 +144,35 @@ const Header = () => {
               </Button>
             )}
 
-            <Button variant="outline" className="h-11 w-full justify-start">
+            <Button
+              variant="outline"
+              className="h-11 w-full justify-start"
+              render={<Link href="/" />}
+            >
               <HomeIcon size={16} />
               Início
             </Button>
 
-            <Button variant="outline" className="h-11 w-full justify-start">
+            <Button
+              variant="outline"
+              className="h-11 w-full justify-start"
+              render={<Link href="/#ofertas" />}
+            >
               <PercentIcon size={16} />
               Ofertas
             </Button>
 
-            <Button variant="outline" className="h-11 w-full justify-start">
-              <ListOrderedIcon size={16} />
-              Catálogo
-            </Button>
+            {categories.map((category) => (
+              <Button
+                key={category.id}
+                variant="outline"
+                className="h-11 w-full justify-start"
+                render={<Link href={`/categoria/${category.slug}`} />}
+              >
+                <CategoryIcon slug={category.slug} />
+                {category.name}
+              </Button>
+            ))}
           </nav>
         </SheetContent>
       </Sheet>
@@ -192,22 +213,43 @@ const Header = () => {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <>
-              <Button variant="outline" disabled={isAuthPending} onClick={handleLogin}>
-                {isAuthPending ? (
-                  <Loader2Icon size={16} className="animate-spin" />
-                ) : (
-                  <LogInIcon size={16} />
-                )}
-                Fazer login
-              </Button>
-
-              <Button variant="outline">
-                <PercentIcon size={16} />
-                Ofertas
-              </Button>
-            </>
+            <Button variant="outline" disabled={isAuthPending} onClick={handleLogin}>
+              {isAuthPending ? (
+                <Loader2Icon size={16} className="animate-spin" />
+              ) : (
+                <LogInIcon size={16} />
+              )}
+              Fazer login
+            </Button>
           )}
+
+          <Button variant="outline" render={<Link href="/#ofertas" />}>
+            <PercentIcon size={16} />
+            Ofertas
+          </Button>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button variant="outline" aria-label="Abrir menu de categorias">
+                  <ChevronDownIcon size={16} />
+                  Categorias
+                </Button>
+              }
+            />
+            <DropdownMenuContent align="start" className="w-auto min-w-44">
+              {categories.map((category) => (
+                <DropdownMenuItem
+                  key={category.id}
+                  className="cursor-pointer"
+                  render={<Link href={`/categoria/${category.slug}`} />}
+                >
+                  <CategoryIcon slug={category.slug} />
+                  {category.name}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         <Button size="icon" variant="outline" aria-label="Abrir carrinho">

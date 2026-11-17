@@ -1,17 +1,14 @@
 import Link from 'next/link';
 
+import type { Category } from '@/generated/prisma/client';
+
 import CopyrightYear from './copyright-year';
 
-const categoryLinks = [
-  { name: 'Mouses', href: '/#categorias' },
-  { name: 'Teclados', href: '/#categorias' },
-  { name: 'Fones', href: '/#categorias' },
-  { name: 'Mousepads', href: '/#categorias' },
-  { name: 'Monitores', href: '/#categorias' },
-  { name: 'Speakers', href: '/#categorias' },
-];
+type FooterProps = {
+  categories: Category[];
+};
 
-const Footer = () => {
+const Footer = ({ categories }: FooterProps) => {
   return (
     <footer className="bg-background border-border mt-16 border-t">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-10 sm:px-6 md:flex-row md:justify-between md:gap-8 md:py-14">
@@ -27,13 +24,13 @@ const Footer = () => {
         <nav aria-label="Categorias" className="flex flex-col items-center gap-3 md:items-start">
           <h3 className="text-foreground text-sm font-semibold">Categorias</h3>
           <ul className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3 md:flex md:flex-col md:gap-2">
-            {categoryLinks.map((link) => (
-              <li key={link.name}>
+            {categories.map((category) => (
+              <li key={category.id}>
                 <Link
-                  href={link.href}
+                  href={`/categoria/${category.slug}`}
                   className="text-muted-foreground hover:text-foreground text-sm transition-colors"
                 >
-                  {link.name}
+                  {category.name}
                 </Link>
               </li>
             ))}
