@@ -45,6 +45,15 @@ const Home = async () => {
       <CategorySection categories={categories} />
 
       <DiscountSection products={discountedProducts} />
+
+      <Image
+        src="/banner-home-02.png"
+        height={0}
+        width={0}
+        className="h-auto w-full px-5"
+        sizes="100vw"
+        alt="Até 55% de desconto em mouse!"
+      />
     </div>
   );
 };
