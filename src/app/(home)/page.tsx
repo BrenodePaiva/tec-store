@@ -4,14 +4,9 @@ import Image from 'next/image';
 import CategorySection from '@/app/(home)/components/category-section';
 import DiscountSection from '@/app/(home)/components/discount-section';
 import ProductListSection from '@/app/(home)/components/product-list-section';
+import { getCategories } from '@/lib/categories';
 import { prisma } from '@/lib/prisma';
 import { toProductWithImages } from '@/lib/product';
-
-const getCategories = async () => {
-  'use cache';
-  cacheLife('hours');
-  return prisma.category.findMany({ orderBy: { name: 'asc' } });
-};
 
 const getDiscountedProducts = async () => {
   'use cache';
