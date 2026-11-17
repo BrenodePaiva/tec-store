@@ -10,7 +10,7 @@ type CategoryItemProps = {
 
 const CategoryItem = ({ category }: CategoryItemProps) => {
   return (
-    <Link href={`/categoria/${category.slug}`} className="block w-full">
+    <Link href={`/category/${category.slug}`} className="block w-full">
       <Badge
         variant="outline"
         className="flex w-full items-center justify-center gap-2 rounded-lg py-3"

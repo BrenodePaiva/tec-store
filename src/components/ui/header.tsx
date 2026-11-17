@@ -58,7 +58,7 @@ const Header = ({ categories }: HeaderProps) => {
   const user = session?.user;
 
   const pathname = usePathname();
-  const activeCategorySlug = pathname?.startsWith('/categoria/') ? pathname.split('/')[2] : null;
+  const activeCategorySlug = pathname?.startsWith('/category/') ? pathname.split('/')[2] : null;
 
   const [isAuthPending, setIsAuthPending] = useState(false);
 
@@ -175,10 +175,10 @@ const Header = ({ categories }: HeaderProps) => {
                   variant="outline"
                   className={cn(
                     'h-11 w-full justify-start',
-                    isActive && 'bg-muted text-foreground',
+                    isActive && 'bg-muted text-foreground border-primary border',
                   )}
                   aria-current={isActive ? 'page' : undefined}
-                  render={<Link href={`/categoria/${category.slug}`} />}
+                  render={<Link href={`/category/${category.slug}`} />}
                 >
                   <CategoryIcon slug={category.slug} />
                   {category.name}
@@ -257,7 +257,7 @@ const Header = ({ categories }: HeaderProps) => {
                     key={category.id}
                     className={cn('cursor-pointer', isActive && 'bg-muted text-foreground')}
                     aria-current={isActive ? 'page' : undefined}
-                    render={<Link href={`/categoria/${category.slug}`} />}
+                    render={<Link href={`/category/${category.slug}`} />}
                   >
                     <CategoryIcon slug={category.slug} />
                     {category.name}

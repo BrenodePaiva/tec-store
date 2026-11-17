@@ -27,7 +27,7 @@ const Footer = ({ categories }: FooterProps) => {
             {categories.map((category) => (
               <li key={category.id}>
                 <Link
-                  href={`/categoria/${category.slug}`}
+                  href={`/category/${category.slug}`}
                   className="text-muted-foreground hover:text-foreground text-sm transition-colors"
                 >
                   {category.name}

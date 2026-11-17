@@ -15,7 +15,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-}: PageProps<'/categorias/[slug]'>): Promise<Metadata> {
+}: PageProps<'/category/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const category = await getCategoryBySlug(slug);
 
@@ -24,7 +24,7 @@ export async function generateMetadata({
   };
 }
 
-const CategoriaPage = async ({ params }: PageProps<'/categorias/[slug]'>) => {
+const CategoryPage = async ({ params }: PageProps<'/category/[slug]'>) => {
   const { slug } = await params;
   const category = await getCategoryWithProducts(slug);
 
@@ -74,4 +74,4 @@ const CategoriaPage = async ({ params }: PageProps<'/categorias/[slug]'>) => {
   );
 };
 
-export default CategoriaPage;
+export default CategoryPage;
