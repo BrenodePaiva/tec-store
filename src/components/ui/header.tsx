@@ -2,6 +2,7 @@
 import { useState } from 'react';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 import {
   ChevronDownIcon,
@@ -17,6 +18,7 @@ import {
 import type { Category } from '@/generated/prisma/client';
 import { useSession, signIn, signOut } from '@/lib/auth-client';
 import { CategoryIcon } from '@/lib/category-icons';
+import { cn } from '@/lib/utils';
 
 import { Avatar, AvatarFallback, AvatarImage } from './avatar';
 import { Button } from './button';
@@ -54,6 +56,9 @@ type HeaderProps = {
 const Header = ({ categories }: HeaderProps) => {
   const { data: session, isPending } = useSession();
   const user = session?.user;
+
+  const pathname = usePathname();
+  const activeCategorySlug = pathname?.startsWith('/categoria/') ? pathname.split('/')[2] : null;
 
   const [isAuthPending, setIsAuthPending] = useState(false);
 
@@ -162,17 +167,24 @@ const Header = ({ categories }: HeaderProps) => {
               Ofertas
             </Button>
 
-            {categories.map((category) => (
-              <Button
-                key={category.id}
-                variant="outline"
-                className="h-11 w-full justify-start"
-                render={<Link href={`/categoria/${category.slug}`} />}
-              >
-                <CategoryIcon slug={category.slug} />
-                {category.name}
-              </Button>
-            ))}
+            {categories.map((category) => {
+              const isActive = category.slug === activeCategorySlug;
+              return (
+                <Button
+                  key={category.id}
+                  variant="outline"
+                  className={cn(
+                    'h-11 w-full justify-start',
+                    isActive && 'bg-muted text-foreground',
+                  )}
+                  aria-current={isActive ? 'page' : undefined}
+                  render={<Link href={`/categoria/${category.slug}`} />}
+                >
+                  <CategoryIcon slug={category.slug} />
+                  {category.name}
+                </Button>
+              );
+            })}
           </nav>
         </SheetContent>
       </Sheet>
@@ -238,16 +250,20 @@ const Header = ({ categories }: HeaderProps) => {
               }
             />
             <DropdownMenuContent align="start" className="w-auto min-w-44">
-              {categories.map((category) => (
-                <DropdownMenuItem
-                  key={category.id}
-                  className="cursor-pointer"
-                  render={<Link href={`/categoria/${category.slug}`} />}
-                >
-                  <CategoryIcon slug={category.slug} />
-                  {category.name}
-                </DropdownMenuItem>
-              ))}
+              {categories.map((category) => {
+                const isActive = category.slug === activeCategorySlug;
+                return (
+                  <DropdownMenuItem
+                    key={category.id}
+                    className={cn('cursor-pointer', isActive && 'bg-muted text-foreground')}
+                    aria-current={isActive ? 'page' : undefined}
+                    render={<Link href={`/categoria/${category.slug}`} />}
+                  >
+                    <CategoryIcon slug={category.slug} />
+                    {category.name}
+                  </DropdownMenuItem>
+                );
+              })}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
