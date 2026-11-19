@@ -13,8 +13,9 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import ProductItem from '@/components/ui/product-item';
-import { Skeleton } from '@/components/ui/skeleton';
 import { getCategories, getCategoryBySlug, getCategoryWithProducts } from '@/lib/categories';
+
+import { CategorySkeleton } from './components/category-skeleton';
 
 export async function generateStaticParams() {
   const categories = await getCategories();
@@ -85,7 +86,7 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
 
 export default function CategoryPage({ params }: PageProps<'/category/[slug]'>) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full animate-pulse" />}>
+    <Suspense fallback={<CategorySkeleton />}>
       <CategoryContent params={params} />
     </Suspense>
   );
