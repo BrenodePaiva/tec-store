@@ -2,11 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { ChevronRightIcon } from 'lucide-react';
-
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 import ProductItem from '@/components/ui/product-item';
 import { getCategories, getCategoryBySlug, getCategoryWithProducts } from '@/lib/categories';
-import { toProductWithImages } from '@/lib/product';
 
 export async function generateStaticParams() {
   const categories = await getCategories();
@@ -32,21 +37,22 @@ const CategoryPage = async ({ params }: PageProps<'/category/[slug]'>) => {
     notFound();
   }
 
-  const products = category.products.map(toProductWithImages);
+  const products = category.products;
 
   return (
     <div className="flex flex-col gap-8 py-8 md:py-12">
       <header className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <nav
-          aria-label="Trilha de navegação"
-          className="text-muted-foreground mb-2 flex items-center gap-1 text-sm"
-        >
-          <Link href="/" className="hover:text-foreground transition-colors">
-            Início
-          </Link>
-          <ChevronRightIcon size={14} />
-          <span className="text-foreground font-medium">{category.name}</span>
-        </nav>
+        <Breadcrumb aria-label="Trilha de navegação" className="mb-2">
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link href="/" />}>Início</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage className="font-medium">{category.name}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
 
         <h1 className="text-3xl font-bold md:text-4xl">{category.name}</h1>
         {category.description && (
