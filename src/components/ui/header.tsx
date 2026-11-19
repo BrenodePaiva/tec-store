@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 
 import { Avatar, AvatarFallback, AvatarImage } from './avatar';
 import { Button } from './button';
+import { ButtonLink } from './button-link';
 import { Card } from './card';
 import {
   DropdownMenu,
@@ -149,40 +150,32 @@ const Header = ({ categories }: HeaderProps) => {
               </Button>
             )}
 
-            <Button
-              variant="outline"
-              className="h-11 w-full justify-start"
-              render={<Link href="/" />}
-            >
+            <ButtonLink href="/" variant="outline" className="h-11 w-full justify-start">
               <HomeIcon size={16} />
               Início
-            </Button>
+            </ButtonLink>
 
-            <Button
-              variant="outline"
-              className="h-11 w-full justify-start"
-              render={<Link href="/#ofertas" />}
-            >
+            <ButtonLink href="/#ofertas" variant="outline" className="h-11 w-full justify-start">
               <PercentIcon size={16} />
               Ofertas
-            </Button>
+            </ButtonLink>
 
             {categories.map((category) => {
               const isActive = category.slug === activeCategorySlug;
               return (
-                <Button
+                <ButtonLink
                   key={category.id}
+                  href={`/category/${category.slug}`}
                   variant="outline"
                   className={cn(
                     'h-11 w-full justify-start',
                     isActive && 'bg-muted text-foreground border-primary border',
                   )}
                   aria-current={isActive ? 'page' : undefined}
-                  render={<Link href={`/category/${category.slug}`} />}
                 >
                   <CategoryIcon slug={category.slug} />
                   {category.name}
-                </Button>
+                </ButtonLink>
               );
             })}
           </nav>
@@ -235,10 +228,10 @@ const Header = ({ categories }: HeaderProps) => {
             </Button>
           )}
 
-          <Button variant="outline" render={<Link href="/#ofertas" />}>
+          <ButtonLink href="/#ofertas" variant="outline">
             <PercentIcon size={16} />
             Ofertas
-          </Button>
+          </ButtonLink>
 
           <DropdownMenu>
             <DropdownMenuTrigger
