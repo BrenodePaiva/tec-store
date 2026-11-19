@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -11,6 +13,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import ProductItem from '@/components/ui/product-item';
+import { Skeleton } from '@/components/ui/skeleton';
 import { getCategories, getCategoryBySlug, getCategoryWithProducts } from '@/lib/categories';
 
 export async function generateStaticParams() {
@@ -29,7 +32,7 @@ export async function generateMetadata({
   };
 }
 
-const CategoryPage = async ({ params }: PageProps<'/category/[slug]'>) => {
+async function CategoryContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const category = await getCategoryWithProducts(slug);
 
@@ -78,6 +81,12 @@ const CategoryPage = async ({ params }: PageProps<'/category/[slug]'>) => {
       </section>
     </div>
   );
-};
+}
 
-export default CategoryPage;
+export default function CategoryPage({ params }: PageProps<'/category/[slug]'>) {
+  return (
+    <Suspense fallback={<Skeleton className="h-96 w-full animate-pulse" />}>
+      <CategoryContent params={params} />
+    </Suspense>
+  );
+}
