@@ -37,7 +37,7 @@ export function ProductSkeleton({ className }: { className?: string }) {
 
             <div className="mt-auto flex flex-col gap-3 border-t pt-4">
               <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-1/2" />
+              <Skeleton className="h-[59px] w-full rounded-[10px]" />
             </div>
           </div>
         </div>
