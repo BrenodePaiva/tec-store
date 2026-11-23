@@ -19,11 +19,9 @@ const DiscountSection = ({ products }: DiscountSectionProps) => {
 
       <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
         {products.map((product) => (
-          <ProductItem
-            key={product.id}
-            product={product}
-            className="w-48 shrink-0 snap-start sm:w-auto"
-          />
+          <div key={product.id} className="w-48 shrink-0 snap-start sm:w-auto">
+            <ProductItem product={product} />
+          </div>
         ))}
       </div>
     </section>
