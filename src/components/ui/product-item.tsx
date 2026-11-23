@@ -19,10 +19,10 @@ const ProductItem = ({
   const finalPrice = computeDiscountedPrice(product);
 
   return (
-    <Link href={`/product/${product.slug}`} passHref legacyBehavior>
+    <Link href={`/product/${product.slug}`} className="block h-full">
       <div
         className={cn(
-          'bg-card ring-foreground/10 flex cursor-pointer flex-col gap-3 rounded-xl p-3 ring-1',
+          'bg-card ring-foreground/10 flex h-full cursor-pointer flex-col gap-3 rounded-xl p-3 ring-1',
           className,
         )}
       >
