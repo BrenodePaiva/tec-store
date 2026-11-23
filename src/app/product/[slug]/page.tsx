@@ -21,6 +21,7 @@ import { ProductImageGallery } from './components/product-gallery';
 import { ProductSkeleton } from './components/product-skeleton';
 import { RecommendedProducts } from './components/recommended-products';
 import { RecommendedProductsSkeleton } from './components/recommended-products-skeleton';
+import { ShippingBanner } from './components/shipping-banner';
 
 export async function generateStaticParams() {
   const products = await getProducts();
@@ -131,9 +132,10 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
             )}
 
             <div className="mt-auto flex flex-col gap-3 border-t pt-4">
-              <Button disabled={isOutOfStock} className="w-full">
+              <Button disabled={isOutOfStock} className="mb-2 w-full">
                 {isOutOfStock ? 'Esgotado' : 'Adicionar ao carrinho'}
               </Button>
+              <ShippingBanner />
             </div>
           </div>
         </div>
