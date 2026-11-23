@@ -37,3 +37,24 @@ export const getProductWithImages = async (slug: string) => {
   // across the RSC/cache boundary.
   return { ...product, basePrice: Number(product.basePrice) };
 };
+
+export const getRecommendedProducts = async (
+  categoryId: string,
+  excludeSlug: string,
+  limit = 6,
+) => {
+  'use cache';
+  cacheLife('hours');
+  const products = await prisma.product.findMany({
+    where: {
+      isActive: true,
+      categoryId,
+      slug: { not: excludeSlug },
+    },
+    orderBy: { discountPercentage: 'desc' },
+    take: limit,
+    include: { images: true },
+  });
+
+  return products.map(toProductWithImages);
+};
