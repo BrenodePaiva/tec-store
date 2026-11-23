@@ -1,3 +1,4 @@
+import { ProductCardSkeleton } from '@/components/ui/product-card-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
@@ -25,21 +26,6 @@ export function CategorySkeleton({ className }: { className?: string }) {
           ))}
         </div>
       </section>
-    </div>
-  );
-}
-
-function ProductCardSkeleton() {
-  return (
-    <div className="bg-card ring-foreground/10 flex flex-col gap-3 rounded-xl p-3 ring-1">
-      <div className="relative aspect-square w-full">
-        <Skeleton className="absolute inset-0 rounded-xl" />
-      </div>
-      <div className="flex flex-col gap-1">
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-4 w-1/2" />
-        <Skeleton className="h-5 w-1/3" />
-      </div>
     </div>
   );
 }
