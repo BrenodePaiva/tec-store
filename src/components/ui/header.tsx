@@ -62,6 +62,7 @@ const Header = ({ categories }: HeaderProps) => {
   const activeCategorySlug = pathname?.startsWith('/category/') ? pathname.split('/')[2] : null;
 
   const [isAuthPending, setIsAuthPending] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const handleLogin = async () => {
     try {
@@ -83,7 +84,7 @@ const Header = ({ categories }: HeaderProps) => {
 
   return (
     <Card className="sticky top-0 z-40 flex-row items-center justify-between gap-2 rounded-none px-4 py-3 sm:px-6 md:px-8">
-      <Sheet>
+      <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
         <SheetTrigger
           render={
             <Button
@@ -150,12 +151,22 @@ const Header = ({ categories }: HeaderProps) => {
               </Button>
             )}
 
-            <ButtonLink href="/" variant="outline" className="h-11 w-full justify-start">
+            <ButtonLink
+              href="/"
+              variant="outline"
+              className="h-11 w-full justify-start"
+              onClick={() => setIsMenuOpen(false)}
+            >
               <HomeIcon size={16} />
               Início
             </ButtonLink>
 
-            <ButtonLink href="/#ofertas" variant="outline" className="h-11 w-full justify-start">
+            <ButtonLink
+              href="/#ofertas"
+              variant="outline"
+              className="h-11 w-full justify-start"
+              onClick={() => setIsMenuOpen(false)}
+            >
               <PercentIcon size={16} />
               Ofertas
             </ButtonLink>
@@ -172,6 +183,7 @@ const Header = ({ categories }: HeaderProps) => {
                     isActive && 'bg-muted text-foreground border-primary border',
                   )}
                   aria-current={isActive ? 'page' : undefined}
+                  onClick={() => setIsMenuOpen(false)}
                 >
                   <CategoryIcon slug={category.slug} />
                   {category.name}
