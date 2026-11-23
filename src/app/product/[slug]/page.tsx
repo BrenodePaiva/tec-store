@@ -14,12 +14,13 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { Button } from '@/components/ui/button';
-import { ButtonLink } from '@/components/ui/button-link';
 import { computeDiscountedPrice, formatPrice } from '@/lib/product';
 import { getProductWithImages, getProducts } from '@/lib/products';
 
 import { ProductImageGallery } from './components/product-gallery';
 import { ProductSkeleton } from './components/product-skeleton';
+import { RecommendedProducts } from './components/recommended-products';
+import { RecommendedProductsSkeleton } from './components/recommended-products-skeleton';
 
 export async function generateStaticParams() {
   const products = await getProducts();
@@ -133,19 +134,16 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
               <Button disabled={isOutOfStock} className="w-full">
                 {isOutOfStock ? 'Esgotado' : 'Adicionar ao carrinho'}
               </Button>
-              {product.category && (
-                <ButtonLink
-                  href={`/category/${product.category.slug}`}
-                  variant="outline"
-                  className="w-full text-center"
-                >
-                  Voltar à categoria
-                </ButtonLink>
-              )}
             </div>
           </div>
         </div>
       </header>
+
+      {product.category && (
+        <Suspense fallback={<RecommendedProductsSkeleton />}>
+          <RecommendedProducts category={product.category} excludeSlug={product.slug} />
+        </Suspense>
+      )}
     </div>
   );
 }
