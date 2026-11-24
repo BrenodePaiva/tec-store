@@ -6,6 +6,7 @@ import { MinusIcon, PlusIcon, ShoppingCartIcon, Trash2Icon } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Sheet,
   SheetContent,
@@ -24,7 +25,8 @@ type CartSheetProps = {
 };
 
 const CartSheet = ({ className }: CartSheetProps) => {
-  const { items, itemCount, subtotal, removeItem, updateQuantity } = useCart();
+  const { items, itemCount, subtotal, discount, delivery, total, removeItem, updateQuantity } =
+    useCart();
 
   const handleRemove = (productId: string, name: string) => {
     removeItem(productId);
@@ -59,7 +61,7 @@ const CartSheet = ({ className }: CartSheetProps) => {
         <SheetHeader>
           <SheetTitle>Carrinho</SheetTitle>
         </SheetHeader>
-        <div className="flex-1 overflow-y-auto px-4">
+        <ScrollArea className="min-h-0 flex-1 px-4">
           {items.length === 0 ? (
             <p className="text-muted-foreground py-8 text-center text-sm">
               Seu carrinho está vazio.
@@ -111,11 +113,27 @@ const CartSheet = ({ className }: CartSheetProps) => {
               ))}
             </ul>
           )}
-        </div>
+        </ScrollArea>
         <SheetFooter>
-          <div className="flex items-center justify-between text-sm font-medium">
-            <span>Subtotal</span>
-            <span>{formatPrice(subtotal)}</span>
+          <div className="flex flex-col gap-1 text-sm *:py-2.5">
+            <div className="flex items-center justify-between border-t pt-1">
+              <span>Subtotal</span>
+              <span>{formatPrice(subtotal)}</span>
+            </div>
+            {discount > 0 && (
+              <div className="flex items-center justify-between border-t pt-1">
+                <span>Desconto</span>
+                <span className="text-green-600">-{formatPrice(discount)}</span>
+              </div>
+            )}
+            <div className="flex items-center justify-between border-t pt-1">
+              <span>Entrega</span>
+              <span>{delivery > 0 ? formatPrice(delivery) : 'Grátis'}</span>
+            </div>
+            <div className="flex items-center justify-between border-t pt-1 font-medium">
+              <span>Total</span>
+              <span>{formatPrice(total)}</span>
+            </div>
           </div>
           <Button className="w-full" disabled={items.length === 0}>
             Finalizar compra
