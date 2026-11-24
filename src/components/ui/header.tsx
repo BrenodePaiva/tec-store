@@ -12,9 +12,9 @@ import {
   LogOutIcon,
   MenuIcon,
   PercentIcon,
-  ShoppingCartIcon,
 } from 'lucide-react';
 
+import CartSheet from '@/components/cart/cart-sheet';
 import type { Category } from '@/generated/prisma/client';
 import { useSession, signIn, signOut } from '@/lib/auth-client';
 import { CategoryIcon } from '@/lib/category-icons';
@@ -273,9 +273,7 @@ const Header = ({ categories }: HeaderProps) => {
           </DropdownMenu>
         </div>
 
-        <Button size="icon" variant="outline" aria-label="Abrir carrinho">
-          <ShoppingCartIcon />
-        </Button>
+        <CartSheet />
       </div>
     </Card>
   );
