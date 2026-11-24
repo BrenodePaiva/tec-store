@@ -32,6 +32,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './dropdown-menu';
+import { ScrollArea } from './scroll-area';
 import {
   Sheet,
   SheetContent,
@@ -105,92 +106,94 @@ const Header = ({ categories }: HeaderProps) => {
             <SheetDescription>Navegue pela loja</SheetDescription>
           </SheetHeader>
 
-          <nav className="mt-2 flex flex-col gap-2">
-            {isPending ? (
-              <div className="bg-muted h-11 w-full animate-pulse rounded-lg" />
-            ) : user ? (
-              <>
-                <div className="flex items-center gap-3 rounded-lg px-1 py-1">
-                  <Avatar>
-                    {user.image && <AvatarImage src={user.image} alt={user.name} />}
-                    <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{user.name}</p>
-                    <p className="text-muted-foreground truncate text-xs">{user.email}</p>
+          <ScrollArea className="min-h-0 flex-1">
+            <nav className="mt-2 flex flex-col gap-2">
+              {isPending ? (
+                <div className="bg-muted h-11 w-full animate-pulse rounded-lg" />
+              ) : user ? (
+                <>
+                  <div className="flex items-center gap-3 rounded-lg px-1 py-1">
+                    <Avatar>
+                      {user.image && <AvatarImage src={user.image} alt={user.name} />}
+                      <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">{user.name}</p>
+                      <p className="text-muted-foreground truncate text-xs">{user.email}</p>
+                    </div>
                   </div>
-                </div>
 
+                  <Button
+                    variant="outline"
+                    className="h-11 w-full justify-start"
+                    disabled={isAuthPending}
+                    onClick={handleLogout}
+                  >
+                    {isAuthPending ? (
+                      <Loader2Icon size={16} className="animate-spin" />
+                    ) : (
+                      <LogOutIcon size={16} />
+                    )}
+                    Sair
+                  </Button>
+                </>
+              ) : (
                 <Button
                   variant="outline"
                   className="h-11 w-full justify-start"
                   disabled={isAuthPending}
-                  onClick={handleLogout}
+                  onClick={handleLogin}
                 >
                   {isAuthPending ? (
                     <Loader2Icon size={16} className="animate-spin" />
                   ) : (
-                    <LogOutIcon size={16} />
+                    <LogInIcon size={16} />
                   )}
-                  Sair
+                  Fazer login
                 </Button>
-              </>
-            ) : (
-              <Button
+              )}
+
+              <ButtonLink
+                href="/"
                 variant="outline"
                 className="h-11 w-full justify-start"
-                disabled={isAuthPending}
-                onClick={handleLogin}
+                onClick={() => setIsMenuOpen(false)}
               >
-                {isAuthPending ? (
-                  <Loader2Icon size={16} className="animate-spin" />
-                ) : (
-                  <LogInIcon size={16} />
-                )}
-                Fazer login
-              </Button>
-            )}
+                <HomeIcon size={16} />
+                Início
+              </ButtonLink>
 
-            <ButtonLink
-              href="/"
-              variant="outline"
-              className="h-11 w-full justify-start"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              <HomeIcon size={16} />
-              Início
-            </ButtonLink>
+              <ButtonLink
+                href="/#ofertas"
+                variant="outline"
+                className="h-11 w-full justify-start"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <PercentIcon size={16} />
+                Ofertas
+              </ButtonLink>
 
-            <ButtonLink
-              href="/#ofertas"
-              variant="outline"
-              className="h-11 w-full justify-start"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              <PercentIcon size={16} />
-              Ofertas
-            </ButtonLink>
-
-            {categories.map((category) => {
-              const isActive = category.slug === activeCategorySlug;
-              return (
-                <ButtonLink
-                  key={category.id}
-                  href={`/category/${category.slug}`}
-                  variant="outline"
-                  className={cn(
-                    'h-11 w-full justify-start',
-                    isActive && 'bg-muted text-foreground border-primary border',
-                  )}
-                  aria-current={isActive ? 'page' : undefined}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <CategoryIcon slug={category.slug} />
-                  {category.name}
-                </ButtonLink>
-              );
-            })}
-          </nav>
+              {categories.map((category) => {
+                const isActive = category.slug === activeCategorySlug;
+                return (
+                  <ButtonLink
+                    key={category.id}
+                    href={`/category/${category.slug}`}
+                    variant="outline"
+                    className={cn(
+                      'h-11 w-full justify-start',
+                      isActive && 'bg-muted text-foreground border-primary border',
+                    )}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    <CategoryIcon slug={category.slug} />
+                    {category.name}
+                  </ButtonLink>
+                );
+              })}
+            </nav>
+          </ScrollArea>
         </SheetContent>
       </Sheet>
 
