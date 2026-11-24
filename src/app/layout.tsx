@@ -4,6 +4,7 @@ import { Geist_Mono, Inter } from 'next/font/google';
 import './globals.css';
 import Footer from '@/components/ui/footer';
 import Header from '@/components/ui/header';
+import { Toaster } from '@/components/ui/toast';
 import { getCategories } from '@/lib/categories';
 
 const inter = Inter({
@@ -30,6 +31,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
         <Header categories={categories} />
         <main className="flex-1">{children}</main>
         <Footer categories={categories} />
+        <Toaster />
       </body>
     </html>
   );
