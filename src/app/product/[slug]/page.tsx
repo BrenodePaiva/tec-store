@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import AddToCartButton from '@/components/cart/add-to-cart-button';
 import { Badge } from '@/components/ui/badge';
 import {
   Breadcrumb,
@@ -13,7 +14,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
-import { Button } from '@/components/ui/button';
 import { computeDiscountedPrice, formatPrice } from '@/lib/product';
 import { getProductWithImages, getProducts } from '@/lib/products';
 
@@ -132,9 +132,19 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
             )}
 
             <div className="mt-auto flex flex-col gap-3 border-t pt-4">
-              <Button disabled={isOutOfStock} className="mb-2 w-full">
-                {isOutOfStock ? 'Esgotado' : 'Adicionar ao carrinho'}
-              </Button>
+              <AddToCartButton
+                product={{
+                  id: product.id,
+                  slug: product.slug,
+                  name: product.name,
+                  imageUrl:
+                    (product.images.find((image) => image.isPrimary) ?? product.images[0])
+                      ?.imageUrl ?? null,
+                  unitPrice: finalPrice,
+                  stock: product.stock,
+                }}
+                disabled={isOutOfStock}
+              />
               <ShippingBanner />
             </div>
           </div>
