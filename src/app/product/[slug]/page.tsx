@@ -124,6 +124,10 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
               </Badge>
             ) : null}
 
+            {product.stock > 0 && (
+              <p className="text-muted-foreground text-sm">{product.stock} Disponível</p>
+            )}
+
             {product.description && (
               <div className="mt-4">
                 <h2 className="text-foreground text-sm font-semibold">Descrição</h2>
@@ -141,6 +145,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
                     (product.images.find((image) => image.isPrimary) ?? product.images[0])
                       ?.imageUrl ?? null,
                   unitPrice: finalPrice,
+                  basePrice: basePrice,
                   stock: product.stock,
                 }}
                 disabled={isOutOfStock}
