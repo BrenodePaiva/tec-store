@@ -11,6 +11,7 @@ export type CartItem = {
   name: string;
   imageUrl: string | null;
   unitPrice: number;
+  basePrice: number;
   quantity: number;
 };
 
@@ -20,6 +21,7 @@ export type AddToCartInput = {
   name: string;
   imageUrl?: string | null;
   unitPrice: number;
+  basePrice?: number;
   stock?: number;
 };
 
@@ -39,7 +41,12 @@ function loadFromStorage(): CartState {
     if (!raw) return emptyState;
     const parsed = JSON.parse(raw) as CartState;
     if (!parsed || !Array.isArray(parsed.items)) return emptyState;
-    return { items: parsed.items };
+    return {
+      items: parsed.items.map((item) => ({
+        ...item,
+        basePrice: typeof item.basePrice === 'number' ? item.basePrice : item.unitPrice,
+      })),
+    };
   } catch {
     return emptyState;
   }
@@ -115,6 +122,7 @@ export function addItem(input: AddToCartInput, quantity = 1) {
         name: input.name,
         imageUrl: input.imageUrl ?? null,
         unitPrice: input.unitPrice,
+        basePrice: input.basePrice ?? input.unitPrice,
         quantity: qty,
       },
     ],
@@ -142,11 +150,23 @@ export function clearCart() {
 export function useCart() {
   const cart = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const itemCount = cart.items.reduce((acc, item) => acc + item.quantity, 0);
-  const subtotal = cart.items.reduce((acc, item) => acc + item.unitPrice * item.quantity, 0);
+  const subtotal = cart.items.reduce(
+    (acc, item) => acc + (item.basePrice ?? item.unitPrice) * item.quantity,
+    0,
+  );
+  const discount = cart.items.reduce(
+    (acc, item) => acc + ((item.basePrice ?? item.unitPrice) - item.unitPrice) * item.quantity,
+    0,
+  );
+  const delivery = 0;
+  const total = subtotal - discount + delivery;
   return {
     items: cart.items,
     itemCount,
     subtotal,
+    discount,
+    delivery,
+    total,
     addItem,
     removeItem,
     updateQuantity,
@@ -162,6 +182,7 @@ export function productToAddInput(product: ProductWithImages) {
     name: product.name,
     imageUrl: primaryImage?.imageUrl ?? null,
     unitPrice: computeDiscountedPrice(product),
+    basePrice: Number(product.basePrice),
     stock: product.stock,
   };
 }
