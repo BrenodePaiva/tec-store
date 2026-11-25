@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 
+import { syncAllProductsToStripe } from '@/actions/stripe-sync';
+
 import { PrismaClient } from '../src/generated/prisma/client';
 
 const prisma = new PrismaClient({
@@ -522,6 +524,9 @@ async function main() {
       });
     }
   }
+  console.log('Sincronizando com Stripe...');
+  const results = await syncAllProductsToStripe();
+  console.log(`${results.length} produtos sincronizados`);
 
   console.log('Seed completed successfully');
 }
