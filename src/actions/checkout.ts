@@ -69,12 +69,20 @@ export async function createCheckoutSession(data: {
     };
   });
 
-  // Calcula total para o Order
-  const totalAmount = data.items.reduce((sum, item) => {
+  // Monta itens enriquecidos com preço unitário e desconto no momento da compra
+  const orderItems = data.items.map((item) => {
     const product = productMap.get(item.productId)!;
     const finalPrice = Number(product.basePrice) * (1 - product.discountPercentage / 100);
-    return sum + Math.round(finalPrice * 100) * item.quantity;
-  }, 0);
+    return {
+      productId: item.productId,
+      quantity: item.quantity,
+      unitPrice: Math.round(finalPrice * 100),
+      discountPercentage: product.discountPercentage,
+    };
+  });
+
+  // Calcula total para o Order
+  const totalAmount = orderItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 
   const order = await prisma.order.create({
     data: {
@@ -83,7 +91,7 @@ export async function createCheckoutSession(data: {
       amount: totalAmount,
       currency: 'brl',
       status: 'PENDING',
-      metadata: { items: data.items },
+      metadata: { items: orderItems },
     },
   });
 
@@ -97,6 +105,14 @@ export async function createCheckoutSession(data: {
     metadata: {
       orderId: order.id,
       userId: session.user.id,
+    },
+    // Propaga o orderId ao PaymentIntent para que os eventos
+    // `payment_intent.*` consigam localizar o pedido com segurança.
+    payment_intent_data: {
+      metadata: {
+        orderId: order.id,
+        userId: session.user.id,
+      },
     },
   });
 
