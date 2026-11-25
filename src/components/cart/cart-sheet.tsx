@@ -1,9 +1,12 @@
 'use client';
 
+import { useState } from 'react';
+
 import Image from 'next/image';
 
 import { MinusIcon, PlusIcon, ShoppingCartIcon, Trash2Icon } from 'lucide-react';
 
+import { createCheckoutSession } from '@/actions/checkout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -16,6 +19,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { toast } from '@/components/ui/toast';
+import { useSession, signIn } from '@/lib/auth-client';
 import { useCart } from '@/lib/cart';
 import { formatPrice } from '@/lib/product';
 import { cn } from '@/lib/utils';
@@ -25,8 +29,10 @@ type CartSheetProps = {
 };
 
 const CartSheet = ({ className }: CartSheetProps) => {
+  const { data: session } = useSession();
   const { items, itemCount, subtotal, discount, delivery, total, removeItem, updateQuantity } =
     useCart();
+  const [loading, setLoading] = useState(false);
 
   const handleRemove = (productId: string, name: string) => {
     removeItem(productId);
@@ -36,6 +42,53 @@ const CartSheet = ({ className }: CartSheetProps) => {
       type: 'info',
       timeout: 2000,
     });
+  };
+
+  const handleCheckout = async () => {
+    if (items.length === 0) return;
+
+    if (!session?.user) {
+      toast.add({
+        title: 'Faça login para finalizar a compra',
+        description: 'Entre com sua conta Google para continuar.',
+        type: 'info',
+        timeout: 3000,
+      });
+      try {
+        await signIn.social({ provider: 'google', callbackURL: window.location.href });
+      } catch (err) {
+        console.error(err);
+      }
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const checkoutItems = items.map((item) => ({
+        productId: item.productId,
+        quantity: item.quantity,
+      }));
+
+      const { url } = await createCheckoutSession({
+        items: checkoutItems,
+        successUrl: `${window.location.origin}/checkout/success`,
+        cancelUrl: `${window.location.origin}/checkout/cancel`,
+      });
+
+      if (url) {
+        window.location.href = url;
+      }
+    } catch (err) {
+      toast.add({
+        title: 'Erro ao criar checkout',
+        description: 'Tente novamente em instantes.',
+        type: 'error',
+        timeout: 4000,
+      });
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -135,8 +188,12 @@ const CartSheet = ({ className }: CartSheetProps) => {
               <span>{formatPrice(total)}</span>
             </div>
           </div>
-          <Button className="w-full" disabled={items.length === 0}>
-            Finalizar compra
+          <Button
+            className="w-full"
+            disabled={items.length === 0 || loading}
+            onClick={handleCheckout}
+          >
+            {loading ? 'Redirecionando...' : 'Finalizar compra'}
           </Button>
         </SheetFooter>
       </SheetContent>
