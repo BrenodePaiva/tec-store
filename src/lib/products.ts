@@ -38,6 +38,18 @@ export const getProductWithImages = async (slug: string) => {
   return { ...product, basePrice: Number(product.basePrice) };
 };
 
+export const getDiscountedProducts = async () => {
+  'use cache';
+  cacheLife('hours');
+  const products = await prisma.product.findMany({
+    where: { discountPercentage: { gt: 0 }, isActive: true },
+    orderBy: { discountPercentage: 'desc' },
+    include: { images: true },
+  });
+
+  return products.map(toProductWithImages);
+};
+
 export const getRecommendedProducts = async (
   categoryId: string,
   excludeSlug: string,
