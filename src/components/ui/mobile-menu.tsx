@@ -4,7 +4,15 @@ import { useState } from 'react';
 
 import { usePathname } from 'next/navigation';
 
-import { HomeIcon, Loader2Icon, LogInIcon, LogOutIcon, MenuIcon, PercentIcon } from 'lucide-react';
+import {
+  HomeIcon,
+  Loader2Icon,
+  LogInIcon,
+  LogOutIcon,
+  MenuIcon,
+  PercentIcon,
+  ShoppingBagIcon,
+} from 'lucide-react';
 
 import type { Category } from '@/generated/prisma/client';
 import { CategoryIcon } from '@/lib/category-icons';
@@ -127,7 +135,7 @@ const MobileMenu = ({
             </ButtonLink>
 
             <ButtonLink
-              href="/#ofertas"
+              href="/offers"
               variant="outline"
               className="h-11 w-full justify-start"
               onClick={close}
@@ -135,6 +143,18 @@ const MobileMenu = ({
               <PercentIcon size={16} />
               Ofertas
             </ButtonLink>
+
+            {user && (
+              <ButtonLink
+                href="/orders"
+                variant="outline"
+                className="h-11 w-full justify-start"
+                onClick={close}
+              >
+                <ShoppingBagIcon size={16} />
+                Meus pedidos
+              </ButtonLink>
+            )}
 
             {categories.map((category) => {
               const isActive = category.slug === activeCategorySlug;

@@ -3,7 +3,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { ChevronDownIcon, Loader2Icon, LogInIcon, LogOutIcon, PercentIcon } from 'lucide-react';
+import {
+  ChevronDownIcon,
+  Loader2Icon,
+  LogInIcon,
+  LogOutIcon,
+  PercentIcon,
+  ShoppingBagIcon,
+} from 'lucide-react';
 
 import type { Category } from '@/generated/prisma/client';
 import { CategoryIcon } from '@/lib/category-icons';
@@ -62,6 +69,10 @@ const DesktopNav = ({
               <span className="text-muted-foreground block text-xs font-normal">{user.email}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <DropdownMenuItem render={<Link href="/orders" />}>
+              <ShoppingBagIcon />
+              Meus pedidos
+            </DropdownMenuItem>
             <DropdownMenuItem disabled={isAuthPending} onClick={onLogout}>
               {isAuthPending ? <Loader2Icon className="animate-spin" /> : <LogOutIcon />}
               Sair
@@ -79,7 +90,7 @@ const DesktopNav = ({
         </Button>
       )}
 
-      <ButtonLink href="/#ofertas" variant="outline">
+      <ButtonLink href="/offers" variant="outline">
         <PercentIcon size={16} />
         Ofertas
       </ButtonLink>
