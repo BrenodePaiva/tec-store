@@ -168,33 +168,37 @@ const CartSheet = ({ className }: CartSheetProps) => {
           )}
         </ScrollArea>
         <SheetFooter>
-          <div className="flex flex-col gap-1 text-sm *:py-2.5">
-            <div className="flex items-center justify-between border-t pt-1">
-              <span>Subtotal</span>
-              <span>{formatPrice(subtotal)}</span>
-            </div>
-            {discount > 0 && (
-              <div className="flex items-center justify-between border-t pt-1">
-                <span>Desconto</span>
-                <span className="text-green-600">-{formatPrice(discount)}</span>
+          {items.length > 0 && (
+            <>
+              <div className="flex flex-col gap-1 text-sm *:py-2.5">
+                <div className="flex items-center justify-between border-t pt-1">
+                  <span>Subtotal</span>
+                  <span>{formatPrice(subtotal)}</span>
+                </div>
+                {discount > 0 && (
+                  <div className="flex items-center justify-between border-t pt-1">
+                    <span>Desconto</span>
+                    <span className="text-green-600">-{formatPrice(discount)}</span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between border-t pt-1">
+                  <span>Entrega</span>
+                  <span>{delivery > 0 ? formatPrice(delivery) : 'Grátis'}</span>
+                </div>
+                <div className="flex items-center justify-between border-t pt-1 font-medium">
+                  <span>Total</span>
+                  <span>{formatPrice(total)}</span>
+                </div>
               </div>
-            )}
-            <div className="flex items-center justify-between border-t pt-1">
-              <span>Entrega</span>
-              <span>{delivery > 0 ? formatPrice(delivery) : 'Grátis'}</span>
-            </div>
-            <div className="flex items-center justify-between border-t pt-1 font-medium">
-              <span>Total</span>
-              <span>{formatPrice(total)}</span>
-            </div>
-          </div>
-          <Button
-            className="w-full"
-            disabled={items.length === 0 || loading}
-            onClick={handleCheckout}
-          >
-            {loading ? 'Redirecionando...' : 'Finalizar compra'}
-          </Button>
+              <Button
+                className="w-full"
+                disabled={items.length === 0 || loading}
+                onClick={handleCheckout}
+              >
+                {loading ? 'Redirecionando...' : 'Finalizar compra'}
+              </Button>
+            </>
+          )}
         </SheetFooter>
       </SheetContent>
     </Sheet>
