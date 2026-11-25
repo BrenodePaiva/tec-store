@@ -22,18 +22,27 @@ export async function POST(req: NextRequest) {
   try {
     switch (event.type) {
       case 'checkout.session.completed': {
-        const session = event.data.object as Stripe.Checkout.Session;
-        await handleCheckoutCompleted(session);
+        await handleCheckoutCompleted(event.data.object as Stripe.Checkout.Session);
+        break;
+      }
+      case 'checkout.session.async_payment_succeeded': {
+        await handleCheckoutPaid(event.data.object as Stripe.Checkout.Session);
+        break;
+      }
+      case 'checkout.session.async_payment_failed': {
+        await handleCheckoutFailed(event.data.object as Stripe.Checkout.Session);
+        break;
+      }
+      case 'checkout.session.expired': {
+        await handleCheckoutExpired(event.data.object as Stripe.Checkout.Session);
         break;
       }
       case 'payment_intent.succeeded': {
-        const paymentIntent = event.data.object as Stripe.PaymentIntent;
-        await handlePaymentIntentSucceeded(paymentIntent);
+        await handlePaymentIntentSucceeded(event.data.object as Stripe.PaymentIntent);
         break;
       }
       case 'payment_intent.payment_failed': {
-        const paymentIntent = event.data.object as Stripe.PaymentIntent;
-        await handlePaymentFailed(paymentIntent);
+        await handlePaymentFailed(event.data.object as Stripe.PaymentIntent);
         break;
       }
     }
@@ -44,34 +53,91 @@ export async function POST(req: NextRequest) {
   }
 }
 
-async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
-  const orderId = session.metadata?.orderId;
-  if (!orderId) return;
+function getOrderId(metadata: Stripe.Metadata | null): string | undefined {
+  return metadata?.orderId ?? undefined;
+}
 
-  await prisma.order.update({
-    where: { id: orderId },
+function getPaymentIntentId(
+  paymentIntent: string | Stripe.PaymentIntent | null,
+): string | undefined {
+  if (!paymentIntent) return undefined;
+  return typeof paymentIntent === 'string' ? paymentIntent : paymentIntent.id;
+}
+
+async function markOrderPaid(orderId: string, paymentIntentId?: string) {
+  await prisma.order.updateMany({
+    where: { id: orderId, status: { not: 'PAID' } },
     data: {
       status: 'PAID',
-      stripePaymentIntentId: session.payment_intent as string,
+      ...(paymentIntentId ? { stripePaymentIntentId: paymentIntentId } : {}),
     },
   });
 }
 
-async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent) {
-  const order = await prisma.order.findFirst({
-    where: { stripePaymentIntentId: paymentIntent.id },
+async function markOrderFailed(orderId: string) {
+  await prisma.order.updateMany({
+    where: { id: orderId, status: { not: 'PAID' } },
+    data: { status: 'FAILED' },
   });
-  if (order && order.status !== 'PAID') {
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { status: 'PAID' },
-    });
+}
+
+/**
+ * No Pix (e outros métodos assíncronos) a sessão é concluída antes da confirmação
+ * do pagamento (`payment_status: 'unpaid'`). O status só deve mudar quando o
+ * Stripe confirmar o pagamento — via `checkout.session.async_payment_succeeded`.
+ */
+async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
+  if (session.payment_status !== 'paid') return;
+  await handleCheckoutPaid(session);
+}
+
+async function handleCheckoutPaid(session: Stripe.Checkout.Session) {
+  const orderId = getOrderId(session.metadata);
+  if (!orderId) return;
+
+  await markOrderPaid(orderId, getPaymentIntentId(session.payment_intent));
+}
+
+async function handleCheckoutFailed(session: Stripe.Checkout.Session) {
+  const orderId = getOrderId(session.metadata);
+  if (!orderId) return;
+
+  await markOrderFailed(orderId);
+}
+
+async function handleCheckoutExpired(session: Stripe.Checkout.Session) {
+  const orderId = getOrderId(session.metadata);
+  if (!orderId) return;
+
+  await prisma.order.updateMany({
+    where: { id: orderId, status: 'PENDING' },
+    data: { status: 'CANCELED' },
+  });
+}
+
+async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent) {
+  const orderId = getOrderId(paymentIntent.metadata);
+  if (orderId) {
+    await markOrderPaid(orderId, paymentIntent.id);
+    return;
   }
+
+  // Fallback: pedidos criados antes do `orderId` ser propagado ao PaymentIntent.
+  await prisma.order.updateMany({
+    where: { stripePaymentIntentId: paymentIntent.id, status: { not: 'PAID' } },
+    data: { status: 'PAID' },
+  });
 }
 
 async function handlePaymentFailed(paymentIntent: Stripe.PaymentIntent) {
+  const orderId = getOrderId(paymentIntent.metadata);
+  if (orderId) {
+    await markOrderFailed(orderId);
+    return;
+  }
+
   await prisma.order.updateMany({
-    where: { stripePaymentIntentId: paymentIntent.id },
+    where: { stripePaymentIntentId: paymentIntent.id, status: { not: 'PAID' } },
     data: { status: 'FAILED' },
   });
 }
