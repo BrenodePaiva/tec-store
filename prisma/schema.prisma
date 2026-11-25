@@ -28,6 +28,7 @@ model Product {
   discountPercentage Int            @default(0)
   stock              Int            @default(0)
   isActive           Boolean        @default(true)
+  stripePriceId      String?        @map("stripe_price_id")
   categoryId         String
   category           Category       @relation(fields: [categoryId], references: [id])
   images             ProductImage[]
@@ -54,9 +55,54 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  stripeCustomers StripeCustomer[]
+  orders        Order[]
 
   @@unique([email])
   @@map("user")
+}
+
+model StripeCustomer {
+  id              String   @id @default(uuid(7))
+  userId          String   @unique
+  stripeCustomerId String  @unique
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders          Order[]
+
+  @@map("stripe_customers")
+}
+
+model Order {
+  id                    String      @id @default(uuid(7))
+  userId                String
+  stripeCustomerId      String
+  stripeSessionId       String?     @unique
+  stripePaymentIntentId String?     @unique
+  amount                Int
+  currency              String      @default("brl")
+  status                OrderStatus @default(PENDING)
+  metadata              Json?
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  user                  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stripeCustomer        StripeCustomer  @relation(fields: [stripeCustomerId], references: [stripeCustomerId], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([stripeSessionId])
+  @@index([stripePaymentIntentId])
+  @@map("orders")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELED
+  REFUNDED
 }
 
 model Session {
