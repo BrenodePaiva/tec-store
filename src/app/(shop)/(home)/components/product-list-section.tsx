@@ -1,6 +1,6 @@
 import type { ProductWithImages } from '@/lib/product';
 
-import ProductItem from '../../../components/ui/product-item';
+import ProductItem from '../../../../components/ui/product-item';
 
 type ProductListSectionProps = {
   products: ProductWithImages[];

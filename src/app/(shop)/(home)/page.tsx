@@ -1,9 +1,9 @@
 import { cacheLife } from 'next/cache';
 import Image from 'next/image';
 
-import CategorySection from '@/app/(home)/components/category-section';
-import DiscountSection from '@/app/(home)/components/discount-section';
-import ProductListSection from '@/app/(home)/components/product-list-section';
+import CategorySection from '@/app/(shop)/(home)/components/category-section';
+import DiscountSection from '@/app/(shop)/(home)/components/discount-section';
+import ProductListSection from '@/app/(shop)/(home)/components/product-list-section';
 import { getCategories } from '@/lib/categories';
 import { prisma } from '@/lib/prisma';
 import { toProductWithImages } from '@/lib/product';
