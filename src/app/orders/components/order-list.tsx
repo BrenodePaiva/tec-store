@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 import type { UserOrder } from '@/lib/orders';
 import { formatPrice } from '@/lib/product';
 
@@ -39,8 +40,8 @@ export function OrderList({ orders }: { orders: UserOrder[] }) {
       {orders.map((order) => (
         <Card key={order.id} className="overflow-hidden">
           <AccordionItem value={order.id} className="border-0">
-            <AccordionTrigger className="px-4 py-3 hover:no-underline">
-              <div className="flex w-full items-center justify-between gap-4">
+            <AccordionTrigger className="px-1 py-3 hover:no-underline">
+              <div className="flex w-full items-center justify-between gap-4 px-2">
                 <div className="flex flex-col text-left">
                   <span className="font-medium">Pedido #{order.id.slice(-8)}</span>
                   <span className="text-muted-foreground text-xs">
@@ -60,26 +61,30 @@ export function OrderList({ orders }: { orders: UserOrder[] }) {
             <AccordionContent className="px-4 pb-4">
               <ul className="flex flex-col gap-3">
                 {order.items.map((item, index) => (
-                  <li key={index} className="flex items-center gap-3">
-                    {item.imageUrl && (
-                      <Image
-                        src={item.imageUrl}
-                        alt={item.name}
-                        width={48}
-                        height={48}
-                        className="size-12 rounded-md object-cover"
-                      />
-                    )}
-                    <div className="flex-1">
-                      <p className="text-sm font-medium">{item.name}</p>
-                      <p className="text-muted-foreground text-xs">
-                        Qtd: {item.quantity}
-                        {item.discountPercentage > 0 &&
-                          ` · ${item.discountPercentage}% de desconto`}
-                      </p>
-                    </div>
-                    <span className="text-sm font-medium">{formatPrice(item.subtotal)}</span>
-                  </li>
+                  <div key={index}>
+                    <li className="flex items-center gap-3 pb-1">
+                      {item.imageUrl && (
+                        <Image
+                          src={item.imageUrl}
+                          alt={item.name}
+                          width={0}
+                          height={0}
+                          sizes="100vw"
+                          className="size-16 rounded-md object-contain"
+                        />
+                      )}
+                      <div className="flex-1">
+                        <p className="text-sm font-medium">{item.name}</p>
+                        <p className="text-muted-foreground text-xs">
+                          Qtd: {item.quantity}
+                          {item.discountPercentage > 0 &&
+                            ` · ${item.discountPercentage}% de desconto`}
+                        </p>
+                      </div>
+                      <span className="text-sm font-medium">{formatPrice(item.subtotal)}</span>
+                    </li>
+                    <Separator />
+                  </div>
                 ))}
               </ul>
             </AccordionContent>
