@@ -131,7 +131,9 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
             {product.description && (
               <div className="mt-4">
                 <h2 className="text-foreground text-sm font-semibold">Descrição</h2>
-                <p className="text-muted-foreground mt-1 leading-relaxed">{product.description}</p>
+                <p className="text-muted-foreground mt-1 text-justify leading-relaxed hyphens-auto">
+                  {product.description}
+                </p>
               </div>
             )}
 
