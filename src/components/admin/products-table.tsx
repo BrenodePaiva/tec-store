@@ -1,8 +1,9 @@
 import Image from 'next/image';
 
-import { PackageIcon } from 'lucide-react';
+import { PackageIcon, FilterIcon } from 'lucide-react';
 
 import { ProductRowActions } from '@/components/admin/product-row-actions';
+import { ProductsFilters } from '@/components/admin/products-filters';
 import { ProductsPagination } from '@/components/admin/products-pagination';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -17,7 +18,17 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { computeDiscountedPrice, formatPrice } from '@/lib/product';
-import { ADMIN_PRODUCTS_PAGE_SIZE, getAdminProducts, type AdminProduct } from '@/lib/products';
+import {
+  ADMIN_PRODUCTS_PAGE_SIZE,
+  getAdminProducts,
+  getAdminCategoryOptions,
+  type AdminProduct,
+} from '@/lib/products';
+import {
+  parseAdminProductsPage,
+  parseAdminProductFilters,
+  hasActiveFilters,
+} from '@/lib/products-filters';
 import { cn } from '@/lib/utils';
 
 function ProductsTableHead() {
@@ -37,15 +48,23 @@ function ProductsTableHead() {
   );
 }
 
-function ProductsEmptyState() {
+function ProductsEmptyState({ hasFilters }: { hasFilters: boolean }) {
   return (
     <Card className="flex flex-1 items-center justify-center border-dashed">
       <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
-        <PackageIcon className="text-muted-foreground size-8" />
+        {hasFilters ? (
+          <FilterIcon className="text-muted-foreground size-8" />
+        ) : (
+          <PackageIcon className="text-muted-foreground size-8" />
+        )}
 
-        <p className="font-medium">Nenhum produto cadastrado</p>
+        <p className="font-medium">
+          {hasFilters ? 'Nenhum produto encontrado' : 'Nenhum produto cadastrado'}
+        </p>
         <p className="text-muted-foreground max-w-sm text-sm">
-          Os produtos cadastrados aparecerão aqui.
+          {hasFilters
+            ? 'Tente ajustar os filtros ou limpe a busca.'
+            : 'Os produtos cadastrados aparecerão aqui.'}
         </p>
       </CardContent>
     </Card>
@@ -125,30 +144,28 @@ function ProductRow({ product }: { product: AdminProduct }) {
   );
 }
 
-function parsePage(value: string | string[] | undefined) {
-  const raw = Array.isArray(value) ? value[0] : value;
-  const parsed = Number.parseInt(raw ?? '', 10);
-
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
-}
-
 export async function ProductsTable({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const { products, total, page, pageSize, totalPages } = await getAdminProducts({
-    page: parsePage(params.page),
-  });
+  const filters = parseAdminProductFilters(params);
+  const page = parseAdminProductsPage(params);
 
-  if (total === 0) {
-    return <ProductsEmptyState />;
-  }
+  const [productsPage, categories] = await Promise.all([
+    getAdminProducts({ ...filters, page }),
+    getAdminCategoryOptions(),
+  ]);
+
+  const { products, total, page: currentPage, pageSize, totalPages } = productsPage;
+  const filtersActive = hasActiveFilters(filters);
 
   return (
     <>
-      <Card className="py-0">
+      <ProductsFilters categories={categories} />
+
+      <Card className="mt-4 py-0">
         <Table>
           <TableCaption className="sr-only">Lista de produtos</TableCaption>
           <ProductsTableHead />
@@ -161,13 +178,17 @@ export async function ProductsTable({
         </Table>
       </Card>
 
-      <ProductsPagination
-        page={page}
-        pageSize={pageSize}
-        total={total}
-        totalPages={totalPages}
-        searchParams={params}
-      />
+      {total === 0 ? (
+        <ProductsEmptyState hasFilters={filtersActive} />
+      ) : (
+        <ProductsPagination
+          page={currentPage}
+          pageSize={pageSize}
+          total={total}
+          totalPages={totalPages}
+          searchParams={params}
+        />
+      )}
     </>
   );
 }
@@ -175,7 +196,26 @@ export async function ProductsTable({
 export function ProductsTableSkeleton() {
   return (
     <>
-      <Card className="py-0">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+        <div className="min-w-0 flex-1">
+          <div className="relative">
+            <div className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2">
+              <Skeleton className="size-4 rounded" />
+            </div>
+            <Skeleton className="h-8 rounded-lg pr-9 pl-9" />
+          </div>
+        </div>
+
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end sm:gap-3">
+          <Skeleton className="h-8 w-full rounded-lg" />
+          <Skeleton className="h-8 w-36 rounded-lg" />
+          <Skeleton className="h-8 w-36 rounded-lg" />
+        </div>
+
+        <Skeleton className="h-8 w-28 self-end rounded-lg sm:self-auto" />
+      </div>
+
+      <Card className="mt-4 py-0">
         <Table>
           <TableCaption className="sr-only">Carregando produtos</TableCaption>
           <ProductsTableHead />
