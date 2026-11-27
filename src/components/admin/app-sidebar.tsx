@@ -23,6 +23,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from '@/components/ui/sidebar';
 
 import { NavUser } from './nav-user';
@@ -60,6 +61,11 @@ const isItemActive = (pathname: string, href: string) =>
 
 export function AppSidebar({ user }: { user: AdminUser }) {
   const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  const closeMobileSidebar = () => {
+    if (isMobile) setOpenMobile(false);
+  };
 
   return (
     <Sidebar collapsible="icon">
@@ -70,6 +76,7 @@ export function AppSidebar({ user }: { user: AdminUser }) {
               size="lg"
               tooltip="FSW Store Admin"
               render={<Link href="/dashboard" />}
+              onClick={closeMobileSidebar}
             >
               <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
                 <StoreIcon className="size-4" />
@@ -102,6 +109,7 @@ export function AppSidebar({ user }: { user: AdminUser }) {
                         isActive={isItemActive(pathname, item.href)}
                         tooltip={item.title}
                         render={<Link href={item.href} />}
+                        onClick={closeMobileSidebar}
                         className="data-active:bg-primary data-active:hover:bg-primary"
                       >
                         <Icon />
