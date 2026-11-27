@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 
 import {
   ChevronDownIcon,
+  LayoutDashboardIcon,
   Loader2Icon,
   LogInIcon,
   LogOutIcon,
@@ -22,6 +23,7 @@ import { ButtonLink } from './button-link';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -31,7 +33,7 @@ import {
 type DesktopNavProps = {
   categories: Category[];
   isPending: boolean;
-  user: { name: string; email: string; image?: string | null } | undefined;
+  user: { name: string; email: string; image?: string | null; role?: string | null } | undefined;
   isAuthPending: boolean;
   onLogin: () => void;
   onLogout: () => void;
@@ -64,15 +66,27 @@ const DesktopNav = ({
             </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel className="text-foreground text-sm font-medium">
-              {user.name}
-              <span className="text-muted-foreground block text-xs font-normal">{user.email}</span>
-            </DropdownMenuLabel>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="text-foreground text-sm font-medium">
+                {user.name}
+                <span className="text-muted-foreground block text-xs font-normal">
+                  {user.email}
+                </span>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem render={<Link href="/orders" />}>
               <ShoppingBagIcon />
               Meus pedidos
             </DropdownMenuItem>
+
+            {user.role === 'admin' && (
+              <DropdownMenuItem render={<Link href="/dashboard" />}>
+                <LayoutDashboardIcon />
+                Painel
+              </DropdownMenuItem>
+            )}
+
             <DropdownMenuItem disabled={isAuthPending} onClick={onLogout}>
               {isAuthPending ? <Loader2Icon className="animate-spin" /> : <LogOutIcon />}
               Sair

@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 
 import {
   HomeIcon,
+  LayoutDashboardIcon,
   Loader2Icon,
   LogInIcon,
   LogOutIcon,
@@ -34,7 +35,7 @@ import {
 type MobileMenuProps = {
   categories: Category[];
   isPending: boolean;
-  user: { name: string; email: string; image?: string | null } | undefined;
+  user: { name: string; email: string; image?: string | null; role?: string | null } | undefined;
   isAuthPending: boolean;
   onLogin: () => void;
   onLogout: () => void;
@@ -153,6 +154,18 @@ const MobileMenu = ({
               >
                 <ShoppingBagIcon size={16} />
                 Meus pedidos
+              </ButtonLink>
+            )}
+
+            {user?.role === 'admin' && (
+              <ButtonLink
+                href="/dashboard"
+                variant="outline"
+                className="h-11 w-full justify-start"
+                onClick={close}
+              >
+                <LayoutDashboardIcon size={16} />
+                Painel
               </ButtonLink>
             )}
 
