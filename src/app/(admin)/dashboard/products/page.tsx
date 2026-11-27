@@ -9,13 +9,13 @@ export const metadata: Metadata = {
   title: 'Produtos',
 };
 
-export default function ProductsPage() {
+export default function ProductsPage({ searchParams }: PageProps<'/dashboard/products'>) {
   return (
     <>
       <PageHeader title="Produtos" description="Gerencie o catálogo de produtos da loja." />
 
       <Suspense fallback={<ProductsTableSkeleton />}>
-        <ProductsTable />
+        <ProductsTable searchParams={searchParams} />
       </Suspense>
     </>
   );
