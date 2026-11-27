@@ -147,7 +147,7 @@ export function ProductsFilters({ categories }: ProductsFiltersProps) {
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
       {/* Search */}
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 sm:flex-row">
+      <div className="flex min-w-0 flex-1 flex-col-reverse justify-between gap-2.5 sm:flex-row">
         <div className="sm:max-w-2xs">
           <label htmlFor="search-products" className="sr-only">
             Buscar produtos
