@@ -1,7 +1,25 @@
 import { cacheLife } from 'next/cache';
 
+import type { Category } from '@/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
-import { toProductWithImages } from '@/lib/product';
+import { toProductWithImages, type ProductWithImages } from '@/lib/product';
+
+export type AdminProduct = ProductWithImages & {
+  category: Pick<Category, 'id' | 'name' | 'slug'>;
+};
+
+/** Admin listing: includes inactive products and is intentionally not cached. */
+export const getAdminProducts = async (): Promise<AdminProduct[]> => {
+  const products = await prisma.product.findMany({
+    orderBy: { createdAt: 'desc' },
+    include: { images: true, category: true },
+  });
+
+  return products.map((product) => ({
+    ...product,
+    basePrice: Number(product.basePrice),
+  }));
+};
 
 export const getProducts = async () => {
   'use cache';
