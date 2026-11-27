@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { PackageIcon } from 'lucide-react';
 
 import { ProductRowActions } from '@/components/admin/product-row-actions';
+import { ProductsPagination } from '@/components/admin/products-pagination';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,7 +17,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { computeDiscountedPrice, formatPrice } from '@/lib/product';
-import { getAdminProducts, type AdminProduct } from '@/lib/products';
+import { ADMIN_PRODUCTS_PAGE_SIZE, getAdminProducts, type AdminProduct } from '@/lib/products';
 import { cn } from '@/lib/utils';
 
 function ProductsTableHead() {
@@ -124,73 +125,111 @@ function ProductRow({ product }: { product: AdminProduct }) {
   );
 }
 
-export async function ProductsTable() {
-  const products = await getAdminProducts();
+function parsePage(value: string | string[] | undefined) {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const parsed = Number.parseInt(raw ?? '', 10);
 
-  if (products.length === 0) {
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
+
+export async function ProductsTable({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const { products, total, page, pageSize, totalPages } = await getAdminProducts({
+    page: parsePage(params.page),
+  });
+
+  if (total === 0) {
     return <ProductsEmptyState />;
   }
 
   return (
-    <Card className="py-0">
-      <Table>
-        <TableCaption className="sr-only">Lista de produtos</TableCaption>
-        <ProductsTableHead />
+    <>
+      <Card className="py-0">
+        <Table>
+          <TableCaption className="sr-only">Lista de produtos</TableCaption>
+          <ProductsTableHead />
 
-        <TableBody>
-          {products.map((product) => (
-            <ProductRow key={product.id} product={product} />
-          ))}
-        </TableBody>
-      </Table>
-    </Card>
+          <TableBody>
+            {products.map((product) => (
+              <ProductRow key={product.id} product={product} />
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+
+      <ProductsPagination
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        totalPages={totalPages}
+        searchParams={params}
+      />
+    </>
   );
 }
 
 export function ProductsTableSkeleton() {
   return (
-    <Card className="py-0">
-      <Table>
-        <TableCaption className="sr-only">Carregando produtos</TableCaption>
-        <ProductsTableHead />
+    <>
+      <Card className="py-0">
+        <Table>
+          <TableCaption className="sr-only">Carregando produtos</TableCaption>
+          <ProductsTableHead />
 
-        <TableBody>
-          {Array.from({ length: 5 }).map((_, index) => (
-            <TableRow key={index}>
-              <TableCell>
-                <div className="flex items-center gap-3">
-                  <Skeleton className="size-10 shrink-0 rounded-md" />
+          <TableBody>
+            {Array.from({ length: ADMIN_PRODUCTS_PAGE_SIZE }).map((_, index) => (
+              <TableRow key={index}>
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="size-10 shrink-0 rounded-md" />
 
-                  <div className="flex flex-col gap-1.5">
-                    <Skeleton className="h-4 w-32" />
-                    <Skeleton className="h-3 w-20" />
+                    <div className="flex flex-col gap-1.5">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-3 w-20" />
+                    </div>
                   </div>
-                </div>
-              </TableCell>
+                </TableCell>
 
-              <TableCell className="hidden md:table-cell">
-                <Skeleton className="h-4 w-20" />
-              </TableCell>
+                <TableCell className="hidden md:table-cell">
+                  <Skeleton className="h-4 w-20" />
+                </TableCell>
 
-              <TableCell>
-                <Skeleton className="h-4 w-16" />
-              </TableCell>
+                <TableCell>
+                  <Skeleton className="h-4 w-16" />
+                </TableCell>
 
-              <TableCell>
-                <Skeleton className="h-4 w-10" />
-              </TableCell>
+                <TableCell>
+                  <Skeleton className="h-4 w-10" />
+                </TableCell>
 
-              <TableCell>
-                <Skeleton className="h-5 w-14 rounded-full" />
-              </TableCell>
+                <TableCell>
+                  <Skeleton className="h-5 w-14 rounded-full" />
+                </TableCell>
 
-              <TableCell className="w-10">
-                <Skeleton className="size-7 rounded-lg" />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </Card>
+                <TableCell className="w-10">
+                  <Skeleton className="size-7 rounded-lg" />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+
+      <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
+        <Skeleton className="h-4 w-44" />
+
+        <div className="flex items-center gap-1">
+          <Skeleton className="h-7 w-24 rounded-lg" />
+          <Skeleton className="size-7 rounded-lg" />
+          <Skeleton className="size-7 rounded-lg" />
+          <Skeleton className="size-7 rounded-lg" />
+          <Skeleton className="h-7 w-24 rounded-lg" />
+        </div>
+      </div>
+    </>
   );
 }
