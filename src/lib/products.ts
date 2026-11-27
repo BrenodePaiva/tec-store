@@ -4,21 +4,51 @@ import type { Category } from '@/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
 import { toProductWithImages, type ProductWithImages } from '@/lib/product';
 
+export const ADMIN_PRODUCTS_PAGE_SIZE = 10;
+
 export type AdminProduct = ProductWithImages & {
   category: Pick<Category, 'id' | 'name' | 'slug'>;
 };
 
+export type AdminProductsPage = {
+  products: AdminProduct[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+};
+
+type GetAdminProductsParams = {
+  page?: number;
+  pageSize?: number;
+};
+
 /** Admin listing: includes inactive products and is intentionally not cached. */
-export const getAdminProducts = async (): Promise<AdminProduct[]> => {
+export const getAdminProducts = async ({
+  page = 1,
+  pageSize = ADMIN_PRODUCTS_PAGE_SIZE,
+}: GetAdminProductsParams = {}): Promise<AdminProductsPage> => {
+  const total = await prisma.product.count();
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const currentPage = Math.min(Math.max(1, Math.trunc(page) || 1), totalPages);
+
   const products = await prisma.product.findMany({
     orderBy: { createdAt: 'desc' },
     include: { images: true, category: true },
+    skip: (currentPage - 1) * pageSize,
+    take: pageSize,
   });
 
-  return products.map((product) => ({
-    ...product,
-    basePrice: Number(product.basePrice),
-  }));
+  return {
+    products: products.map((product) => ({
+      ...product,
+      basePrice: Number(product.basePrice),
+    })),
+    total,
+    page: currentPage,
+    pageSize,
+    totalPages,
+  };
 };
 
 export const getProducts = async () => {
