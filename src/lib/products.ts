@@ -1,8 +1,10 @@
 import { cacheLife } from 'next/cache';
 
+import type { Prisma } from '@/generated/prisma/client';
 import type { Category } from '@/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
 import { toProductWithImages, type ProductWithImages } from '@/lib/product';
+import type { AdminProductFilters } from '@/lib/products-filters';
 
 export const ADMIN_PRODUCTS_PAGE_SIZE = 10;
 
@@ -21,18 +23,44 @@ export type AdminProductsPage = {
 type GetAdminProductsParams = {
   page?: number;
   pageSize?: number;
-};
+} & AdminProductFilters;
 
 /** Admin listing: includes inactive products and is intentionally not cached. */
 export const getAdminProducts = async ({
   page = 1,
   pageSize = ADMIN_PRODUCTS_PAGE_SIZE,
+  q,
+  category,
+  status,
+  stock,
 }: GetAdminProductsParams = {}): Promise<AdminProductsPage> => {
-  const total = await prisma.product.count();
+  const where: Prisma.ProductWhereInput = {};
+
+  if (q) {
+    where.OR = [
+      { name: { contains: q, mode: 'insensitive' } },
+      { slug: { contains: q, mode: 'insensitive' } },
+    ];
+  }
+
+  if (category) {
+    where.category = { slug: category };
+  }
+
+  if (status) {
+    where.isActive = status === 'active';
+  }
+
+  if (stock) {
+    where.stock = stock === 'in' ? { gt: 0 } : 0;
+  }
+
+  const total = await prisma.product.count({ where });
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const currentPage = Math.min(Math.max(1, Math.trunc(page) || 1), totalPages);
 
   const products = await prisma.product.findMany({
+    where,
     orderBy: { createdAt: 'desc' },
     include: { images: true, category: true },
     skip: (currentPage - 1) * pageSize,
@@ -49,6 +77,16 @@ export const getAdminProducts = async ({
     pageSize,
     totalPages,
   };
+};
+
+/** Category options for the admin filter dropdown. Not cached. */
+export const getAdminCategoryOptions = async (): Promise<
+  Array<{ id: string; name: string; slug: string }>
+> => {
+  return prisma.category.findMany({
+    orderBy: { name: 'asc' },
+    select: { id: true, name: true, slug: true },
+  });
 };
 
 export const getProducts = async () => {
