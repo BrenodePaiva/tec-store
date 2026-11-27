@@ -102,6 +102,7 @@ export function AppSidebar({ user }: { user: AdminUser }) {
                         isActive={isItemActive(pathname, item.href)}
                         tooltip={item.title}
                         render={<Link href={item.href} />}
+                        className="data-active:bg-primary data-active:hover:bg-primary"
                       >
                         <Icon />
                         <span>{item.title}</span>
