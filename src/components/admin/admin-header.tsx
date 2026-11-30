@@ -22,6 +22,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 const SEGMENT_LABELS: Record<string, string> = {
   dashboard: 'Dashboard',
   products: 'Produtos',
+  categories: 'Categorias',
   orders: 'Pedidos',
 };
 
