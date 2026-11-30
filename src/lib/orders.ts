@@ -1,32 +1,9 @@
-import { headers } from 'next/headers';
+import 'server-only';
 
-import { auth } from '@/lib/auth';
+import { getSession } from '@/lib/auth-guard';
+import type { AdminOrder, UserOrder } from '@/lib/order-status';
 import { prisma } from '@/lib/prisma';
 import { stripe } from '@/lib/stripe';
-
-export type OrderItem = {
-  productId: string;
-  quantity: number;
-  name: string;
-  imageUrl: string | null;
-  unitPrice: number;
-  discountPercentage: number;
-  subtotal: number;
-};
-
-export type UserOrder = {
-  id: string;
-  status: string;
-  amount: number;
-  currency: string;
-  createdAt: Date;
-  items: OrderItem[];
-};
-
-export async function getAuthenticatedUserId(): Promise<string | null> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  return session?.user?.id ?? null;
-}
 
 type ReconcileStatus = 'PAID' | 'CANCELED';
 
@@ -70,7 +47,8 @@ async function reconcilePendingOrders(
 }
 
 export async function getUserOrders(): Promise<UserOrder[] | null> {
-  const userId = await getAuthenticatedUserId();
+  const session = await getSession();
+  const userId = session?.user?.id;
   if (!userId) return null;
 
   const orders = await prisma.order.findMany({
@@ -136,6 +114,83 @@ export async function getUserOrders(): Promise<UserOrder[] | null> {
       currency: order.currency,
       createdAt: order.createdAt,
       items,
+    };
+  });
+}
+
+export async function getAdminOrders(): Promise<AdminOrder[]> {
+  const orders = await prisma.order.findMany({
+    include: {
+      user: {
+        select: {
+          name: true,
+          email: true,
+        },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  const reconciledStatuses = await reconcilePendingOrders(orders);
+
+  const productIds = new Set<string>();
+  for (const order of orders) {
+    const meta = order.metadata as {
+      items?: Array<{
+        productId: string;
+        quantity: number;
+        unitPrice?: number;
+        discountPercentage?: number;
+      }>;
+    } | null;
+    meta?.items?.forEach((item) => productIds.add(item.productId));
+  }
+
+  const products = productIds.size
+    ? await prisma.product.findMany({
+        where: { id: { in: [...productIds] } },
+        include: { images: true },
+      })
+    : [];
+
+  const productMap = new Map(products.map((product) => [product.id, product]));
+
+  return orders.map((order) => {
+    const meta = order.metadata as {
+      items?: Array<{
+        productId: string;
+        quantity: number;
+        unitPrice?: number;
+        discountPercentage?: number;
+      }>;
+    } | null;
+    const items = (meta?.items ?? []).map((item) => {
+      const product = productMap.get(item.productId);
+      const unitPrice = (item.unitPrice ?? 0) / 100;
+      const discountPercentage = item.discountPercentage ?? 0;
+      const primaryImage =
+        product?.images?.find((image) => image.isPrimary) ?? product?.images?.[0];
+
+      return {
+        productId: item.productId,
+        quantity: item.quantity,
+        name: product?.name ?? 'Produto indisponível',
+        imageUrl: primaryImage?.imageUrl ?? null,
+        unitPrice,
+        discountPercentage,
+        subtotal: Math.round(unitPrice * 100 * item.quantity) / 100,
+      };
+    });
+
+    return {
+      id: order.id,
+      status: reconciledStatuses.get(order.id) ?? order.status,
+      amount: order.amount / 100,
+      currency: order.currency,
+      createdAt: order.createdAt,
+      items,
+      customerName: order.user.name ?? null,
+      customerEmail: order.user.email,
     };
   });
 }
