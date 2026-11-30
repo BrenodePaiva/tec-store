@@ -1,10 +1,11 @@
+import 'server-only';
+
 import { cacheLife } from 'next/cache';
 
-import type { Prisma } from '@/generated/prisma/client';
 import type { Category } from '@/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
 import { toProductWithImages, type ProductWithImages } from '@/lib/product';
-import type { AdminProductFilters } from '@/lib/products-filters';
+import { buildAdminProductsWhere, type AdminProductFilters } from '@/lib/products-filters';
 
 export const ADMIN_PRODUCTS_PAGE_SIZE = 10;
 
@@ -34,26 +35,7 @@ export const getAdminProducts = async ({
   status,
   stock,
 }: GetAdminProductsParams = {}): Promise<AdminProductsPage> => {
-  const where: Prisma.ProductWhereInput = {};
-
-  if (q) {
-    where.OR = [
-      { name: { contains: q, mode: 'insensitive' } },
-      { slug: { contains: q, mode: 'insensitive' } },
-    ];
-  }
-
-  if (category) {
-    where.category = { slug: category };
-  }
-
-  if (status) {
-    where.isActive = status === 'active';
-  }
-
-  if (stock) {
-    where.stock = stock === 'in' ? { gt: 0 } : 0;
-  }
+  const where = buildAdminProductsWhere({ q, category, status, stock });
 
   const total = await prisma.product.count({ where });
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -77,16 +59,6 @@ export const getAdminProducts = async ({
     pageSize,
     totalPages,
   };
-};
-
-/** Category options for the admin filter dropdown. Not cached. */
-export const getAdminCategoryOptions = async (): Promise<
-  Array<{ id: string; name: string; slug: string }>
-> => {
-  return prisma.category.findMany({
-    orderBy: { name: 'asc' },
-    select: { id: true, name: true, slug: true },
-  });
 };
 
 export const getProducts = async () => {
