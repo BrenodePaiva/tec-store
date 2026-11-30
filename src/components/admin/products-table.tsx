@@ -17,13 +17,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { getAdminCategoryOptions } from '@/lib/categories';
 import { computeDiscountedPrice, formatPrice } from '@/lib/product';
-import {
-  ADMIN_PRODUCTS_PAGE_SIZE,
-  getAdminProducts,
-  getAdminCategoryOptions,
-  type AdminProduct,
-} from '@/lib/products';
+import { ADMIN_PRODUCTS_PAGE_SIZE, getAdminProducts, type AdminProduct } from '@/lib/products';
 import {
   parseAdminProductsPage,
   parseAdminProductFilters,
