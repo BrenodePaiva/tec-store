@@ -11,7 +11,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import type { UserOrder } from '@/lib/orders';
+import type { UserOrder } from '@/lib/order-status';
 import { formatPrice } from '@/lib/product';
 
 const statusLabels: Record<string, string> = {
@@ -50,7 +50,7 @@ export function OrderList({ orders }: { orders: UserOrder[] }) {
                     })}
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="xs:flex-row flex flex-col items-center gap-3">
                   <Badge variant={statusVariant[order.status] ?? 'outline'}>
                     {statusLabels[order.status] ?? order.status}
                   </Badge>
@@ -80,8 +80,13 @@ export function OrderList({ orders }: { orders: UserOrder[] }) {
                           {item.discountPercentage > 0 &&
                             ` · ${item.discountPercentage}% de desconto`}
                         </p>
+                        <span className="xs:hidden block text-sm font-medium">
+                          {formatPrice(item.subtotal)}
+                        </span>
                       </div>
-                      <span className="text-sm font-medium">{formatPrice(item.subtotal)}</span>
+                      <span className="xs:block hidden text-sm font-medium">
+                        {formatPrice(item.subtotal)}
+                      </span>
                     </li>
                     <Separator />
                   </div>
