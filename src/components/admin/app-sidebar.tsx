@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 
 import {
   LayoutDashboardIcon,
+  LayoutListIcon,
   PackageIcon,
   ShoppingBagIcon,
   StoreIcon,
@@ -49,6 +50,7 @@ const navGroups: NavGroup[] = [
     label: 'Loja',
     items: [
       { title: 'Produtos', href: '/dashboard/products', icon: PackageIcon },
+      { title: 'Categorias', href: '/dashboard/categories', icon: LayoutListIcon },
       { title: 'Pedidos', href: '/dashboard/orders', icon: ShoppingBagIcon },
     ],
   },
