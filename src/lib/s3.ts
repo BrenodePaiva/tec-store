@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'node:crypto';
 
@@ -68,19 +68,52 @@ function getUploadPrefix(): string {
   return envPrefix ? envPrefix.replace(/\/+$/, '') : 'uploads';
 }
 
-/** Whether the URL points to an object under our category upload prefix. */
-export function isCategoryImageUrl(value: string): boolean {
+/**
+ * Extracts the bucket key for a category image URL. Returns `null` when the URL is
+ * not an object under our category upload prefix (e.g. legacy seed images).
+ */
+export function getCategoryImageKey(value: string): string | null {
   try {
     const baseUrl = new URL(`${getPublicBaseUrl()}/`);
     const url = new URL(value);
     const prefix = getUploadPrefix();
+    const uploadPath = `${baseUrl.pathname}${prefix}/`;
 
-    return (
-      url.origin === baseUrl.origin && url.pathname.startsWith(`${baseUrl.pathname}${prefix}/`)
-    );
+    if (url.origin !== baseUrl.origin || !url.pathname.startsWith(uploadPath)) {
+      return null;
+    }
+
+    return url.pathname.slice(baseUrl.pathname.length);
   } catch {
+    return null;
+  }
+}
+
+/** Whether the URL points to an object under our category upload prefix. */
+export function isCategoryImageUrl(value: string): boolean {
+  return getCategoryImageKey(value) !== null;
+}
+
+/**
+ * Deletes a category image from the bucket. Returns `false` when the URL is not
+ * managed by us (nothing to delete). S3 errors are propagated so callers can
+ * decide how to handle the inconsistency and log it.
+ */
+export async function deleteCategoryImage(value: string): Promise<boolean> {
+  const key = getCategoryImageKey(value);
+
+  if (!key) {
     return false;
   }
+
+  await getS3Client().send(
+    new DeleteObjectCommand({
+      Bucket: requireEnv('AWS_S3_BUCKET'),
+      Key: key,
+    }),
+  );
+
+  return true;
 }
 
 export async function createPresignedCategoryImageUpload(contentType: CategoryImageContentType) {
