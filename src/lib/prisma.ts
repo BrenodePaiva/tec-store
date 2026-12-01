@@ -11,8 +11,16 @@ function createClient() {
     throw new Error('DATABASE_URL is not set');
   }
 
+  // Next runs one Prisma client per build worker. Capping the pool during the
+  // build avoids exhausting pooled PostgreSQL connections (e.g. Supabase's
+  // session pooler, which limits total clients).
+  const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
+
   return new PrismaClient({
-    adapter: new PrismaPg({ connectionString }),
+    adapter: new PrismaPg({
+      connectionString,
+      ...(isBuildPhase ? { max: 1 } : {}),
+    }),
   });
 }
 
