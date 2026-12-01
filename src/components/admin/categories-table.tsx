@@ -77,7 +77,7 @@ function CategoryRow({ category }: { category: AdminCategory }) {
       <TableCell className="tabular-nums">{category._count.products}</TableCell>
 
       <TableCell className="w-10">
-        <CategoryRowActions id={category.id} />
+        <CategoryRowActions category={category} productCount={category._count.products} />
       </TableCell>
     </TableRow>
   );
