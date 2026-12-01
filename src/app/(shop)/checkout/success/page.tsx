@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 
 import { clearCart } from '@/lib/cart';
 
-export default function CheckoutSuccessPage() {
+const CheckoutSuccessPage = () => {
   useEffect(() => {
     clearCart();
   }, []);
@@ -17,4 +17,6 @@ export default function CheckoutSuccessPage() {
       </div>
     </div>
   );
-}
+};
+
+export default CheckoutSuccessPage;

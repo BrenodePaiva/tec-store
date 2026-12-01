@@ -1,4 +1,4 @@
-export default function CheckoutCancelPage() {
+const CheckoutCancelPage = () => {
   return (
     <div className="flex min-h-screen items-center justify-center">
       <div className="text-center">
@@ -7,4 +7,6 @@ export default function CheckoutCancelPage() {
       </div>
     </div>
   );
-}
+};
+
+export default CheckoutCancelPage;
