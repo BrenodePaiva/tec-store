@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { cacheLife } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 
 import type { Prisma } from '@/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
@@ -9,18 +9,21 @@ import { toProductWithImages } from '@/lib/product';
 export const getCategories = async () => {
   'use cache';
   cacheLife('hours');
+  cacheTag('categories');
   return prisma.category.findMany({ orderBy: { name: 'asc' } });
 };
 
 export const getCategoryBySlug = async (slug: string) => {
   'use cache';
   cacheLife('hours');
+  cacheTag('categories');
   return prisma.category.findUnique({ where: { slug } });
 };
 
 export const getCategoryWithProducts = async (slug: string) => {
   'use cache';
   cacheLife('hours');
+  cacheTag('categories');
   const category = await prisma.category.findUnique({
     where: { slug },
     include: {
