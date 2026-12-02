@@ -51,7 +51,7 @@ function GoogleIcon() {
   );
 }
 
-export function LoginForm() {
+const LoginForm = () => {
   const searchParams = useSearchParams();
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -92,4 +92,6 @@ export function LoginForm() {
       </CardFooter>
     </Card>
   );
-}
+};
+
+export default LoginForm;

@@ -15,7 +15,7 @@ interface CheckoutFormProps {
   cancelUrl: string;
 }
 
-export function CheckoutForm({ items, successUrl, cancelUrl }: CheckoutFormProps) {
+const CheckoutForm = ({ items, successUrl, cancelUrl }: CheckoutFormProps) => {
   const stripe = useStripe();
   const elements = useElements();
   const [loading, setLoading] = useState(false);
@@ -59,4 +59,6 @@ export function CheckoutForm({ items, successUrl, cancelUrl }: CheckoutFormProps
       </Button>
     </form>
   );
-}
+};
+
+export default CheckoutForm;
