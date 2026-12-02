@@ -14,12 +14,12 @@ import {
 } from 'lucide-react';
 
 import type { Category } from '@/generated/prisma/client';
-import { CategoryIcon } from '@/lib/category-icons';
 import { cn, getInitials } from '@/lib/utils';
 
 import { Avatar, AvatarFallback, AvatarImage } from './avatar';
 import { Button } from './button';
 import { ButtonLink } from './button-link';
+import CategoryIcon from './category-icons';
 import {
   DropdownMenu,
   DropdownMenuContent,

@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
 import { Badge } from '@/components/ui/badge';
+import CategoryIcon from '@/components/ui/category-icons';
 import type { Category } from '@/generated/prisma/client';
-import { CategoryIcon } from '@/lib/category-icons';
 
 type CategoryItemProps = {
   category: Category;
