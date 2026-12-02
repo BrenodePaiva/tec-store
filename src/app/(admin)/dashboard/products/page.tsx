@@ -3,7 +3,9 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/admin/page-header';
-import { ProductsTable, ProductsTableSkeleton } from '@/components/admin/products-table';
+
+import ProductsTable from './components/products-table';
+import ProductsTableSkeleton from './components/products-table-skeleton';
 
 export const metadata: Metadata = {
   title: 'Produtos',
