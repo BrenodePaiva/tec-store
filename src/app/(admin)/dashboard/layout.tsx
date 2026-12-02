@@ -2,8 +2,8 @@ import { Suspense } from 'react';
 
 import { cookies } from 'next/headers';
 
-import { AdminHeader } from '@/components/admin/admin-header';
-import { AppSidebar } from '@/components/admin/app-sidebar';
+import AdminHeader from '@/components/ui/admin-header';
+import AppSidebar from '@/components/ui/app-sidebar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { requireAdmin } from '@/lib/auth-guard';
 
