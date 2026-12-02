@@ -1,6 +1,5 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
-
-import { Link } from 'lucide-react';
 
 import {
   Breadcrumb,
