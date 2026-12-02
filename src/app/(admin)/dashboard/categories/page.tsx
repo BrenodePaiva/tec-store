@@ -1,10 +1,12 @@
 import { Suspense } from 'react';
 
-import type { Metadata } from 'next';
+import { type Metadata } from 'next';
 
-import { CategoriesTable, CategoriesTableSkeleton } from '@/components/admin/categories-table';
-import { PageHeader } from '@/components/admin/page-header';
-import { UpsertCategoryDialog } from '@/components/admin/upsert-category-dialog';
+import UpsertCategoryDialog from '@/app/(admin)/dashboard/categories/components/upsert-category-dialog';
+import PageHeader from '@/components/ui/page-header';
+
+import CategoriesTable from './components/categories-table';
+import CategoriesTableSkeleton from './components/categories-table-skeleton';
 
 export const metadata: Metadata = {
   title: 'Categorias',
