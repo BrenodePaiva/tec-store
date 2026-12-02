@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 
 import type { Metadata } from 'next';
 
-import { LoginForm } from '@/components/auth/login-form';
+import LoginForm from '@/app/(admin)/login/components/login-form';
 
 export const metadata: Metadata = {
   title: 'Entrar',
