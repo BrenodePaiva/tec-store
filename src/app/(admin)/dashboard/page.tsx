@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 
 import { PackageIcon, ShoppingBagIcon, TrendingUpIcon, UsersIcon } from 'lucide-react';
 
-import { PageHeader } from '@/components/admin/page-header';
 import {
   Card,
   CardAction,
@@ -11,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import PageHeader from '@/components/ui/page-header';
 
 export const metadata: Metadata = {
   title: 'Dashboard',
