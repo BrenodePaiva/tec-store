@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import Link from 'next/link';
 
-import CartSheet from '@/components/cart/cart-sheet';
+import CartSheet from '@/components/ui/cart-sheet';
 import DesktopNav from '@/components/ui/desktop-nav';
 import MobileMenu from '@/components/ui/mobile-menu';
 import type { Category } from '@/generated/prisma/client';
