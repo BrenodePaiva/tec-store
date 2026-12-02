@@ -1,7 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
-export function OrdersSkeleton({ className }: { className?: string }) {
+const OrdersSkeleton = ({ className }: { className?: string }) => {
   return (
     <div className={cn('flex flex-col gap-8 py-8 md:py-12', className)}>
       <header className="mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -25,4 +25,6 @@ export function OrdersSkeleton({ className }: { className?: string }) {
       </section>
     </div>
   );
-}
+};
+
+export default OrdersSkeleton;
