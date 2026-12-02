@@ -3,13 +3,13 @@ import Link from 'next/link';
 import ProductItem from '@/components/ui/product-item';
 import { getRecommendedProducts } from '@/lib/products';
 
-export async function RecommendedProducts({
+const RecommendedProducts = async ({
   category,
   excludeSlug,
 }: {
   category: { id: string; name: string; slug: string };
   excludeSlug: string;
-}) {
+}) => {
   const products = await getRecommendedProducts(category.id, excludeSlug, 6);
 
   if (products.length === 0) {
@@ -42,4 +42,6 @@ export async function RecommendedProducts({
       </div>
     </section>
   );
-}
+};
+
+export default RecommendedProducts;

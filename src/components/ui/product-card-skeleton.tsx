@@ -1,7 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
-export function ProductCardSkeleton({ className }: { className?: string }) {
+const ProductCardSkeleton = ({ className }: { className?: string }) => {
   return (
     <div
       className={cn(
@@ -21,4 +21,6 @@ export function ProductCardSkeleton({ className }: { className?: string }) {
       </div>
     </div>
   );
-}
+};
+
+export default ProductCardSkeleton;

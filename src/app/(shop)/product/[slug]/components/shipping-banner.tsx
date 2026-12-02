@@ -17,9 +17,9 @@ function TruckIcon() {
   );
 }
 
-export function ShippingBanner() {
+const ShippingBanner = () => {
   return (
-    <div className="border-border bg-secondary/40 flex items-center justify-between gap-4 rounded-[10px] border px-[22px] py-2">
+    <div className="border-border bg-secondary/40 flex items-center justify-between gap-4 rounded-[10px] border px-5.5 py-2">
       <div className="flex items-center gap-3">
         <TruckIcon />
         <div className="flex flex-col gap-0.5 leading-5">
@@ -34,4 +34,6 @@ export function ShippingBanner() {
       <span className="text-sm font-semibold whitespace-nowrap">Frete Grátis</span>
     </div>
   );
-}
+};
+
+export default ShippingBanner;

@@ -1,7 +1,7 @@
-import { ProductCardSkeleton } from '@/components/ui/product-card-skeleton';
+import ProductCardSkeleton from '@/components/ui/product-card-skeleton';
 import { Skeleton } from '@/components/ui/skeleton';
 
-export function RecommendedProductsSkeleton() {
+const RecommendedProductsSkeleton = () => {
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6">
       <div className="mb-4 flex items-end justify-between gap-4 md:mb-6">
@@ -18,4 +18,6 @@ export function RecommendedProductsSkeleton() {
       </div>
     </section>
   );
-}
+};
+
+export default RecommendedProductsSkeleton;

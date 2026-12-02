@@ -7,7 +7,7 @@ import Image from 'next/image';
 import type { ProductWithImages } from '@/lib/product';
 import { cn } from '@/lib/utils';
 
-export function ProductImageGallery({ product }: { product: ProductWithImages }) {
+const ProductImageGallery = ({ product }: { product: ProductWithImages }) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const images = product.images;
@@ -53,4 +53,6 @@ export function ProductImageGallery({ product }: { product: ProductWithImages })
       </div>
     </div>
   );
-}
+};
+
+export default ProductImageGallery;
