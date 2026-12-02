@@ -6,7 +6,7 @@ import CategoriesEmptyState from './categories-empty-state';
 import CategoriesTableHead from './categories-table-head';
 import CategoryRow from './category-row';
 
-export async function CategoriesTable() {
+const CategoriesTable = async () => {
   const { categories } = await getAdminCategories();
 
   if (categories.length === 0) {
@@ -27,4 +27,6 @@ export async function CategoriesTable() {
       </Table>
     </Card>
   );
-}
+};
+
+export default CategoriesTable;
