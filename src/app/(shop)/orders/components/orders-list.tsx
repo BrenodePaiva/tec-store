@@ -30,7 +30,7 @@ const statusVariant: Record<string, 'default' | 'secondary' | 'destructive' | 'o
   REFUNDED: 'outline',
 };
 
-export function OrderList({ orders }: { orders: UserOrder[] }) {
+const OrdersList = ({ orders }: { orders: UserOrder[] }) => {
   if (orders.length === 0) {
     return <p className="text-muted-foreground">Você ainda não fez nenhum pedido.</p>;
   }
@@ -98,4 +98,6 @@ export function OrderList({ orders }: { orders: UserOrder[] }) {
       ))}
     </Accordion>
   );
-}
+};
+
+export default OrdersList;
