@@ -21,13 +21,13 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui
 import { signOut } from '@/lib/auth-client';
 import { getInitials } from '@/lib/utils';
 
-import type { AdminUser } from './types';
+import type { AdminUser } from '../../lib/types';
 
 type NavUserProps = {
   user: AdminUser;
 };
 
-export function NavUser({ user }: NavUserProps) {
+const NavUser = ({ user }: NavUserProps) => {
   const router = useRouter();
   const [isAuthPending, setIsAuthPending] = useState(false);
 
@@ -93,4 +93,6 @@ export function NavUser({ user }: NavUserProps) {
       </SidebarMenuItem>
     </SidebarMenu>
   );
-}
+};
+
+export default NavUser;

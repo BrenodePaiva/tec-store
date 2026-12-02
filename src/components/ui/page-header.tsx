@@ -6,7 +6,7 @@ type PageHeaderProps = {
   children?: ReactNode;
 };
 
-export function PageHeader({ title, description, children }: PageHeaderProps) {
+const PageHeader = ({ title, description, children }: PageHeaderProps) => {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-1">
@@ -17,4 +17,6 @@ export function PageHeader({ title, description, children }: PageHeaderProps) {
       {children && <div className="flex items-center gap-2">{children}</div>}
     </div>
   );
-}
+};
+
+export default PageHeader;

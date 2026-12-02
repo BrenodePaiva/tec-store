@@ -26,7 +26,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   orders: 'Pedidos',
 };
 
-export function AdminHeader() {
+const AdminHeader = () => {
   const pathname = usePathname();
   const segments = pathname.split('/').filter(Boolean);
 
@@ -68,4 +68,6 @@ export function AdminHeader() {
       </div>
     </header>
   );
-}
+};
+
+export default AdminHeader;

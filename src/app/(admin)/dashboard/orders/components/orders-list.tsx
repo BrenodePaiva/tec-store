@@ -15,7 +15,7 @@ import type { AdminOrder } from '@/lib/order-status';
 import { statusLabels, statusVariant } from '@/lib/order-status';
 import { formatPrice } from '@/lib/product';
 
-export function AdminOrderList({ orders }: { orders: AdminOrder[] }) {
+const OrderList = ({ orders }: { orders: AdminOrder[] }) => {
   if (orders.length === 0) {
     return <p className="text-muted-foreground">Nenhum pedido encontrado.</p>;
   }
@@ -86,4 +86,6 @@ export function AdminOrderList({ orders }: { orders: AdminOrder[] }) {
       ))}
     </Accordion>
   );
-}
+};
+
+export default OrderList;

@@ -27,8 +27,9 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 
-import { NavUser } from './nav-user';
-import type { AdminUser } from './types';
+import type { AdminUser } from '../../lib/types';
+
+import NavUser from './nav-user';
 
 type NavItem = {
   title: string;
@@ -61,7 +62,7 @@ const isItemActive = (pathname: string, href: string) =>
     ? pathname === '/dashboard'
     : pathname === href || pathname.startsWith(`${href}/`);
 
-export function AppSidebar({ user }: { user: AdminUser }) {
+const AppSidebar = ({ user }: { user: AdminUser }) => {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
 
@@ -133,4 +134,6 @@ export function AppSidebar({ user }: { user: AdminUser }) {
       <SidebarRail />
     </Sidebar>
   );
-}
+};
+
+export default AppSidebar;
