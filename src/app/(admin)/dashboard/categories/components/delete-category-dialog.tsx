@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { Loader2Icon, Trash2Icon, TriangleAlertIcon } from 'lucide-react';
 
 import { deleteCategory } from '@/actions/categories';
-import type { EditableCategory } from '@/app/(admin)/dashboard/categories/components/upsert-category-dialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,6 +20,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { toast } from '@/components/ui/toast';
 
+import { type EditableCategory } from './category-form';
+
 type DeleteCategoryDialogProps = {
   category: EditableCategory;
   productCount: number;
@@ -28,12 +29,12 @@ type DeleteCategoryDialogProps = {
   onOpenChange: (open: boolean) => void;
 };
 
-export function DeleteCategoryDialog({
+const DeleteCategoryDialog = ({
   category,
   productCount,
   open,
   onOpenChange,
-}: DeleteCategoryDialogProps) {
+}: DeleteCategoryDialogProps) => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -131,4 +132,6 @@ export function DeleteCategoryDialog({
       </AlertDialogContent>
     </AlertDialog>
   );
-}
+};
+
+export default DeleteCategoryDialog;
