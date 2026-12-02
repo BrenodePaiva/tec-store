@@ -27,7 +27,7 @@ type ProductsFiltersProps = {
   categories: AdminCategoryOption[];
 };
 
-export function ProductsFilters({ categories }: ProductsFiltersProps) {
+const ProductsFilters = ({ categories }: ProductsFiltersProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -293,4 +293,6 @@ export function ProductsFilters({ categories }: ProductsFiltersProps) {
       )}
     </div>
   );
-}
+};
+
+export default ProductsFilters;

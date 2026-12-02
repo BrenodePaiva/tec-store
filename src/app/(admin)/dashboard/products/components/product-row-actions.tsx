@@ -16,7 +16,7 @@ type ProductRowActionsProps = {
   slug: string;
 };
 
-export function ProductRowActions({ slug }: ProductRowActionsProps) {
+const ProductRowActions = ({ slug }: ProductRowActionsProps) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -50,4 +50,6 @@ export function ProductRowActions({ slug }: ProductRowActionsProps) {
       </DropdownMenuContent>
     </DropdownMenu>
   );
-}
+};
+
+export default ProductRowActions;

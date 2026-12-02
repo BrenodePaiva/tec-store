@@ -76,13 +76,13 @@ function getPageItems(page: number, totalPages: number): Array<number | typeof E
   return items;
 }
 
-export function ProductsPagination({
+const ProductsPagination = ({
   page,
   pageSize,
   total,
   totalPages,
   searchParams,
-}: ProductsPaginationProps) {
+}: ProductsPaginationProps) => {
   const firstItem = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const lastItem = Math.min(page * pageSize, total);
   const hasPrevious = page > 1;
@@ -169,4 +169,6 @@ export function ProductsPagination({
       </nav>
     </div>
   );
-}
+};
+
+export default ProductsPagination;
