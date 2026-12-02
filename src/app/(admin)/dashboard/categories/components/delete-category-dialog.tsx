@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2Icon, Trash2Icon, TriangleAlertIcon } from 'lucide-react';
 
 import { deleteCategory } from '@/actions/categories';
-import type { EditableCategory } from '@/components/admin/upsert-category-dialog';
+import type { EditableCategory } from '@/app/(admin)/dashboard/categories/components/upsert-category-dialog';
 import {
   AlertDialog,
   AlertDialogAction,

@@ -4,11 +4,11 @@ import { useState } from 'react';
 
 import { MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-react';
 
-import { DeleteCategoryDialog } from '@/components/admin/delete-category-dialog';
+import { DeleteCategoryDialog } from '@/app/(admin)/dashboard/categories/components/delete-category-dialog';
 import {
   UpsertCategoryDialog,
   type EditableCategory,
-} from '@/components/admin/upsert-category-dialog';
+} from '@/app/(admin)/dashboard/categories/components/upsert-category-dialog';
 import { buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
