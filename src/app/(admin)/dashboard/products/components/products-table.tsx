@@ -14,11 +14,11 @@ import ProductRow from './product-row';
 import ProductsEmptyState from './products-empty-state';
 import ProductsTableHead from './products-table-head';
 
-export async function ProductsTable({
+const ProductsTable = async ({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+}) => {
   const params = await searchParams;
   const filters = parseAdminProductFilters(params);
   const page = parseAdminProductsPage(params);
@@ -61,4 +61,6 @@ export async function ProductsTable({
       )}
     </>
   );
-}
+};
+
+export default ProductsTable;
