@@ -22,7 +22,9 @@ type CategoryIconProps = {
   className?: string;
 };
 
-export const CategoryIcon = ({ slug, size = 16, className }: CategoryIconProps) => {
+const CategoryIcon = ({ slug, size = 16, className }: CategoryIconProps) => {
   const Icon = categoryIcons[slug as keyof typeof categoryIcons] ?? SquareIcon;
   return <Icon size={size} className={className} />;
 };
+
+export default CategoryIcon;
