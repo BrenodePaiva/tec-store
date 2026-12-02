@@ -38,14 +38,14 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function CategoryImageUpload({
+const CategoryImageUpload = ({
   id,
   name = 'imageUrl',
   value,
   onChange,
   onUploadingChange,
   disabled = false,
-}: CategoryImageUploadProps) {
+}: CategoryImageUploadProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const objectUrlRef = useRef<string | null>(null);
 
@@ -250,4 +250,6 @@ export function CategoryImageUpload({
       ) : null}
     </Attachment>
   );
-}
+};
+
+export default CategoryImageUpload;
