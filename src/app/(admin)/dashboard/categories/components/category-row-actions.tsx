@@ -4,11 +4,7 @@ import { useState } from 'react';
 
 import { MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-react';
 
-import { DeleteCategoryDialog } from '@/app/(admin)/dashboard/categories/components/delete-category-dialog';
-import {
-  UpsertCategoryDialog,
-  type EditableCategory,
-} from '@/app/(admin)/dashboard/categories/components/upsert-category-dialog';
+import DeleteCategoryDialog from '@/app/(admin)/dashboard/categories/components/delete-category-dialog';
 import { buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -18,12 +14,15 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
+import { type EditableCategory } from './category-form';
+import UpsertCategoryDialog from './upsert-category-dialog';
+
 type CategoryRowActionsProps = {
   category: EditableCategory;
   productCount: number;
 };
 
-export function CategoryRowActions({ category, productCount }: CategoryRowActionsProps) {
+const CategoryRowActions = ({ category, productCount }: CategoryRowActionsProps) => {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -62,4 +61,6 @@ export function CategoryRowActions({ category, productCount }: CategoryRowAction
       />
     </>
   );
-}
+};
+
+export default CategoryRowActions;
