@@ -4,6 +4,7 @@ import type {
   Product,
   ProductWithCategory,
 } from '@/modules/catalog/domain';
+import type { Money } from '@/shared/domain/money';
 
 export type FindRecommendedProductsInput = {
   categoryId: string;
@@ -17,6 +18,24 @@ export type FindAdminProductsInput = {
   take: number;
 };
 
+export type ProductImageWriteData = {
+  imageUrl: string;
+  alt: string | null;
+  isPrimary: boolean;
+};
+
+export type ProductWriteData = {
+  name: string;
+  slug: string;
+  description: string | null;
+  basePrice: Money;
+  discountPercentage: number;
+  stock: number;
+  isActive: boolean;
+  categoryId: string;
+  images: ProductImageWriteData[];
+};
+
 /**
  * Read-side port for the catalog. Implementations may use Prisma, an HTTP API
  * or an in-memory fake; the application layer only knows these methods.
@@ -28,4 +47,9 @@ export interface ProductRepository {
   findRecommended(input: FindRecommendedProductsInput): Promise<Product[]>;
   countAdmin(filters: AdminProductFilters): Promise<number>;
   findAdmin(input: FindAdminProductsInput): Promise<AdminProduct[]>;
+  findById(id: string): Promise<Product | null>;
+  existsBySlug(slug: string): Promise<boolean>;
+  create(input: ProductWriteData): Promise<Product>;
+  update(id: string, input: ProductWriteData): Promise<Product>;
+  isImageInUse(imageUrl: string): Promise<boolean>;
 }
