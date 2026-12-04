@@ -2,17 +2,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { Badge } from '@/components/ui/badge';
-import type { ProductWithImages } from '@/lib/product';
-import { computeDiscountedPrice, formatPrice } from '@/lib/product';
 import { cn } from '@/lib/utils';
+import { computeDiscountedPrice, type Product } from '@/modules/catalog/domain';
+import { formatMoney } from '@/shared/domain/money';
 
-const ProductItem = ({
-  product,
-  className,
-}: {
-  product: ProductWithImages;
-  className?: string;
-}) => {
+const ProductItem = ({ product, className }: { product: Product; className?: string }) => {
   const primaryImage = product.images.find((image) => image.isPrimary) ?? product.images[0];
   const basePrice = product.basePrice;
   const hasDiscount = product.discountPercentage > 0;
@@ -46,10 +40,10 @@ const ProductItem = ({
           <div className="flex flex-col">
             {hasDiscount && (
               <span className="text-muted-foreground text-xs line-through">
-                {formatPrice(basePrice)}
+                {formatMoney(basePrice)}
               </span>
             )}
-            <span className="text-base font-bold">{formatPrice(finalPrice)}</span>
+            <span className="text-base font-bold">{formatMoney(finalPrice)}</span>
           </div>
         </div>
       </div>
