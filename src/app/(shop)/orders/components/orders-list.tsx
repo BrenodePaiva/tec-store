@@ -11,8 +11,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { formatPrice } from '@/lib/format-price';
 import type { UserOrder } from '@/lib/order-status';
-import { formatPrice } from '@/lib/product';
 
 const statusLabels: Record<string, string> = {
   PENDING: 'Pendente',
