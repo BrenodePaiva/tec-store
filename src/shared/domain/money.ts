@@ -60,3 +60,37 @@ export const formatMoney = (value: Money, locale = 'pt-BR'): string =>
     style: 'currency',
     currency: value.currency,
   });
+
+/**
+ * Parses user input in Brazilian format (`1.234,56`) or plain decimal
+ * (`1234.56`) into integer cents. Returns `null` for invalid values.
+ */
+export const parseBrlToCents = (value: string): number | null => {
+  const cleaned = value.replace(/R\$/gi, '').replace(/\s/g, '');
+
+  if (!cleaned) {
+    return null;
+  }
+
+  let normalized: string;
+
+  if (cleaned.includes(',')) {
+    normalized = cleaned.replace(/\./g, '').replace(',', '.');
+  } else {
+    const parts = cleaned.split('.');
+    const decimals = parts.at(-1) ?? '';
+
+    normalized =
+      parts.length > 1 && decimals.length <= 2
+        ? `${parts.slice(0, -1).join('')}.${decimals}`
+        : cleaned.replace(/\./g, '');
+  }
+
+  if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) {
+    return null;
+  }
+
+  const amount = Math.round(Number(normalized) * 100);
+
+  return Number.isSafeInteger(amount) ? amount : null;
+};
