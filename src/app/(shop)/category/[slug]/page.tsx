@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 
 import type { Metadata } from 'next';
 
-import { getCategories, getCategoryBySlug } from '@/lib/categories';
+import { getCategories, getCategoryBySlug } from '@/app/_queries/catalog';
 
 import CategoryContent from './components/category-content';
 import CategorySkeleton from './components/category-skeleton';

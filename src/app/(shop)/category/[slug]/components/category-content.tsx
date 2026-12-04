@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { getCategoryWithProducts } from '@/app/_queries/catalog';
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -10,7 +11,6 @@ import {
   BreadcrumbPage,
 } from '@/components/ui/breadcrumb';
 import ProductItem from '@/components/ui/product-item';
-import { getCategoryWithProducts } from '@/lib/categories';
 
 const CategoryContent = async ({ params }: { params: Promise<{ slug: string }> }) => {
   const { slug } = await params;
