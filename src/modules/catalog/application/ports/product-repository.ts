@@ -51,5 +51,6 @@ export interface ProductRepository {
   existsBySlug(slug: string): Promise<boolean>;
   create(input: ProductWriteData): Promise<Product>;
   update(id: string, input: ProductWriteData): Promise<Product>;
+  delete(id: string): Promise<void>;
   isImageInUse(imageUrl: string): Promise<boolean>;
 }
