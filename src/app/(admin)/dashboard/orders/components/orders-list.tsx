@@ -11,9 +11,9 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { formatPrice } from '@/lib/format-price';
 import type { AdminOrder } from '@/lib/order-status';
 import { statusLabels, statusVariant } from '@/lib/order-status';
-import { formatPrice } from '@/lib/product';
 
 const OrderList = ({ orders }: { orders: AdminOrder[] }) => {
   if (orders.length === 0) {
