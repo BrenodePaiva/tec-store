@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { PackageIcon } from 'lucide-react';
 
 import { TableRow, TableCell } from '@/components/ui/table';
-import { AdminCategory } from '@/lib/categories';
+import type { AdminCategory } from '@/modules/catalog/domain';
 
 import CategoryRowActions from './category-row-actions';
 
@@ -35,10 +35,10 @@ const CategoryRow = ({ category }: { category: AdminCategory }) => {
         )}
       </TableCell>
 
-      <TableCell className="tabular-nums">{category._count.products}</TableCell>
+      <TableCell className="tabular-nums">{category.productCount}</TableCell>
 
       <TableCell className="w-10">
-        <CategoryRowActions category={category} productCount={category._count.products} />
+        <CategoryRowActions category={category} productCount={category.productCount} />
       </TableCell>
     </TableRow>
   );
