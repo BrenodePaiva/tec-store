@@ -5,15 +5,17 @@ import { revalidatePath, updateTag } from 'next/cache';
 import { z } from 'zod';
 
 import { requireAdmin } from '@/lib/auth-guard';
-import { syncProductToStripe } from '@/lib/stripe-sync';
+import { archiveProductInStripe, syncProductToStripe } from '@/lib/stripe-sync';
 import {
   IMAGE_CONTENT_TYPES,
   IMAGE_MAX_SIZE,
   PRODUCT_MAX_IMAGES,
   createProduct as createProductUseCase,
   createProductUploadUrl as createProductUploadUrlUseCase,
+  deleteProduct as deleteProductUseCase,
   deleteProductDraftImage as deleteProductDraftImageUseCase,
   updateProduct as updateProductUseCase,
+  type ImageCleanup,
 } from '@/modules/catalog';
 import { isDomainError } from '@/shared/domain/errors';
 import { money, parseBrlToCents } from '@/shared/domain/money';
@@ -392,6 +394,75 @@ export async function updateProduct(
   return {
     status: 'success',
     message: 'Produto atualizado com sucesso.',
+    ...(warnings.length > 0 ? { warning: warnings.join(' ') } : {}),
+  };
+}
+
+export type DeleteProductResult =
+  | { status: 'success'; imageCleanup: ImageCleanup; warning?: string }
+  | { status: 'error'; message: string };
+
+export async function deleteProduct(id: string): Promise<DeleteProductResult> {
+  await requireAdmin();
+
+  const parsedId = z.uuid().safeParse(id);
+
+  if (!parsedId.success) {
+    return {
+      status: 'error',
+      message: 'Produto inválido. Atualize a página e tente novamente.',
+    };
+  }
+
+  let result: Awaited<ReturnType<typeof deleteProductUseCase>>;
+
+  try {
+    result = await deleteProductUseCase(parsedId.data);
+  } catch (error) {
+    console.error('[products] failed to delete product', error);
+
+    if (isDomainError(error) && error.code === 'PRODUCT_NOT_FOUND') {
+      return { status: 'error', message: error.message };
+    }
+
+    return {
+      status: 'error',
+      message: 'Não foi possível excluir o produto. Tente novamente.',
+    };
+  }
+
+  updateTag('products');
+  updateTag('categories');
+  revalidatePath('/dashboard/products');
+  revalidatePath('/dashboard/categories');
+  revalidatePath('/');
+  revalidatePath('/category/[slug]', 'page');
+  revalidatePath('/product/[slug]', 'page');
+
+  const warnings: string[] = [];
+
+  if (result.imageCleanup === 'failed') {
+    warnings.push(
+      'O produto foi excluído, mas algumas imagens não puderam ser removidas do storage.',
+    );
+  }
+
+  try {
+    await archiveProductInStripe(parsedId.data);
+  } catch (error) {
+    console.error('[products] failed to archive product in Stripe', {
+      productId: parsedId.data,
+      error,
+    });
+
+    warnings.push(
+      'O produto foi excluído, mas não foi possível arquivá-lo no Stripe. Arquive-o manualmente no painel do Stripe.',
+    );
+  }
+
+  return {
+    status: 'success',
+    imageCleanup: result.imageCleanup,
     ...(warnings.length > 0 ? { warning: warnings.join(' ') } : {}),
   };
 }
