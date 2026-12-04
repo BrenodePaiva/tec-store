@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useCallback, useTransition } from 'react';
+import { useState, useCallback, useMemo, useTransition } from 'react';
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
-import { SearchIcon, XIcon, Loader2Icon, FilterXIcon, PlusIcon } from 'lucide-react';
+import { SearchIcon, XIcon, Loader2Icon, FilterXIcon } from 'lucide-react';
 
+import UpsertProductDialog from '@/app/(admin)/dashboard/products/components/upsert-product-dialog';
 import { Button } from '@/components/ui/button';
 import {
   Combobox,
@@ -13,6 +14,7 @@ import {
   ComboboxContent,
   ComboboxList,
   ComboboxItem,
+  createComboboxItems,
 } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -26,6 +28,28 @@ type AdminCategoryOption = {
 type ProductsFiltersProps = {
   categories: AdminCategoryOption[];
 };
+
+const STATUS_OPTIONS = [
+  { value: '', label: 'Todos os status' },
+  { value: 'active', label: 'Ativo' },
+  { value: 'inactive', label: 'Inativo' },
+];
+
+const STOCK_OPTIONS = [
+  { value: '', label: 'Todo estoque' },
+  { value: 'in', label: 'Disponível' },
+  { value: 'out', label: 'Esgotado' },
+];
+
+const statusItems = createComboboxItems(STATUS_OPTIONS, {
+  getValue: (option) => option.value,
+  getLabel: (option) => option.label,
+});
+
+const stockItems = createComboboxItems(STOCK_OPTIONS, {
+  getValue: (option) => option.value,
+  getLabel: (option) => option.label,
+});
 
 const ProductsFilters = ({ categories }: ProductsFiltersProps) => {
   const router = useRouter();
@@ -127,22 +151,22 @@ const ProductsFilters = ({ categories }: ProductsFiltersProps) => {
     navigate(pathname);
   }, [navigate, pathname]);
 
-  const categoryOptions = [
-    { value: '', label: 'Todas as categorias' },
-    ...categories.map((c) => ({ value: c.slug, label: c.name })),
-  ];
+  const categoryOptions = useMemo(
+    () => [
+      { value: '', label: 'Todas as categorias' },
+      ...categories.map((category) => ({ value: category.slug, label: category.name })),
+    ],
+    [categories],
+  );
 
-  const statusOptions = [
-    { value: '', label: 'Todos os status' },
-    { value: 'active', label: 'Ativo' },
-    { value: 'inactive', label: 'Inativo' },
-  ];
-
-  const stockOptions = [
-    { value: '', label: 'Todo estoque' },
-    { value: 'in', label: 'Disponível' },
-    { value: 'out', label: 'Esgotado' },
-  ];
+  const categoryItems = useMemo(
+    () =>
+      createComboboxItems(categoryOptions, {
+        getValue: (option) => option.value,
+        getLabel: (option) => option.label,
+      }),
+    [categoryOptions],
+  );
 
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
@@ -205,17 +229,18 @@ const ProductsFilters = ({ categories }: ProductsFiltersProps) => {
           </div>
         </div>
 
-        <Button type="button">
-          <PlusIcon />
-          Adicionar
-        </Button>
+        <UpsertProductDialog categories={categories} />
       </div>
 
       {/* Category / Status / Stock comboboxes */}
       <div className="flex w-full flex-col items-end justify-center gap-2 sm:w-auto sm:flex-row sm:gap-3">
         {/* Category Combobox */}
         <div className="w-full sm:w-56">
-          <Combobox value={categoryValue} onValueChange={handleCategoryChange}>
+          <Combobox
+            items={categoryItems}
+            value={categoryValue}
+            onValueChange={handleCategoryChange}
+          >
             <ComboboxInput
               placeholder="Todas as categorias"
               showClear={!!categoryValue}
@@ -236,7 +261,7 @@ const ProductsFilters = ({ categories }: ProductsFiltersProps) => {
 
         {/* Status Combobox */}
         <div className="w-full sm:w-40">
-          <Combobox value={statusValue} onValueChange={handleStatusChange}>
+          <Combobox items={statusItems} value={statusValue} onValueChange={handleStatusChange}>
             <ComboboxInput
               placeholder="Todos os status"
               showClear={!!statusValue}
@@ -245,7 +270,7 @@ const ProductsFilters = ({ categories }: ProductsFiltersProps) => {
             />
             <ComboboxContent>
               <ComboboxList>
-                {statusOptions.map((opt) => (
+                {STATUS_OPTIONS.map((opt) => (
                   <ComboboxItem key={opt.value} value={opt.value}>
                     {opt.label}
                   </ComboboxItem>
@@ -257,7 +282,7 @@ const ProductsFilters = ({ categories }: ProductsFiltersProps) => {
 
         {/* Stock Combobox */}
         <div className="w-full sm:w-40">
-          <Combobox value={stockValue} onValueChange={handleStockChange}>
+          <Combobox items={stockItems} value={stockValue} onValueChange={handleStockChange}>
             <ComboboxInput
               placeholder="Todo estoque"
               showClear={!!stockValue}
@@ -266,7 +291,7 @@ const ProductsFilters = ({ categories }: ProductsFiltersProps) => {
             />
             <ComboboxContent>
               <ComboboxList>
-                {stockOptions.map((opt) => (
+                {STOCK_OPTIONS.map((opt) => (
                   <ComboboxItem key={opt.value} value={opt.value}>
                     {opt.label}
                   </ComboboxItem>
