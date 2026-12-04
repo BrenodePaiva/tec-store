@@ -2,13 +2,13 @@ import ProductsFilters from '@/app/(admin)/dashboard/products/components/product
 import ProductsPagination from '@/app/(admin)/dashboard/products/components/products-pagination';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCaption } from '@/components/ui/table';
-import { getAdminCategoryOptions } from '@/lib/categories';
-import { getAdminProducts } from '@/lib/products';
 import {
-  parseAdminProductsPage,
-  parseAdminProductFilters,
+  getAdminCategoryOptions,
+  getAdminProducts,
   hasActiveFilters,
-} from '@/lib/products-filters';
+  parseAdminProductFilters,
+  parseAdminProductsPage,
+} from '@/modules/catalog';
 
 import ProductRow from './product-row';
 import ProductsEmptyState from './products-empty-state';
