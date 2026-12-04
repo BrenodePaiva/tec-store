@@ -3,10 +3,13 @@ import type {
   Category,
   CategoryOption,
   CategoryWithProducts,
+  Product,
 } from '@/modules/catalog/domain';
+import { money } from '@/shared/domain/money';
 
 import type { CategoryRepository } from '../ports/category-repository';
 import type { ImageStorage } from '../ports/image-storage';
+import type { ProductRepository } from '../ports/product-repository';
 
 const BASE_DATE = new Date('2026-01-01T00:00:00.000Z');
 
@@ -16,6 +19,30 @@ export const makeCategory = (overrides: Partial<Category> = {}): Category => ({
   slug: 'perifericos',
   description: null,
   imageUrl: null,
+  createdAt: BASE_DATE,
+  updatedAt: BASE_DATE,
+  ...overrides,
+});
+
+export const makeProduct = (overrides: Partial<Product> = {}): Product => ({
+  id: 'product-1',
+  name: 'Teclado Mecânico',
+  slug: 'teclado-mecanico',
+  description: null,
+  basePrice: money(19990),
+  discountPercentage: 0,
+  stock: 5,
+  isActive: true,
+  stripePriceId: null,
+  categoryId: 'category-1',
+  images: [
+    {
+      id: 'image-1',
+      imageUrl: 'https://cdn.test/product.webp',
+      alt: 'Teclado Mecânico',
+      isPrimary: true,
+    },
+  ],
   createdAt: BASE_DATE,
   updatedAt: BASE_DATE,
   ...overrides,
@@ -101,6 +128,125 @@ export function createInMemoryCategoryRepository(seed: Category[] = []) {
   };
 
   return { repository, categories, productCounts };
+}
+
+export function createInMemoryProductRepository(seed: Product[] = []) {
+  const products = new Map(seed.map((product) => [product.id, product]));
+  let sequence = seed.length;
+
+  const repository: ProductRepository = {
+    async findAllActive() {
+      return [...products.values()].filter((product) => product.isActive);
+    },
+
+    async findBySlug(slug) {
+      const product = [...products.values()].find((item) => item.slug === slug);
+
+      if (!product) {
+        return null;
+      }
+
+      return {
+        ...product,
+        category: { id: product.categoryId, name: 'Categoria', slug: 'categoria' },
+      };
+    },
+
+    async findDiscounted() {
+      return [...products.values()].filter(
+        (product) => product.isActive && product.discountPercentage > 0,
+      );
+    },
+
+    async findRecommended() {
+      return [];
+    },
+
+    async countAdmin() {
+      return 0;
+    },
+
+    async findAdmin() {
+      return [];
+    },
+
+    async findById(id) {
+      return products.get(id) ?? null;
+    },
+
+    async existsBySlug(slug) {
+      return [...products.values()].some((product) => product.slug === slug);
+    },
+
+    async create(input) {
+      sequence += 1;
+      const now = new Date();
+
+      const product: Product = {
+        id: `product-${sequence}`,
+        name: input.name,
+        slug: input.slug,
+        description: input.description,
+        basePrice: input.basePrice,
+        discountPercentage: input.discountPercentage,
+        stock: input.stock,
+        isActive: input.isActive,
+        stripePriceId: null,
+        categoryId: input.categoryId,
+        images: input.images.map((image, index) => ({
+          id: `image-${sequence}-${index}`,
+          imageUrl: image.imageUrl,
+          alt: image.alt,
+          isPrimary: image.isPrimary,
+        })),
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      products.set(product.id, product);
+
+      return product;
+    },
+
+    async update(id, input) {
+      const current = products.get(id);
+
+      if (!current) {
+        throw new Error(`Product ${id} not found`);
+      }
+
+      const product: Product = {
+        ...current,
+        name: input.name,
+        slug: input.slug,
+        description: input.description,
+        basePrice: input.basePrice,
+        discountPercentage: input.discountPercentage,
+        stock: input.stock,
+        isActive: input.isActive,
+        categoryId: input.categoryId,
+        images: input.images.map((image, index) => ({
+          id: `image-${id}-${index}`,
+          imageUrl: image.imageUrl,
+          alt: image.alt,
+          isPrimary: image.isPrimary,
+        })),
+        updatedAt: new Date(),
+      };
+
+      products.set(id, product);
+
+      return product;
+    },
+
+    async isImageInUse(imageUrl) {
+      return [...products.values()].some((product) =>
+        product.images.some((image) => image.imageUrl === imageUrl),
+      );
+    },
+  };
+
+  return { repository, products };
 }
 
 export function createInMemoryImageStorage(options: { failDelete?: boolean } = {}) {
