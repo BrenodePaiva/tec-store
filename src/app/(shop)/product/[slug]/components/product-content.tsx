@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { getProductWithImages } from '@/app/_queries/catalog';
 import AddToCartButton from '@/app/(shop)/product/[slug]/components/add-to-cart-button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -13,8 +14,8 @@ import {
   BreadcrumbSeparator,
   BreadcrumbPage,
 } from '@/components/ui/breadcrumb';
-import { computeDiscountedPrice, formatPrice } from '@/lib/product';
-import { getProductWithImages } from '@/lib/products';
+import { computeDiscountedPrice } from '@/modules/catalog/domain';
+import { formatMoney } from '@/shared/domain/money';
 
 import ProductImageGallery from './product-gallery';
 import RecommendedProducts from './recommended-products';
@@ -29,7 +30,7 @@ const ProductContent = async ({ params }: { params: Promise<{ slug: string }> })
     notFound();
   }
 
-  const basePrice = Number(product.basePrice);
+  const basePrice = product.basePrice;
   const hasDiscount = product.discountPercentage > 0;
   const finalPrice = computeDiscountedPrice(product);
   const isLowStock = product.stock > 0 && product.stock <= 5;
@@ -76,11 +77,11 @@ const ProductContent = async ({ params }: { params: Promise<{ slug: string }> })
             <div className="flex flex-col-reverse gap-1">
               {hasDiscount && (
                 <span className="text-muted-foreground text-xs line-through">
-                  {formatPrice(basePrice)}
+                  {formatMoney(basePrice)}
                 </span>
               )}
               <div className="flex items-center gap-1.5">
-                <span className="text-2xl font-bold">{formatPrice(finalPrice)}</span>
+                <span className="text-2xl font-bold">{formatMoney(finalPrice)}</span>
                 {hasDiscount && <Badge className="mt-1">-{product.discountPercentage}%</Badge>}
               </div>
             </div>

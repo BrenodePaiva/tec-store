@@ -2,8 +2,9 @@ import { Suspense } from 'react';
 
 import type { Metadata } from 'next';
 
-import { computeDiscountedPrice, formatPrice } from '@/lib/product';
-import { getProductWithImages, getProducts } from '@/lib/products';
+import { getProductWithImages, getProducts } from '@/app/_queries/catalog';
+import { computeDiscountedPrice } from '@/modules/catalog/domain';
+import { formatMoney } from '@/shared/domain/money';
 
 import ProductContent from './components/product-content';
 import ProductSkeleton from './components/product-skeleton';
@@ -31,7 +32,7 @@ export async function generateMetadata({
     title: `${product.name} | FSW Store`,
     description:
       product.description ??
-      `Conheça o ${product.name} por ${formatPrice(finalPrice)} na FSW Store.`,
+      `Conheça o ${product.name} por ${formatMoney(finalPrice)} na FSW Store.`,
   };
 }
 

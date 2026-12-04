@@ -4,10 +4,10 @@ import { useState } from 'react';
 
 import Image from 'next/image';
 
-import type { ProductWithImages } from '@/lib/product';
 import { cn } from '@/lib/utils';
+import type { Product } from '@/modules/catalog/domain';
 
-const ProductImageGallery = ({ product }: { product: ProductWithImages }) => {
+const ProductImageGallery = ({ product }: { product: Product }) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const images = product.images;
