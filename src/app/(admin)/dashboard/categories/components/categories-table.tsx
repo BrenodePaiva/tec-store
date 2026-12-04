@@ -1,6 +1,6 @@
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCaption } from '@/components/ui/table';
-import { getAdminCategories } from '@/lib/categories';
+import { getAdminCategories } from '@/modules/catalog';
 
 import CategoriesEmptyState from './categories-empty-state';
 import CategoriesTableHead from './categories-table-head';
