@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  addMoney,
+  formatMoney,
+  money,
+  multiplyMoney,
+  subtractMoney,
+  sumMoney,
+  zeroMoney,
+} from '@/shared/domain/money';
+
+describe('money', () => {
+  it('rounds the amount to integer cents', () => {
+    expect(money(199.6)).toEqual({ amount: 200, currency: 'BRL' });
+    expect(money(-199.6)).toEqual({ amount: -200, currency: 'BRL' });
+  });
+
+  it('rejects non-finite amounts', () => {
+    expect(() => money(Number.NaN)).toThrow(TypeError);
+    expect(() => money(Number.POSITIVE_INFINITY)).toThrow(TypeError);
+  });
+
+  it('adds and subtracts values of the same currency', () => {
+    expect(addMoney(money(1050), money(250))).toEqual({ amount: 1300, currency: 'BRL' });
+    expect(subtractMoney(money(1050), money(250))).toEqual({ amount: 800, currency: 'BRL' });
+  });
+
+  it('refuses to mix currencies', () => {
+    expect(() => addMoney(money(100), { amount: 100, currency: 'USD' as never })).toThrow(
+      TypeError,
+    );
+  });
+
+  it('multiplies by integer quantities', () => {
+    expect(multiplyMoney(money(1999), 3)).toEqual({ amount: 5997, currency: 'BRL' });
+  });
+
+  it('sums a list starting from zero', () => {
+    expect(sumMoney([money(100), money(250), money(25)])).toEqual({
+      amount: 375,
+      currency: 'BRL',
+    });
+    expect(sumMoney([])).toEqual(zeroMoney());
+  });
+
+  it('formats cents as BRL currency', () => {
+    // Intl uses a non-breaking space between the symbol and the value.
+    expect(formatMoney(money(199990))).toBe('R$\u00a01.999,90');
+    expect(formatMoney(money(0))).toBe('R$\u00a00,00');
+  });
+});
