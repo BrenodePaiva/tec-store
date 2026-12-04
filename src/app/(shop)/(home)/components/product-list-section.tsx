@@ -1,9 +1,9 @@
-import type { ProductWithImages } from '@/lib/product';
+import type { Product } from '@/modules/catalog/domain';
 
 import ProductItem from '../../../../components/ui/product-item';
 
 type ProductListSectionProps = {
-  products: ProductWithImages[];
+  products: Product[];
 };
 
 const ProductListSection = ({ products }: ProductListSectionProps) => {

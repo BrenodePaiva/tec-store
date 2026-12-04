@@ -1,11 +1,11 @@
 import Link from 'next/link';
 
-import type { ProductWithImages } from '@/lib/product';
+import type { Product } from '@/modules/catalog/domain';
 
 import ProductItem from '../../../../components/ui/product-item';
 
 type DiscountSectionProps = {
-  products: ProductWithImages[];
+  products: Product[];
 };
 
 const DiscountSection = ({ products }: DiscountSectionProps) => {
