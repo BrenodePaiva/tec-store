@@ -26,6 +26,9 @@ type AdminCategoryRecord = Prisma.CategoryGetPayload<{
 /** Prisma stores BRL as `Decimal`; the domain works with integer cents. */
 export const toMoney = (value: DecimalLike): Money => money(Math.round(Number(value) * 100));
 
+/** Integer cents to the fixed-point string Prisma expects for `Decimal`. */
+export const toDecimal = (value: Money): string => (value.amount / 100).toFixed(2);
+
 const toProductImage = (image: ProductRecord['images'][number]): ProductImage => ({
   id: image.id,
   imageUrl: image.imageUrl,
