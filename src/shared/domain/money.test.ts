@@ -5,6 +5,7 @@ import {
   formatMoney,
   money,
   multiplyMoney,
+  parseBrlToCents,
   subtractMoney,
   sumMoney,
   zeroMoney,
@@ -48,5 +49,26 @@ describe('money', () => {
     // Intl uses a non-breaking space between the symbol and the value.
     expect(formatMoney(money(199990))).toBe('R$\u00a01.999,90');
     expect(formatMoney(money(0))).toBe('R$\u00a00,00');
+  });
+});
+
+describe('parseBrlToCents', () => {
+  it('parses Brazilian formatted values', () => {
+    expect(parseBrlToCents('R$ 1.234,56')).toBe(123456);
+    expect(parseBrlToCents('19,90')).toBe(1990);
+    expect(parseBrlToCents('0,5')).toBe(50);
+  });
+
+  it('parses plain decimal and integer values', () => {
+    expect(parseBrlToCents('1234.56')).toBe(123456);
+    expect(parseBrlToCents('650')).toBe(65000);
+    expect(parseBrlToCents('1.234')).toBe(123400);
+  });
+
+  it('rejects empty and malformed values', () => {
+    expect(parseBrlToCents('')).toBeNull();
+    expect(parseBrlToCents('abc')).toBeNull();
+    expect(parseBrlToCents('-10')).toBeNull();
+    expect(parseBrlToCents('10,999')).toBeNull();
   });
 });
