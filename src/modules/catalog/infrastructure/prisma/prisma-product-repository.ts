@@ -2,9 +2,15 @@ import 'server-only';
 
 import { prisma } from '@/lib/prisma';
 import type { ProductRepository } from '@/modules/catalog/application/ports/product-repository';
+import { DomainError } from '@/shared/domain/errors';
 
 import { buildAdminProductsWhere } from './filters';
-import { toProduct, toProductWithCategory } from './mappers';
+import { toDecimal, toProduct, toProductWithCategory } from './mappers';
+import { isPrismaErrorCode } from './prisma-errors';
+
+const SLUG_TAKEN_MESSAGE = 'Já existe um produto com este slug.';
+const CATEGORY_NOT_FOUND_MESSAGE = 'Categoria não encontrada.';
+const PRODUCT_NOT_FOUND_MESSAGE = 'Produto não encontrado. Atualize a página e tente novamente.';
 
 export const prismaProductRepository: ProductRepository = {
   async findAllActive() {
@@ -66,5 +72,115 @@ export const prismaProductRepository: ProductRepository = {
     });
 
     return products.map(toProductWithCategory);
+  },
+
+  async findById(id) {
+    const product = await prisma.product.findUnique({
+      where: { id },
+      include: { images: true },
+    });
+
+    return product ? toProduct(product) : null;
+  },
+
+  async existsBySlug(slug) {
+    const product = await prisma.product.findUnique({
+      where: { slug },
+      select: { id: true },
+    });
+
+    return product !== null;
+  },
+
+  async create(input) {
+    try {
+      const product = await prisma.product.create({
+        data: {
+          name: input.name,
+          slug: input.slug,
+          description: input.description,
+          basePrice: toDecimal(input.basePrice),
+          discountPercentage: input.discountPercentage,
+          stock: input.stock,
+          isActive: input.isActive,
+          categoryId: input.categoryId,
+          images: {
+            create: input.images.map((image) => ({
+              imageUrl: image.imageUrl,
+              alt: image.alt,
+              isPrimary: image.isPrimary,
+            })),
+          },
+        },
+        include: { images: true },
+      });
+
+      return toProduct(product);
+    } catch (error) {
+      if (isPrismaErrorCode(error, 'P2002')) {
+        throw new DomainError('SLUG_TAKEN', SLUG_TAKEN_MESSAGE);
+      }
+
+      if (isPrismaErrorCode(error, 'P2003')) {
+        throw new DomainError('CATEGORY_NOT_FOUND', CATEGORY_NOT_FOUND_MESSAGE);
+      }
+
+      throw error;
+    }
+  },
+
+  async update(id, input) {
+    try {
+      const product = await prisma.$transaction(async (tx) => {
+        await tx.productImage.deleteMany({ where: { productId: id } });
+
+        return tx.product.update({
+          where: { id },
+          data: {
+            name: input.name,
+            slug: input.slug,
+            description: input.description,
+            basePrice: toDecimal(input.basePrice),
+            discountPercentage: input.discountPercentage,
+            stock: input.stock,
+            isActive: input.isActive,
+            categoryId: input.categoryId,
+            images: {
+              create: input.images.map((image) => ({
+                imageUrl: image.imageUrl,
+                alt: image.alt,
+                isPrimary: image.isPrimary,
+              })),
+            },
+          },
+          include: { images: true },
+        });
+      });
+
+      return toProduct(product);
+    } catch (error) {
+      if (isPrismaErrorCode(error, 'P2002')) {
+        throw new DomainError('SLUG_TAKEN', SLUG_TAKEN_MESSAGE);
+      }
+
+      if (isPrismaErrorCode(error, 'P2003')) {
+        throw new DomainError('CATEGORY_NOT_FOUND', CATEGORY_NOT_FOUND_MESSAGE);
+      }
+
+      if (isPrismaErrorCode(error, 'P2025')) {
+        throw new DomainError('PRODUCT_NOT_FOUND', PRODUCT_NOT_FOUND_MESSAGE);
+      }
+
+      throw error;
+    }
+  },
+
+  async isImageInUse(imageUrl) {
+    const image = await prisma.productImage.findFirst({
+      where: { imageUrl },
+      select: { id: true },
+    });
+
+    return image !== null;
   },
 };
