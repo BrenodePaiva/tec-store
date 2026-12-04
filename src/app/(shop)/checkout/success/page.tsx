@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-import { clearCart } from '@/lib/cart';
+import { clearCart } from '@/modules/cart';
 
 const CheckoutSuccessPage = () => {
   useEffect(() => {

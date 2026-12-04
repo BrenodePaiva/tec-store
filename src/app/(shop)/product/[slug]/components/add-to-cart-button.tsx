@@ -2,8 +2,8 @@
 
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
-import { addItem, type AddToCartInput } from '@/lib/cart';
 import { cn } from '@/lib/utils';
+import { addItem, type AddToCartInput } from '@/modules/cart';
 
 type AddToCartButtonProps = {
   product: AddToCartInput;
