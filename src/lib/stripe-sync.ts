@@ -15,7 +15,20 @@ async function getOrCreateStripeProduct(
   });
 
   if (existing.data.length > 0) {
-    return existing.data[0];
+    const stripeProduct = existing.data[0];
+
+    // Mantém nome e descrição sincronizados após edições no catálogo.
+    if (
+      stripeProduct.name !== name ||
+      (stripeProduct.description ?? null) !== (description ?? null)
+    ) {
+      return stripe.products.update(stripeProduct.id, {
+        name,
+        description: description ?? '',
+      });
+    }
+
+    return stripeProduct;
   }
 
   // Cria novo Product no Stripe
