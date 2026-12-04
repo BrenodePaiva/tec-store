@@ -239,6 +239,12 @@ export function createInMemoryProductRepository(seed: Product[] = []) {
       return product;
     },
 
+    async delete(id) {
+      if (!products.delete(id)) {
+        throw new Error(`Product ${id} not found`);
+      }
+    },
+
     async isImageInUse(imageUrl) {
       return [...products.values()].some((product) =>
         product.images.some((image) => image.imageUrl === imageUrl),
