@@ -1,0 +1,18 @@
+export type DomainErrorCode =
+  'SLUG_TAKEN' | 'CATEGORY_NOT_FOUND' | 'CATEGORY_HAS_PRODUCTS' | 'IMAGE_NOT_MANAGED';
+
+/**
+ * Expected business failures. Infrastructure adapters translate provider errors
+ * (e.g. Prisma `P2002`) into these codes so the domain never depends on them.
+ */
+export class DomainError extends Error {
+  readonly code: DomainErrorCode;
+
+  constructor(code: DomainErrorCode, message: string) {
+    super(message);
+    this.name = 'DomainError';
+    this.code = code;
+  }
+}
+
+export const isDomainError = (error: unknown): error is DomainError => error instanceof DomainError;
