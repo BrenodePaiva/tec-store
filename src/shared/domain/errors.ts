@@ -1,5 +1,10 @@
 export type DomainErrorCode =
-  'SLUG_TAKEN' | 'CATEGORY_NOT_FOUND' | 'CATEGORY_HAS_PRODUCTS' | 'IMAGE_NOT_MANAGED';
+  | 'SLUG_TAKEN'
+  | 'CATEGORY_NOT_FOUND'
+  | 'CATEGORY_HAS_PRODUCTS'
+  | 'PRODUCT_NOT_FOUND'
+  | 'INVALID_PRODUCT_DATA'
+  | 'IMAGE_NOT_MANAGED';
 
 /**
  * Expected business failures. Infrastructure adapters translate provider errors
