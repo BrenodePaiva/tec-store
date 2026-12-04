@@ -20,9 +20,9 @@ import {
 } from '@/components/ui/sheet';
 import { toast } from '@/components/ui/toast';
 import { useSession, signIn } from '@/lib/auth-client';
-import { useCart } from '@/lib/cart';
-import { formatPrice } from '@/lib/product';
 import { cn } from '@/lib/utils';
+import { useCart } from '@/modules/cart';
+import { formatMoney } from '@/shared/domain/money';
 
 type CartSheetProps = {
   className?: string;
@@ -136,7 +136,7 @@ const CartSheet = ({ className }: CartSheetProps) => {
                   </div>
                   <div className="flex flex-1 flex-col gap-1">
                     <span className="line-clamp-2 text-sm font-medium">{item.name}</span>
-                    <span className="text-sm font-bold">{formatPrice(item.unitPrice)}</span>
+                    <span className="text-sm font-bold">{formatMoney(item.unitPrice)}</span>
                     <div className="flex items-center gap-2">
                       <Button
                         size="icon-sm"
@@ -173,21 +173,21 @@ const CartSheet = ({ className }: CartSheetProps) => {
               <div className="flex flex-col gap-1 text-sm *:py-2.5">
                 <div className="flex items-center justify-between border-t pt-1">
                   <span>Subtotal</span>
-                  <span>{formatPrice(subtotal)}</span>
+                  <span>{formatMoney(subtotal)}</span>
                 </div>
-                {discount > 0 && (
+                {discount.amount > 0 && (
                   <div className="flex items-center justify-between border-t pt-1">
                     <span>Desconto</span>
-                    <span className="text-green-600">-{formatPrice(discount)}</span>
+                    <span className="text-green-600">-{formatMoney(discount)}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between border-t pt-1">
                   <span>Entrega</span>
-                  <span>{delivery > 0 ? formatPrice(delivery) : 'Grátis'}</span>
+                  <span>{delivery.amount > 0 ? formatMoney(delivery) : 'Grátis'}</span>
                 </div>
                 <div className="flex items-center justify-between border-t pt-1 font-medium">
                   <span>Total</span>
-                  <span>{formatPrice(total)}</span>
+                  <span>{formatMoney(total)}</span>
                 </div>
               </div>
               <Button
