@@ -175,6 +175,21 @@ export const prismaProductRepository: ProductRepository = {
     }
   },
 
+  async delete(id) {
+    try {
+      await prisma.$transaction(async (tx) => {
+        await tx.productImage.deleteMany({ where: { productId: id } });
+        await tx.product.delete({ where: { id } });
+      });
+    } catch (error) {
+      if (isPrismaErrorCode(error, 'P2025')) {
+        throw new DomainError('PRODUCT_NOT_FOUND', PRODUCT_NOT_FOUND_MESSAGE);
+      }
+
+      throw error;
+    }
+  },
+
   async isImageInUse(imageUrl) {
     const image = await prisma.productImage.findFirst({
       where: { imageUrl },
