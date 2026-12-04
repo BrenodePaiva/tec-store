@@ -1,0 +1,69 @@
+import 'server-only';
+
+import { cacheLife, cacheTag } from 'next/cache';
+
+import {
+  getCategories as getCategoriesQuery,
+  getCategoryBySlug as getCategoryBySlugQuery,
+  getCategoryWithProducts as getCategoryWithProductsQuery,
+  getDiscountedProducts as getDiscountedProductsQuery,
+  getProductWithImages as getProductWithImagesQuery,
+  getProducts as getProductsQuery,
+  getRecommendedProducts as getRecommendedProductsQuery,
+} from '@/modules/catalog';
+
+export async function getCategories() {
+  'use cache';
+  cacheLife('hours');
+  cacheTag('categories');
+
+  return getCategoriesQuery();
+}
+
+export async function getCategoryBySlug(slug: string) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag('categories');
+
+  return getCategoryBySlugQuery(slug);
+}
+
+export async function getCategoryWithProducts(slug: string) {
+  'use cache';
+  cacheLife('hours');
+  cacheTag('categories');
+
+  return getCategoryWithProductsQuery(slug);
+}
+
+export async function getProducts() {
+  'use cache';
+  cacheLife('hours');
+
+  return getProductsQuery();
+}
+
+export async function getProductWithImages(slug: string) {
+  'use cache';
+  cacheLife('hours');
+
+  return getProductWithImagesQuery(slug);
+}
+
+export async function getDiscountedProducts(options?: { limit?: number }) {
+  'use cache';
+  cacheLife('hours');
+
+  return getDiscountedProductsQuery(options);
+}
+
+export async function getRecommendedProducts(input: {
+  categoryId: string;
+  excludeSlug: string;
+  limit?: number;
+}) {
+  'use cache';
+  cacheLife('hours');
+
+  return getRecommendedProductsQuery(input);
+}
