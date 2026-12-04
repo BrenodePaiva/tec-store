@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
+import { getRecommendedProducts } from '@/app/_queries/catalog';
 import ProductItem from '@/components/ui/product-item';
-import { getRecommendedProducts } from '@/lib/products';
 
 const RecommendedProducts = async ({
   category,
@@ -10,7 +10,11 @@ const RecommendedProducts = async ({
   category: { id: string; name: string; slug: string };
   excludeSlug: string;
 }) => {
-  const products = await getRecommendedProducts(category.id, excludeSlug, 6);
+  const products = await getRecommendedProducts({
+    categoryId: category.id,
+    excludeSlug,
+    limit: 6,
+  });
 
   if (products.length === 0) {
     return null;
