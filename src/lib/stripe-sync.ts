@@ -39,6 +39,36 @@ async function getOrCreateStripeProduct(
   });
 }
 
+/**
+ * Deactivates the Stripe Prices and archives the Product after it is deleted
+ * from the catalog. Archiving preserves payment history instead of deleting
+ * the object, and a missing Product is treated as already archived.
+ */
+export async function archiveProductInStripe(productId: string) {
+  const existing = await stripe.products.search({
+    query: `metadata['productId']:'${productId}'`,
+    limit: 1,
+  });
+
+  const stripeProduct = existing.data[0];
+
+  if (!stripeProduct) {
+    return { archived: false, reason: 'not_found' as const };
+  }
+
+  const prices = await stripe.prices
+    .list({ product: stripeProduct.id, active: true, limit: 100 })
+    .autoPagingToArray({ limit: 1000 });
+
+  await Promise.all(prices.map((price) => stripe.prices.update(price.id, { active: false })));
+
+  if (stripeProduct.active) {
+    await stripe.products.update(stripeProduct.id, { active: false });
+  }
+
+  return { archived: true, reason: 'archived' as const };
+}
+
 export async function syncProductToStripe(productId: string) {
   const product = await prisma.product.findUnique({
     where: { id: productId },
