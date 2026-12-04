@@ -18,9 +18,13 @@ import { getProducts as getProductsQuery } from './application/queries/get-produ
 import { getRecommendedProducts as getRecommendedProductsQuery } from './application/queries/get-recommended-products';
 import { createCategory as createCategoryUseCase } from './application/use-cases/create-category';
 import { createCategoryUploadUrl as createCategoryUploadUrlUseCase } from './application/use-cases/create-category-upload-url';
+import { createProduct as createProductUseCase } from './application/use-cases/create-product';
+import { createProductUploadUrl as createProductUploadUrlUseCase } from './application/use-cases/create-product-upload-url';
 import { deleteCategory as deleteCategoryUseCase } from './application/use-cases/delete-category';
 import { deleteCategoryDraftImage as deleteCategoryDraftImageUseCase } from './application/use-cases/delete-category-draft-image';
+import { deleteProductDraftImage as deleteProductDraftImageUseCase } from './application/use-cases/delete-product-draft-image';
 import { updateCategory as updateCategoryUseCase } from './application/use-cases/update-category';
+import { updateProduct as updateProductUseCase } from './application/use-cases/update-product';
 import { prismaCategoryRepository } from './infrastructure/prisma/prisma-category-repository';
 import { prismaProductRepository } from './infrastructure/prisma/prisma-product-repository';
 import { s3CategoryImageStorage } from './infrastructure/s3/s3-category-image-storage';
@@ -67,6 +71,19 @@ export const getAdminCategories = () =>
 export const getAdminCategoryOptions = () =>
   getAdminCategoryOptionsQuery({ categoryRepository: deps.categoryRepository });
 
+export const createProduct = (input: Parameters<typeof createProductUseCase>[1]) =>
+  createProductUseCase(deps, input);
+
+export const updateProduct = (input: Parameters<typeof updateProductUseCase>[1]) =>
+  updateProductUseCase(deps, input);
+
+export const createProductUploadUrl = (
+  input: Parameters<typeof createProductUploadUrlUseCase>[1],
+) => createProductUploadUrlUseCase(deps, input);
+
+export const deleteProductDraftImage = (publicUrl: string) =>
+  deleteProductDraftImageUseCase(deps, publicUrl);
+
 export const createCategory = (input: Parameters<typeof createCategoryUseCase>[1]) =>
   createCategoryUseCase(deps, input);
 
@@ -95,6 +112,16 @@ export type {
   GetAdminProductsParams,
 } from './application/queries/get-admin-products';
 export type { CreateCategoryInput } from './application/use-cases/create-category';
+export type { CreateProductInput } from './application/use-cases/create-product';
+export type {
+  UpdateProductInput,
+  UpdateProductResult,
+} from './application/use-cases/update-product';
+export type { CreateProductUploadUrlInput } from './application/use-cases/create-product-upload-url';
+export type {
+  ProductImageWriteData,
+  ProductWriteData,
+} from './application/ports/product-repository';
 export type { CreateCategoryUploadUrlInput } from './application/use-cases/create-category-upload-url';
 export type { DeleteCategoryResult } from './application/use-cases/delete-category';
 export type {
