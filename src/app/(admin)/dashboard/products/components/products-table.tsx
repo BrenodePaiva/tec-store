@@ -42,7 +42,7 @@ const ProductsTable = async ({
 
           <TableBody>
             {products.map((product) => (
-              <ProductRow key={product.id} product={product} />
+              <ProductRow key={product.id} product={product} categories={categories} />
             ))}
           </TableBody>
         </Table>
