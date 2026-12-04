@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { getDiscountedProducts } from '@/app/_queries/catalog';
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -9,7 +10,6 @@ import {
   BreadcrumbPage,
 } from '@/components/ui/breadcrumb';
 import ProductItem from '@/components/ui/product-item';
-import { getDiscountedProducts } from '@/lib/products';
 
 const OffersContent = async () => {
   const products = await getDiscountedProducts();
