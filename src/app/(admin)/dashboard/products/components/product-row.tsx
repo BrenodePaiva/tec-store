@@ -6,8 +6,8 @@ import { PackageIcon } from 'lucide-react';
 import ProductRowActions from '@/app/(admin)/dashboard/products/components/product-row-actions';
 import { Badge } from '@/components/ui/badge';
 import { TableRow, TableCell } from '@/components/ui/table';
-import { computeDiscountedPrice, formatPrice } from '@/lib/product';
-import { AdminProduct } from '@/lib/products';
+import { computeDiscountedPrice, type AdminProduct } from '@/modules/catalog/domain';
+import { formatMoney } from '@/shared/domain/money';
 
 const ProductRow = ({ product }: { product: AdminProduct }) => {
   const primaryImage = product.images.find((image) => image.isPrimary) ?? product.images[0];
@@ -46,13 +46,13 @@ const ProductRow = ({ product }: { product: AdminProduct }) => {
       <TableCell>
         <div className="flex flex-col">
           <div className="flex items-center gap-1.5">
-            <span className="font-medium">{formatPrice(finalPrice)}</span>
+            <span className="font-medium">{formatMoney(finalPrice)}</span>
             {hasDiscount && <Badge variant="secondary">-{product.discountPercentage}%</Badge>}
           </div>
 
           {hasDiscount && (
             <span className="text-muted-foreground text-xs line-through">
-              {formatPrice(product.basePrice)}
+              {formatMoney(product.basePrice)}
             </span>
           )}
         </div>
