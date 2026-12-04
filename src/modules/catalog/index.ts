@@ -22,6 +22,7 @@ import { createProduct as createProductUseCase } from './application/use-cases/c
 import { createProductUploadUrl as createProductUploadUrlUseCase } from './application/use-cases/create-product-upload-url';
 import { deleteCategory as deleteCategoryUseCase } from './application/use-cases/delete-category';
 import { deleteCategoryDraftImage as deleteCategoryDraftImageUseCase } from './application/use-cases/delete-category-draft-image';
+import { deleteProduct as deleteProductUseCase } from './application/use-cases/delete-product';
 import { deleteProductDraftImage as deleteProductDraftImageUseCase } from './application/use-cases/delete-product-draft-image';
 import { updateCategory as updateCategoryUseCase } from './application/use-cases/update-category';
 import { updateProduct as updateProductUseCase } from './application/use-cases/update-product';
@@ -77,6 +78,8 @@ export const createProduct = (input: Parameters<typeof createProductUseCase>[1])
 export const updateProduct = (input: Parameters<typeof updateProductUseCase>[1]) =>
   updateProductUseCase(deps, input);
 
+export const deleteProduct = (id: string) => deleteProductUseCase(deps, id);
+
 export const createProductUploadUrl = (
   input: Parameters<typeof createProductUploadUrlUseCase>[1],
 ) => createProductUploadUrlUseCase(deps, input);
@@ -124,6 +127,7 @@ export type {
 } from './application/ports/product-repository';
 export type { CreateCategoryUploadUrlInput } from './application/use-cases/create-category-upload-url';
 export type { DeleteCategoryResult } from './application/use-cases/delete-category';
+export type { DeleteProductResult } from './application/use-cases/delete-product';
 export type {
   UpdateCategoryInput,
   UpdateCategoryResult,
