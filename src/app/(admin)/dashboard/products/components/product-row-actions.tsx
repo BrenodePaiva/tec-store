@@ -6,13 +6,13 @@ import Link from 'next/link';
 
 import { ExternalLinkIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-react';
 
+import DeleteProductDialog from '@/app/(admin)/dashboard/products/components/delete-product-dialog';
 import { buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
@@ -26,6 +26,7 @@ type ProductRowActionsProps = {
 
 const ProductRowActions = ({ product, categories }: ProductRowActionsProps) => {
   const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
     <>
@@ -52,10 +53,9 @@ const ProductRowActions = ({ product, categories }: ProductRowActionsProps) => {
             Editar
           </DropdownMenuItem>
 
-          <DropdownMenuItem disabled variant="destructive">
+          <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
             <Trash2Icon />
             Excluir
-            <DropdownMenuShortcut>Em breve</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -66,6 +66,8 @@ const ProductRowActions = ({ product, categories }: ProductRowActionsProps) => {
         open={editOpen}
         onOpenChange={setEditOpen}
       />
+
+      <DeleteProductDialog product={product} open={deleteOpen} onOpenChange={setDeleteOpen} />
     </>
   );
 };
