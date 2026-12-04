@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 import { Geist_Mono, Inter } from 'next/font/google';
 
 import '../globals.css';
+import { getCategories } from '@/app/_queries/catalog';
 import Footer from '@/components/ui/footer';
 import Header from '@/components/ui/header';
 import { Toaster } from '@/components/ui/toast';
-import { getCategories } from '@/lib/categories';
 
 const inter = Inter({
   variable: '--font-inter',
