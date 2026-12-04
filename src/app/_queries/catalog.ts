@@ -32,6 +32,7 @@ export async function getCategoryWithProducts(slug: string) {
   'use cache';
   cacheLife('hours');
   cacheTag('categories');
+  cacheTag('products');
 
   return getCategoryWithProductsQuery(slug);
 }
@@ -39,6 +40,7 @@ export async function getCategoryWithProducts(slug: string) {
 export async function getProducts() {
   'use cache';
   cacheLife('hours');
+  cacheTag('products');
 
   return getProductsQuery();
 }
@@ -46,6 +48,7 @@ export async function getProducts() {
 export async function getProductWithImages(slug: string) {
   'use cache';
   cacheLife('hours');
+  cacheTag('products');
 
   return getProductWithImagesQuery(slug);
 }
@@ -53,6 +56,7 @@ export async function getProductWithImages(slug: string) {
 export async function getDiscountedProducts(options?: { limit?: number }) {
   'use cache';
   cacheLife('hours');
+  cacheTag('products');
 
   return getDiscountedProductsQuery(options);
 }
@@ -64,6 +68,7 @@ export async function getRecommendedProducts(input: {
 }) {
   'use cache';
   cacheLife('hours');
+  cacheTag('products');
 
   return getRecommendedProductsQuery(input);
 }
