@@ -5,14 +5,17 @@ import { revalidatePath, updateTag } from 'next/cache';
 import { z } from 'zod';
 
 import { requireAdmin } from '@/lib/auth-guard';
-import { prisma } from '@/lib/prisma';
 import {
   CATEGORY_IMAGE_CONTENT_TYPES,
   CATEGORY_IMAGE_MAX_SIZE,
-  createPresignedCategoryImageUpload,
-  deleteCategoryImage,
-  isCategoryImageUrl,
-} from '@/lib/s3';
+  createCategory as createCategoryUseCase,
+  createCategoryUploadUrl as createCategoryUploadUrlUseCase,
+  deleteCategory as deleteCategoryUseCase,
+  deleteCategoryDraftImage as deleteCategoryDraftImageUseCase,
+  updateCategory as updateCategoryUseCase,
+  type ImageCleanup,
+} from '@/modules/catalog';
+import { isDomainError } from '@/shared/domain/errors';
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -42,15 +45,11 @@ const categoryFieldsSchema = z.object({
 });
 
 const createCategorySchema = categoryFieldsSchema.extend({
-  imageUrl: z
-    .string()
-    .url('Informe uma URL válida.')
-    .refine(isCategoryImageUrl, 'A imagem precisa ter sido enviada pela loja.')
-    .optional(),
+  imageUrl: z.url('Informe uma URL válida.').optional(),
 });
 
 const updateCategorySchema = categoryFieldsSchema.extend({
-  imageUrl: z.string().url('Informe uma URL válida.').optional(),
+  imageUrl: z.url('Informe uma URL válida.').optional(),
 });
 
 const uploadUrlSchema = z.object({
@@ -83,42 +82,33 @@ function getFieldErrors(error: z.ZodError): Partial<Record<CategoryFormField, st
   return fieldErrors;
 }
 
-function hasPrismaErrorCode(error: unknown, code: string): boolean {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === code;
-}
+function toCategoryFormError(error: unknown): CategoryFormState {
+  if (isDomainError(error)) {
+    if (error.code === 'SLUG_TAKEN') {
+      return {
+        status: 'error',
+        message: error.message,
+        fieldErrors: { slug: error.message },
+      };
+    }
 
-function isUniqueConstraintError(error: unknown): boolean {
-  return hasPrismaErrorCode(error, 'P2002');
-}
+    if (error.code === 'IMAGE_NOT_MANAGED') {
+      return {
+        status: 'error',
+        message: 'Revise os campos destacados.',
+        fieldErrors: { imageUrl: error.message },
+      };
+    }
 
-export type ImageCleanup = 'deleted' | 'skipped' | 'failed';
-
-/**
- * Removes an image from the bucket after the database no longer references it.
- * Must only be called *after* the DB change so a failure can never leave a
- * category pointing to a deleted object. Shared URLs are preserved.
- */
-async function cleanupCategoryImage(imageUrl: string | null): Promise<ImageCleanup> {
-  if (!imageUrl || !isCategoryImageUrl(imageUrl)) {
-    return 'skipped';
+    if (error.code === 'CATEGORY_NOT_FOUND' || error.code === 'CATEGORY_HAS_PRODUCTS') {
+      return { status: 'error', message: error.message };
+    }
   }
 
-  const stillInUse = await prisma.category.findFirst({
-    where: { imageUrl },
-    select: { id: true },
-  });
-
-  if (stillInUse) {
-    return 'skipped';
-  }
-
-  try {
-    return (await deleteCategoryImage(imageUrl)) ? 'deleted' : 'skipped';
-  } catch (error) {
-    console.error('[categories] failed to delete category image from S3', { imageUrl, error });
-
-    return 'failed';
-  }
+  return {
+    status: 'error',
+    message: 'Não foi possível salvar a categoria. Tente novamente.',
+  };
 }
 
 export async function createCategory(
@@ -142,45 +132,12 @@ export async function createCategory(
     };
   }
 
-  const { name, slug, description, imageUrl } = parsed.data;
-
-  const existingCategory = await prisma.category.findUnique({
-    where: { slug },
-    select: { id: true },
-  });
-
-  if (existingCategory) {
-    return {
-      status: 'error',
-      message: 'Já existe uma categoria com este slug.',
-      fieldErrors: { slug: 'Já existe uma categoria com este slug.' },
-    };
-  }
-
   try {
-    await prisma.category.create({
-      data: {
-        name,
-        slug,
-        description: description ?? null,
-        imageUrl: imageUrl ?? null,
-      },
-    });
+    await createCategoryUseCase(parsed.data);
   } catch (error) {
-    if (isUniqueConstraintError(error)) {
-      return {
-        status: 'error',
-        message: 'Já existe uma categoria com este slug.',
-        fieldErrors: { slug: 'Já existe uma categoria com este slug.' },
-      };
-    }
-
     console.error('[categories] failed to create category', error);
 
-    return {
-      status: 'error',
-      message: 'Não foi possível criar a categoria. Tente novamente.',
-    };
+    return toCategoryFormError(error);
   }
 
   updateTag('categories');
@@ -204,18 +161,6 @@ export async function updateCategory(
     };
   }
 
-  const currentCategory = await prisma.category.findUnique({
-    where: { id: parsedId.data },
-    select: { id: true, slug: true, imageUrl: true },
-  });
-
-  if (!currentCategory) {
-    return {
-      status: 'error',
-      message: 'Categoria não encontrada. Atualize a página e tente novamente.',
-    };
-  }
-
   const parsed = updateCategorySchema.safeParse({
     name: formData.get('name') ?? '',
     slug: formData.get('slug') ?? '',
@@ -231,71 +176,24 @@ export async function updateCategory(
     };
   }
 
-  const { name, slug, description, imageUrl } = parsed.data;
-
-  // Images uploaded before the S3 storage existed (e.g. seeded categories) may
-  // point elsewhere. Only validate the URL when the user actually changes it.
-  if (imageUrl && imageUrl !== currentCategory.imageUrl && !isCategoryImageUrl(imageUrl)) {
-    return {
-      status: 'error',
-      message: 'Revise os campos destacados.',
-      fieldErrors: { imageUrl: 'A imagem precisa ter sido enviada pela loja.' },
-    };
-  }
-
-  const existingCategory = await prisma.category.findUnique({
-    where: { slug },
-    select: { id: true },
-  });
-
-  if (existingCategory && existingCategory.id !== currentCategory.id) {
-    return {
-      status: 'error',
-      message: 'Já existe uma categoria com este slug.',
-      fieldErrors: { slug: 'Já existe uma categoria com este slug.' },
-    };
-  }
+  let result: Awaited<ReturnType<typeof updateCategoryUseCase>>;
 
   try {
-    await prisma.category.update({
-      where: { id: currentCategory.id },
-      data: {
-        name,
-        slug,
-        description: description ?? null,
-        imageUrl: imageUrl ?? null,
-      },
-    });
+    result = await updateCategoryUseCase({ id: parsedId.data, ...parsed.data });
   } catch (error) {
-    if (isUniqueConstraintError(error)) {
-      return {
-        status: 'error',
-        message: 'Já existe uma categoria com este slug.',
-        fieldErrors: { slug: 'Já existe uma categoria com este slug.' },
-      };
-    }
-
     console.error('[categories] failed to update category', error);
 
-    return {
-      status: 'error',
-      message: 'Não foi possível atualizar a categoria. Tente novamente.',
-    };
+    return toCategoryFormError(error);
   }
-
-  const imageCleanup =
-    imageUrl !== currentCategory.imageUrl
-      ? await cleanupCategoryImage(currentCategory.imageUrl)
-      : 'skipped';
 
   updateTag('categories');
   revalidatePath('/dashboard/categories');
 
-  if (slug !== currentCategory.slug) {
+  if (result.slugChanged) {
     revalidatePath('/category/[slug]', 'page');
   }
 
-  if (imageCleanup === 'failed') {
+  if (result.imageCleanup === 'failed') {
     return {
       status: 'success',
       message: 'Categoria atualizada com sucesso.',
@@ -322,46 +220,18 @@ export async function deleteCategory(id: string): Promise<DeleteCategoryResult> 
     };
   }
 
-  const category = await prisma.category.findUnique({
-    where: { id: parsedId.data },
-    select: {
-      id: true,
-      imageUrl: true,
-      _count: { select: { products: true } },
-    },
-  });
-
-  if (!category) {
-    return {
-      status: 'error',
-      message: 'Categoria não encontrada. Atualize a página e tente novamente.',
-    };
-  }
-
-  if (category._count.products > 0) {
-    return {
-      status: 'error',
-      message: `Esta categoria possui ${category._count.products} produto(s) vinculado(s). Remova ou mova os produtos antes de excluir.`,
-    };
-  }
+  let result: Awaited<ReturnType<typeof deleteCategoryUseCase>>;
 
   try {
-    await prisma.category.delete({ where: { id: category.id } });
+    result = await deleteCategoryUseCase(parsedId.data);
   } catch (error) {
-    if (hasPrismaErrorCode(error, 'P2003')) {
-      return {
-        status: 'error',
-        message:
-          'Esta categoria possui produtos vinculados. Remova ou mova os produtos antes de excluir.',
-      };
-    }
-
-    if (hasPrismaErrorCode(error, 'P2025')) {
-      // Already removed by someone else — the desired end state is reached.
-      return { status: 'success', imageCleanup: 'skipped' };
-    }
-
     console.error('[categories] failed to delete category', error);
+
+    if (isDomainError(error)) {
+      if (error.code === 'CATEGORY_NOT_FOUND' || error.code === 'CATEGORY_HAS_PRODUCTS') {
+        return { status: 'error', message: error.message };
+      }
+    }
 
     return {
       status: 'error',
@@ -369,38 +239,22 @@ export async function deleteCategory(id: string): Promise<DeleteCategoryResult> 
     };
   }
 
-  const imageCleanup = await cleanupCategoryImage(category.imageUrl);
-
   updateTag('categories');
   revalidatePath('/dashboard/categories');
   revalidatePath('/category/[slug]', 'page');
 
-  return { status: 'success', imageCleanup };
+  return { status: 'success', imageCleanup: result.imageCleanup };
 }
 
 /**
  * Deletes an image uploaded in the form that was never persisted (dialog
- * cancelled or replaced by another upload). Refuses URLs already referenced by
- * a category so a lost response can never remove a live image.
+ * cancelled or replaced by another upload).
  */
 export async function deleteCategoryDraftImage(publicUrl: string): Promise<{ success: boolean }> {
   await requireAdmin();
 
-  if (!isCategoryImageUrl(publicUrl)) {
-    return { success: false };
-  }
-
-  const inUse = await prisma.category.findFirst({
-    where: { imageUrl: publicUrl },
-    select: { id: true },
-  });
-
-  if (inUse) {
-    return { success: false };
-  }
-
   try {
-    return { success: await deleteCategoryImage(publicUrl) };
+    return { success: await deleteCategoryDraftImageUseCase(publicUrl) };
   } catch (error) {
     console.error('[categories] failed to delete draft category image', { publicUrl, error });
 
@@ -428,9 +282,9 @@ export async function createCategoryUploadUrl(input: {
   }
 
   try {
-    const { uploadUrl, publicUrl } = await createPresignedCategoryImageUpload(
-      parsed.data.contentType,
-    );
+    const { uploadUrl, publicUrl } = await createCategoryUploadUrlUseCase({
+      contentType: parsed.data.contentType,
+    });
 
     return { success: true, uploadUrl, publicUrl };
   } catch (error) {
