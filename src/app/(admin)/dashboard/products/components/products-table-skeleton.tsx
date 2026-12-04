@@ -1,7 +1,7 @@
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TableCaption, TableBody, TableRow, TableCell, Table } from '@/components/ui/table';
-import { ADMIN_PRODUCTS_PAGE_SIZE } from '@/lib/products';
+import { ADMIN_PRODUCTS_PAGE_SIZE } from '@/modules/catalog';
 
 import ProductsTableHead from './products-table-head';
 
