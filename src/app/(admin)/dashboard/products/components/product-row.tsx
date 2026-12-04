@@ -9,7 +9,15 @@ import { TableRow, TableCell } from '@/components/ui/table';
 import { computeDiscountedPrice, type AdminProduct } from '@/modules/catalog/domain';
 import { formatMoney } from '@/shared/domain/money';
 
-const ProductRow = ({ product }: { product: AdminProduct }) => {
+import type { CategoryOption } from './product-form';
+
+const ProductRow = ({
+  product,
+  categories,
+}: {
+  product: AdminProduct;
+  categories: CategoryOption[];
+}) => {
   const primaryImage = product.images.find((image) => image.isPrimary) ?? product.images[0];
   const hasDiscount = product.discountPercentage > 0;
   const finalPrice = computeDiscountedPrice(product);
@@ -76,7 +84,7 @@ const ProductRow = ({ product }: { product: AdminProduct }) => {
       </TableCell>
 
       <TableCell className="w-10">
-        <ProductRowActions slug={product.slug} />
+        <ProductRowActions product={product} categories={categories} />
       </TableCell>
     </TableRow>
   );
