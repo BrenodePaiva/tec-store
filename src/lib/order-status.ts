@@ -1,11 +1,14 @@
 export type OrderItem = {
   productId: string;
+  productSlug: string | null;
   quantity: number;
   name: string;
   imageUrl: string | null;
   unitPrice: number;
   discountPercentage: number;
   subtotal: number;
+  reviewed?: boolean;
+  reviewRating?: number | null;
 };
 
 export type UserOrder = {
