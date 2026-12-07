@@ -43,6 +43,7 @@ export const makeProduct = (overrides: Partial<Product> = {}): Product => ({
       isPrimary: true,
     },
   ],
+  rating: { average: 0, count: 0 },
   createdAt: BASE_DATE,
   updatedAt: BASE_DATE,
   ...overrides,
@@ -199,6 +200,7 @@ export function createInMemoryProductRepository(seed: Product[] = []) {
           alt: image.alt,
           isPrimary: image.isPrimary,
         })),
+        rating: { average: 0, count: 0 },
         createdAt: now,
         updatedAt: now,
       };
