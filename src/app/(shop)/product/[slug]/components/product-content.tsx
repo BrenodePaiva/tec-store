@@ -14,15 +14,23 @@ import {
   BreadcrumbSeparator,
   BreadcrumbPage,
 } from '@/components/ui/breadcrumb';
+import { StarRating } from '@/components/ui/star-rating';
 import { computeDiscountedPrice } from '@/modules/catalog/domain';
 import { formatMoney } from '@/shared/domain/money';
 
 import ProductImageGallery from './product-gallery';
 import RecommendedProducts from './recommended-products';
 import RecommendedProductsSkeleton from './recommended-products-skeleton';
+import ReviewsSection from './reviews-section';
+import ReviewsSkeleton from './reviews-skeleton';
 import ShippingBanner from './shipping-banner';
 
-const ProductContent = async ({ params }: { params: Promise<{ slug: string }> }) => {
+type ProductContentProps = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+const ProductContent = async ({ params, searchParams }: ProductContentProps) => {
   const { slug } = await params;
   const product = await getProductWithImages(slug);
 
@@ -72,6 +80,18 @@ const ProductContent = async ({ params }: { params: Promise<{ slug: string }> })
                 </span>
               )}
               <h1 className="text-lg font-medium md:text-xl">{product.name}</h1>
+              <Link
+                href="#avaliacoes"
+                className="focus-visible:ring-ring/50 w-fit rounded-md focus-visible:ring-3 focus-visible:outline-none"
+                aria-label="Ver avaliações do produto"
+              >
+                <StarRating
+                  value={product.rating.average}
+                  count={product.rating.count}
+                  size="sm"
+                  showValue
+                />
+              </Link>
             </div>
 
             <div className="flex flex-col-reverse gap-1">
@@ -129,6 +149,14 @@ const ProductContent = async ({ params }: { params: Promise<{ slug: string }> })
           </div>
         </div>
       </header>
+
+      <Suspense fallback={<ReviewsSkeleton />}>
+        <ReviewsSection
+          productId={product.id}
+          productSlug={product.slug}
+          searchParams={searchParams}
+        />
+      </Suspense>
 
       {product.category && (
         <Suspense fallback={<RecommendedProductsSkeleton />}>
