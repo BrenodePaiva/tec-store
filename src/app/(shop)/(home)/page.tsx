@@ -5,7 +5,7 @@ import CategorySection from '@/app/(shop)/(home)/components/category-section';
 import DiscountSection from '@/app/(shop)/(home)/components/discount-section';
 import ProductListSection from '@/app/(shop)/(home)/components/product-list-section';
 
-const Home = async () => {
+export default async function Home() {
   const [categories, discountedProducts, catalogProducts] = await Promise.all([
     getCategories(),
     getDiscountedProducts({ limit: 8 }),
@@ -38,6 +38,4 @@ const Home = async () => {
       <ProductListSection products={catalogProducts} />
     </div>
   );
-};
-
-export default Home;
+}
