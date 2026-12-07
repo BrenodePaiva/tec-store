@@ -36,10 +36,16 @@ export async function generateMetadata({
   };
 }
 
-export default function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+export default function ProductPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   return (
     <Suspense fallback={<ProductSkeleton />}>
-      <ProductContent params={params} />
+      <ProductContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
