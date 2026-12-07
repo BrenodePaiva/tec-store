@@ -4,7 +4,12 @@ export type DomainErrorCode =
   | 'CATEGORY_HAS_PRODUCTS'
   | 'PRODUCT_NOT_FOUND'
   | 'INVALID_PRODUCT_DATA'
-  | 'IMAGE_NOT_MANAGED';
+  | 'IMAGE_NOT_MANAGED'
+  | 'REVIEW_PURCHASE_REQUIRED'
+  | 'REVIEW_INVALID_DATA'
+  | 'REVIEW_NOT_FOUND'
+  | 'REVIEW_FORBIDDEN'
+  | 'REVIEW_REPLY_NOT_FOUND';
 
 /**
  * Expected business failures. Infrastructure adapters translate provider errors
