@@ -8,6 +8,7 @@ import {
   LayoutListIcon,
   PackageIcon,
   ShoppingBagIcon,
+  StarIcon,
   StoreIcon,
   type LucideIcon,
 } from 'lucide-react';
@@ -53,6 +54,7 @@ const navGroups: NavGroup[] = [
       { title: 'Produtos', href: '/dashboard/products', icon: PackageIcon },
       { title: 'Categorias', href: '/dashboard/categories', icon: LayoutListIcon },
       { title: 'Pedidos', href: '/dashboard/orders', icon: ShoppingBagIcon },
+      { title: 'Avaliações', href: '/dashboard/reviews', icon: StarIcon },
     ],
   },
 ];
