@@ -28,9 +28,12 @@ model Product {
   stock              Int            @default(0)
   isActive           Boolean        @default(true)
   stripePriceId      String?        @map("stripe_price_id")
+  ratingAverage      Float          @default(0) @map("rating_average")
+  ratingCount        Int            @default(0) @map("rating_count")
   categoryId         String
   category           Category       @relation(fields: [categoryId], references: [id])
   images             ProductImage[]
+  reviews            Review[]
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
 }
@@ -45,17 +48,20 @@ model ProductImage {
 }
 
 model User {
-  id              String           @id
+  id              String              @id
   name            String
   email           String
-  emailVerified   Boolean          @default(false)
+  emailVerified   Boolean             @default(false)
   image           String?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
   sessions        Session[]
   accounts        Account[]
   stripeCustomers StripeCustomer[]
   orders          Order[]
+  reviews         Review[]
+  reviewVotes     ReviewHelpfulVote[]
+  reviewReplies   ReviewReply[]
 
   role       String?
   banned     Boolean?  @default(false)
@@ -94,6 +100,7 @@ model Order {
 
   user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   stripeCustomer StripeCustomer @relation(fields: [stripeCustomerId], references: [stripeCustomerId], onDelete: Cascade)
+  reviews        Review[]
 
   @@index([userId])
   @@index([stripeSessionId])
@@ -107,6 +114,66 @@ enum OrderStatus {
   FAILED
   CANCELED
   REFUNDED
+}
+
+enum ReviewStatus {
+  PUBLISHED
+  HIDDEN
+}
+
+model Review {
+  id           String       @id @default(uuid(7))
+  productId    String
+  userId       String
+  orderId      String?
+  rating       Int
+  title        String?
+  comment      String
+  status       ReviewStatus @default(PUBLISHED)
+  helpfulCount Int          @default(0) @map("helpful_count")
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  product      Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order        Order?              @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  helpfulVotes ReviewHelpfulVote[]
+  reply        ReviewReply?
+
+  @@unique([productId, userId])
+  @@index([productId, status, createdAt])
+  @@index([productId, status, helpfulCount])
+  @@index([userId])
+  @@index([orderId])
+  @@map("reviews")
+}
+
+model ReviewHelpfulVote {
+  reviewId  String
+  userId    String
+  createdAt DateTime @default(now())
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([reviewId, userId])
+  @@index([userId])
+  @@map("review_helpful_votes")
+}
+
+model ReviewReply {
+  id        String   @id @default(uuid(7))
+  reviewId  String   @unique
+  authorId  String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([authorId])
+  @@map("review_replies")
 }
 
 model Session {
