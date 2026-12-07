@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { Badge } from '@/components/ui/badge';
+import { StarRating } from '@/components/ui/star-rating';
 import { cn } from '@/lib/utils';
 import { computeDiscountedPrice, type Product } from '@/modules/catalog/domain';
 import { formatMoney } from '@/shared/domain/money';
@@ -37,6 +38,12 @@ const ProductItem = ({ product, className }: { product: Product; className?: str
 
         <div className="flex flex-col gap-1">
           <span className="line-clamp-2 text-sm leading-snug font-medium">{product.name}</span>
+          <StarRating
+            value={product.rating.average}
+            count={product.rating.count}
+            showValue
+            size="sm"
+          />
           <div className="flex flex-col">
             {hasDiscount && (
               <span className="text-muted-foreground text-xs line-through">
