@@ -48,6 +48,10 @@ export const toProduct = (record: ProductRecord): Product => ({
   stripePriceId: record.stripePriceId,
   categoryId: record.categoryId,
   images: record.images.map(toProductImage),
+  rating: {
+    average: record.ratingAverage,
+    count: record.ratingCount,
+  },
   createdAt: record.createdAt,
   updatedAt: record.updatedAt,
 });
