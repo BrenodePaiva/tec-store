@@ -18,6 +18,11 @@ export type FindAdminProductsInput = {
   take: number;
 };
 
+export type SearchActiveProductsInput = {
+  query: string;
+  limit?: number;
+};
+
 export type ProductImageWriteData = {
   imageUrl: string;
   alt: string | null;
@@ -42,6 +47,7 @@ export type ProductWriteData = {
  */
 export interface ProductRepository {
   findAllActive(): Promise<Product[]>;
+  searchActive(input: SearchActiveProductsInput): Promise<Product[]>;
   findBySlug(slug: string): Promise<ProductWithCategory | null>;
   findDiscounted(input: { limit?: number }): Promise<Product[]>;
   findRecommended(input: FindRecommendedProductsInput): Promise<Product[]>;

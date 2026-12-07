@@ -140,6 +140,20 @@ export function createInMemoryProductRepository(seed: Product[] = []) {
       return [...products.values()].filter((product) => product.isActive);
     },
 
+    async searchActive({ query, limit }) {
+      const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+
+      const matches = [...products.values()]
+        .filter((product) => product.isActive)
+        .filter((product) => {
+          const haystack = `${product.name} ${product.description ?? ''}`.toLowerCase();
+          return terms.every((term) => haystack.includes(term));
+        })
+        .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+
+      return limit ? matches.slice(0, limit) : matches;
+    },
+
     async findBySlug(slug) {
       const product = [...products.values()].find((item) => item.slug === slug);
 

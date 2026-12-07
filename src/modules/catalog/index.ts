@@ -16,6 +16,7 @@ import { getDiscountedProducts as getDiscountedProductsQuery } from './applicati
 import { getProductWithImages as getProductWithImagesQuery } from './application/queries/get-product-with-images';
 import { getProducts as getProductsQuery } from './application/queries/get-products';
 import { getRecommendedProducts as getRecommendedProductsQuery } from './application/queries/get-recommended-products';
+import { searchProducts as searchProductsQuery } from './application/queries/search-products';
 import { createCategory as createCategoryUseCase } from './application/use-cases/create-category';
 import { createCategoryUploadUrl as createCategoryUploadUrlUseCase } from './application/use-cases/create-category-upload-url';
 import { createProduct as createProductUseCase } from './application/use-cases/create-product';
@@ -37,6 +38,9 @@ const deps = {
 };
 
 export const getProducts = () => getProductsQuery({ productRepository: deps.productRepository });
+
+export const searchProducts = (query: string, options?: { limit?: number }) =>
+  searchProductsQuery({ productRepository: deps.productRepository }, { query, ...options });
 
 export const getProductWithImages = (slug: string) =>
   getProductWithImagesQuery({ productRepository: deps.productRepository }, slug);

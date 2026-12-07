@@ -10,6 +10,7 @@ import {
   getProductWithImages as getProductWithImagesQuery,
   getProducts as getProductsQuery,
   getRecommendedProducts as getRecommendedProductsQuery,
+  searchProducts as searchProductsQuery,
 } from '@/modules/catalog';
 
 export async function getCategories() {
@@ -43,6 +44,14 @@ export async function getProducts() {
   cacheTag('products');
 
   return getProductsQuery();
+}
+
+export async function searchProducts(query: string) {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('products');
+
+  return searchProductsQuery(query);
 }
 
 export async function getProductWithImages(slug: string) {

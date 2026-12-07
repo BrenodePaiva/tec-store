@@ -23,6 +23,31 @@ export const prismaProductRepository: ProductRepository = {
     return products.map(toProduct);
   },
 
+  async searchActive({ query, limit }) {
+    const terms = query.split(/\s+/).filter(Boolean);
+
+    if (terms.length === 0) {
+      return [];
+    }
+
+    const products = await prisma.product.findMany({
+      where: {
+        isActive: true,
+        AND: terms.map((term) => ({
+          OR: [
+            { name: { contains: term, mode: 'insensitive' } },
+            { description: { contains: term, mode: 'insensitive' } },
+          ],
+        })),
+      },
+      orderBy: { name: 'asc' },
+      include: { images: true },
+      ...(limit ? { take: limit } : {}),
+    });
+
+    return products.map(toProduct);
+  },
+
   async findBySlug(slug) {
     const product = await prisma.product.findUnique({
       where: { slug },
