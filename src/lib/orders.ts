@@ -4,6 +4,7 @@ import { getSession } from '@/lib/auth-guard';
 import type { AdminOrder, UserOrder } from '@/lib/order-status';
 import { prisma } from '@/lib/prisma';
 import { stripe } from '@/lib/stripe';
+import { getUserReviewRatings } from '@/modules/reviews';
 
 type ReconcileStatus = 'PAID' | 'CANCELED';
 
@@ -80,6 +81,9 @@ export async function getUserOrders(): Promise<UserOrder[] | null> {
 
   const productMap = new Map(products.map((product) => [product.id, product]));
 
+  const reviewRatings = productIds.size ? await getUserReviewRatings(userId, [...productIds]) : [];
+  const reviewRatingMap = new Map(reviewRatings.map((review) => [review.productId, review.rating]));
+
   return orders.map((order) => {
     const meta = order.metadata as {
       items?: Array<{
@@ -98,12 +102,15 @@ export async function getUserOrders(): Promise<UserOrder[] | null> {
 
       return {
         productId: item.productId,
+        productSlug: product?.slug ?? null,
         quantity: item.quantity,
         name: product?.name ?? 'Produto indisponível',
         imageUrl: primaryImage?.imageUrl ?? null,
         unitPrice,
         discountPercentage,
         subtotal: Math.round(unitPrice * 100 * item.quantity) / 100,
+        reviewed: reviewRatingMap.has(item.productId),
+        reviewRating: reviewRatingMap.get(item.productId) ?? null,
       };
     });
 
@@ -173,6 +180,7 @@ export async function getAdminOrders(): Promise<AdminOrder[]> {
 
       return {
         productId: item.productId,
+        productSlug: product?.slug ?? null,
         quantity: item.quantity,
         name: product?.name ?? 'Produto indisponível',
         imageUrl: primaryImage?.imageUrl ?? null,
