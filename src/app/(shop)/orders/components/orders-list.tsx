@@ -2,6 +2,8 @@
 
 import Image from 'next/image';
 
+import { PenLineIcon } from 'lucide-react';
+
 import {
   Accordion,
   AccordionContent,
@@ -9,8 +11,10 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
+import { ButtonLink } from '@/components/ui/button-link';
 import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { StarRating } from '@/components/ui/star-rating';
 import { formatPrice } from '@/lib/format-price';
 import type { UserOrder } from '@/lib/order-status';
 
@@ -83,6 +87,26 @@ const OrdersList = ({ orders }: { orders: UserOrder[] }) => {
                         <span className="xs:hidden block text-sm font-medium">
                           {formatPrice(item.subtotal)}
                         </span>
+
+                        {order.status === 'PAID' && item.productSlug && (
+                          <div className="mt-1.5 flex flex-col items-start gap-1.5">
+                            {item.reviewed && item.reviewRating ? (
+                              <span className="flex items-center gap-1.5">
+                                <StarRating value={item.reviewRating} size="sm" />
+                                <span className="text-muted-foreground text-xs">Sua avaliação</span>
+                              </span>
+                            ) : null}
+
+                            <ButtonLink
+                              href={`/product/${item.productSlug}#avaliacoes`}
+                              variant="outline"
+                              size="xs"
+                            >
+                              <PenLineIcon />
+                              {item.reviewed ? 'Editar avaliação' : 'Avaliar produto'}
+                            </ButtonLink>
+                          </div>
+                        )}
                       </div>
                       <span className="xs:block hidden text-sm font-medium">
                         {formatPrice(item.subtotal)}
