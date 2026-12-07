@@ -7,6 +7,11 @@ export type ProductImage = {
   isPrimary: boolean;
 };
 
+export type ProductRating = {
+  average: number;
+  count: number;
+};
+
 export type Product = {
   id: string;
   name: string;
@@ -19,6 +24,7 @@ export type Product = {
   stripePriceId: string | null;
   categoryId: string;
   images: ProductImage[];
+  rating: ProductRating;
   createdAt: Date;
   updatedAt: Date;
 };
