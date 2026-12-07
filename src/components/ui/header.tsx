@@ -1,10 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 
 import Link from 'next/link';
 
 import CartSheet from '@/components/ui/cart-sheet';
 import DesktopNav from '@/components/ui/desktop-nav';
+import HeaderSearch, { HeaderSearchFallback } from '@/components/ui/header-search';
 import MobileMenu from '@/components/ui/mobile-menu';
 import type { Category } from '@/generated/prisma/client';
 import { useSession, signIn, signOut } from '@/lib/auth-client';
@@ -55,6 +56,10 @@ const Header = ({ categories }: HeaderProps) => {
           <span className="text-primary">FSW </span>Store
         </Link>
       </h1>
+
+      <Suspense fallback={<HeaderSearchFallback />}>
+        <HeaderSearch />
+      </Suspense>
 
       <div className="flex flex-1 items-center justify-end gap-2">
         <DesktopNav
