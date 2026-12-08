@@ -556,12 +556,20 @@ async function createPaidOrderForProduct(
 ): Promise<{ orderId: string; unitPrice: number }> {
   const product = await prisma.product.findUnique({
     where: { id: productId },
-    select: { id: true, basePrice: true, discountPercentage: true },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      basePrice: true,
+      discountPercentage: true,
+      images: { select: { imageUrl: true, isPrimary: true } },
+    },
   });
   if (!product) throw new Error(`Produto não encontrado: ${productId}`);
 
   const unitPrice = Math.round(Number(product.basePrice) * 100);
   const discountPercentage = product.discountPercentage;
+  const primaryImage = product.images.find((image) => image.isPrimary) ?? product.images[0];
 
   // O Order exige um StripeCustomer vinculado.
   await prisma.stripeCustomer.upsert({
@@ -581,13 +589,17 @@ async function createPaidOrderForProduct(
       amount: unitPrice,
       currency: 'BRL',
       status: 'PAID',
-      metadata: {
-        items: [
+      orderItems: {
+        create: [
           {
             productId,
+            productName: product.name,
+            productSlug: product.slug,
+            productImageUrl: primaryImage?.imageUrl ?? null,
             quantity: 1,
             unitPrice,
             discountPercentage,
+            subtotal: unitPrice,
           },
         ],
       },
