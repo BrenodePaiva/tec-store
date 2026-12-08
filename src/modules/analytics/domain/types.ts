@@ -55,3 +55,79 @@ export type RevenueDashboard = {
   dailyPrevious: DailyRevenuePoint[];
   paymentHealth: PaymentHealth;
 };
+
+/**
+ * Aggregated sales for one product (or one removed-product snapshot) in the
+ * period. Revenue and units are net of refunds: PAID minus REFUNDED.
+ */
+export type ProductSales = {
+  productId: string | null;
+  name: string;
+  slug: string | null;
+  imageUrl: string | null;
+  categoryName: string | null;
+  units: number;
+  revenueCents: number;
+  /** Distinct orders with a PAID status. */
+  orders: number;
+};
+
+export type TopProduct = ProductSales & {
+  /** Share of the period's total item revenue; `null` when the total is not positive. */
+  share: number | null;
+};
+
+export type CategoryRevenue = {
+  name: string;
+  units: number;
+  revenueCents: number;
+  share: number | null;
+};
+
+export type LowStockProduct = {
+  id: string;
+  name: string;
+  slug: string;
+  stock: number;
+  imageUrl: string | null;
+};
+
+export type ProductPerformance = {
+  topProducts: TopProduct[];
+  categoryRevenue: CategoryRevenue[];
+  lowStock: LowStockProduct[];
+  totalRevenueCents: number;
+};
+
+/**
+ * Aggregated purchases for one customer in the period. `firstPaidAt` is the
+ * customer's first PAID order across all time, used to tell new from returning.
+ */
+export type CustomerSales = {
+  userId: string;
+  name: string;
+  email: string;
+  paidCents: number;
+  paidOrders: number;
+  firstPaidAt: Date;
+  lastPaidAt: Date;
+};
+
+export type CustomerSummary = {
+  buyers: number;
+  newCustomers: number;
+  returningCustomers: number;
+  averageSpendCents: number | null;
+  /** Returning customers divided by buyers; `null` without buyers. */
+  repeatRate: number | null;
+};
+
+export type TopCustomer = CustomerSales & {
+  /** True when the first PAID order happened inside the selected period. */
+  isNew: boolean;
+};
+
+export type CustomerInsights = {
+  summary: CustomerSummary;
+  topCustomers: TopCustomer[];
+};
