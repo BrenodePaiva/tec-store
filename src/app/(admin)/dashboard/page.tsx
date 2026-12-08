@@ -8,11 +8,17 @@ import PageHeader from '@/components/ui/page-header';
 import { parseRangePreset, percentChange, type RangePreset } from '@/modules/analytics/domain';
 import { formatMoney, money } from '@/shared/domain/money';
 
+import CategoryRevenueCard from './components/category-revenue-card';
+import CustomerSummaryCard from './components/customer-summary-card';
 import DashboardEmptyState from './components/dashboard-empty-state';
 import DashboardRangeFilter from './components/dashboard-range-filter';
+import DemoDataBadge from './components/demo-data-badge';
 import KpiCard from './components/kpi-card';
+import LowStockCard from './components/low-stock-card';
 import PaymentHealthCard from './components/payment-health-card';
 import RevenueChart from './components/revenue-chart';
+import TopCustomersCard from './components/top-customers-card';
+import TopProductsCard from './components/top-products-card';
 
 export const metadata: Metadata = {
   title: 'Dashboard',
@@ -45,7 +51,16 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
   const preset = parseRangePreset(params.range);
   const dashboard = await getDashboard(preset);
 
-  const { current, previous, paymentHealth, daily, dailyPrevious } = dashboard;
+  const {
+    current,
+    previous,
+    paymentHealth,
+    daily,
+    dailyPrevious,
+    products,
+    customers,
+    hasDemoOrders,
+  } = dashboard;
 
   const chartData = daily.map((point, index) => ({
     date: point.date,
@@ -62,9 +77,12 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
     <>
       <PageHeader
         title="Dashboard"
-        description={`Receita e saúde de pagamento nos ${RANGE_LABELS[preset]}.`}
+        description={`Receita, produtos e clientes nos ${RANGE_LABELS[preset]}.`}
       >
-        <DashboardRangeFilter value={preset} />
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {hasDemoOrders && <DemoDataBadge />}
+          <DashboardRangeFilter value={preset} />
+        </div>
       </PageHeader>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -131,6 +149,27 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
           stalePendingCount={paymentHealth.stalePendingCount}
         />
       </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <TopProductsCard products={products.topProducts} />
+        </div>
+
+        <CategoryRevenueCard
+          categories={products.categoryRevenue}
+          totalRevenueCents={products.totalRevenueCents}
+        />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <CustomerSummaryCard summary={customers.summary} />
+
+        <div className="lg:col-span-2">
+          <TopCustomersCard customers={customers.topCustomers} />
+        </div>
+      </div>
+
+      <LowStockCard products={products.lowStock} />
 
       {!hasOrders && (
         <p className="text-muted-foreground text-sm">
