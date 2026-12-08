@@ -2,15 +2,31 @@ import { connection } from 'next/server';
 
 import 'server-only';
 
-import { getRevenueDashboard, type RangePreset } from '@/modules/analytics';
+import {
+  getCustomerInsights,
+  getProductPerformance,
+  getRevenueDashboard,
+  hasDemoOrders,
+  type RangePreset,
+} from '@/modules/analytics';
 
 /**
- * Dashboard reads are transactional, so v1 renders at request time instead of
+ * Dashboard reads are transactional, so it renders at request time instead of
  * being cached. If caching is added later, invalidate a `dashboard` tag from
  * the Stripe webhook and from the pending-order reconciliation.
  */
 export async function getDashboard(preset: RangePreset) {
   await connection();
 
-  return getRevenueDashboard({ preset });
+  // One clock for every query so all sections share the exact same period.
+  const now = new Date();
+
+  const [revenue, products, customers, demoOrders] = await Promise.all([
+    getRevenueDashboard({ preset, now }),
+    getProductPerformance({ preset, now }),
+    getCustomerInsights({ preset, now }),
+    hasDemoOrders({ preset, now }),
+  ]);
+
+  return { ...revenue, products, customers, hasDemoOrders: demoOrders };
 }
