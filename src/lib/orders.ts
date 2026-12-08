@@ -1,12 +1,23 @@
 import 'server-only';
 
 import { getSession } from '@/lib/auth-guard';
+import { mapOrderItemToView } from '@/lib/order-item-mapper';
 import type { AdminOrder, UserOrder } from '@/lib/order-status';
 import { prisma } from '@/lib/prisma';
 import { stripe } from '@/lib/stripe';
 import { getUserReviewRatings } from '@/modules/reviews';
 
 type ReconcileStatus = 'PAID' | 'CANCELED';
+
+const orderItemsInclude = {
+  orderItems: {
+    include: {
+      product: {
+        include: { images: true },
+      },
+    },
+  },
+} as const;
 
 /**
  * O webhook pode não ser entregue (ex.: ambiente local sem `stripe listen`).
@@ -47,6 +58,18 @@ async function reconcilePendingOrders(
   return statuses;
 }
 
+function collectProductIds(orders: Array<{ orderItems: Array<{ productId: string | null }> }>) {
+  const productIds = new Set<string>();
+
+  for (const order of orders) {
+    order.orderItems.forEach((item) => {
+      if (item.productId) productIds.add(item.productId);
+    });
+  }
+
+  return productIds;
+}
+
 export async function getUserOrders(): Promise<UserOrder[] | null> {
   const session = await getSession();
   const userId = session?.user?.id;
@@ -54,64 +77,25 @@ export async function getUserOrders(): Promise<UserOrder[] | null> {
 
   const orders = await prisma.order.findMany({
     where: { userId },
+    include: orderItemsInclude,
     orderBy: { createdAt: 'desc' },
   });
 
   const reconciledStatuses = await reconcilePendingOrders(orders);
 
-  const productIds = new Set<string>();
-  for (const order of orders) {
-    const meta = order.metadata as {
-      items?: Array<{
-        productId: string;
-        quantity: number;
-        unitPrice?: number;
-        discountPercentage?: number;
-      }>;
-    } | null;
-    meta?.items?.forEach((item) => productIds.add(item.productId));
-  }
-
-  const products = productIds.size
-    ? await prisma.product.findMany({
-        where: { id: { in: [...productIds] } },
-        include: { images: true },
-      })
-    : [];
-
-  const productMap = new Map(products.map((product) => [product.id, product]));
+  const productIds = collectProductIds(orders);
 
   const reviewRatings = productIds.size ? await getUserReviewRatings(userId, [...productIds]) : [];
   const reviewRatingMap = new Map(reviewRatings.map((review) => [review.productId, review.rating]));
 
   return orders.map((order) => {
-    const meta = order.metadata as {
-      items?: Array<{
-        productId: string;
-        quantity: number;
-        unitPrice?: number;
-        discountPercentage?: number;
-      }>;
-    } | null;
-    const items = (meta?.items ?? []).map((item) => {
-      const product = productMap.get(item.productId);
-      const unitPrice = (item.unitPrice ?? 0) / 100;
-      const discountPercentage = item.discountPercentage ?? 0;
-      const primaryImage =
-        product?.images?.find((image) => image.isPrimary) ?? product?.images?.[0];
+    const items = order.orderItems.map((item) => {
+      const rating = item.productId ? (reviewRatingMap.get(item.productId) ?? null) : null;
 
-      return {
-        productId: item.productId,
-        productSlug: product?.slug ?? null,
-        quantity: item.quantity,
-        name: product?.name ?? 'Produto indisponível',
-        imageUrl: primaryImage?.imageUrl ?? null,
-        unitPrice,
-        discountPercentage,
-        subtotal: Math.round(unitPrice * 100 * item.quantity) / 100,
-        reviewed: reviewRatingMap.has(item.productId),
-        reviewRating: reviewRatingMap.get(item.productId) ?? null,
-      };
+      return mapOrderItemToView(item, {
+        reviewed: item.productId ? reviewRatingMap.has(item.productId) : false,
+        reviewRating: rating,
+      });
     });
 
     return {
@@ -134,61 +118,15 @@ export async function getAdminOrders(): Promise<AdminOrder[]> {
           email: true,
         },
       },
+      ...orderItemsInclude,
     },
     orderBy: { createdAt: 'desc' },
   });
 
   const reconciledStatuses = await reconcilePendingOrders(orders);
 
-  const productIds = new Set<string>();
-  for (const order of orders) {
-    const meta = order.metadata as {
-      items?: Array<{
-        productId: string;
-        quantity: number;
-        unitPrice?: number;
-        discountPercentage?: number;
-      }>;
-    } | null;
-    meta?.items?.forEach((item) => productIds.add(item.productId));
-  }
-
-  const products = productIds.size
-    ? await prisma.product.findMany({
-        where: { id: { in: [...productIds] } },
-        include: { images: true },
-      })
-    : [];
-
-  const productMap = new Map(products.map((product) => [product.id, product]));
-
   return orders.map((order) => {
-    const meta = order.metadata as {
-      items?: Array<{
-        productId: string;
-        quantity: number;
-        unitPrice?: number;
-        discountPercentage?: number;
-      }>;
-    } | null;
-    const items = (meta?.items ?? []).map((item) => {
-      const product = productMap.get(item.productId);
-      const unitPrice = (item.unitPrice ?? 0) / 100;
-      const discountPercentage = item.discountPercentage ?? 0;
-      const primaryImage =
-        product?.images?.find((image) => image.isPrimary) ?? product?.images?.[0];
-
-      return {
-        productId: item.productId,
-        productSlug: product?.slug ?? null,
-        quantity: item.quantity,
-        name: product?.name ?? 'Produto indisponível',
-        imageUrl: primaryImage?.imageUrl ?? null,
-        unitPrice,
-        discountPercentage,
-        subtotal: Math.round(unitPrice * 100 * item.quantity) / 100,
-      };
-    });
+    const items = order.orderItems.map((item) => mapOrderItemToView(item));
 
     return {
       id: order.id,
