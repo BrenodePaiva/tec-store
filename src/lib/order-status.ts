@@ -1,5 +1,5 @@
 export type OrderItem = {
-  productId: string;
+  productId: string | null;
   productSlug: string | null;
   quantity: number;
   name: string;
