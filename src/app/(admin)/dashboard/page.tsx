@@ -1,63 +1,143 @@
 import type { Metadata } from 'next';
 
-import { PackageIcon, ShoppingBagIcon, TrendingUpIcon, UsersIcon } from 'lucide-react';
+import { CheckCircle2Icon, ReceiptTextIcon, ShoppingBagIcon, TrendingUpIcon } from 'lucide-react';
 
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { getDashboard } from '@/app/_queries/dashboard';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import PageHeader from '@/components/ui/page-header';
+import { parseRangePreset, percentChange, type RangePreset } from '@/modules/analytics/domain';
+import { formatMoney, money } from '@/shared/domain/money';
+
+import DashboardEmptyState from './components/dashboard-empty-state';
+import DashboardRangeFilter from './components/dashboard-range-filter';
+import KpiCard from './components/kpi-card';
+import PaymentHealthCard from './components/payment-health-card';
+import RevenueChart from './components/revenue-chart';
 
 export const metadata: Metadata = {
   title: 'Dashboard',
 };
 
-const stats = [
-  { title: 'Vendas', icon: TrendingUpIcon, value: '—', hint: 'Aguardando dados' },
-  { title: 'Pedidos', icon: ShoppingBagIcon, value: '—', hint: 'Aguardando dados' },
-  { title: 'Produtos', icon: PackageIcon, value: '—', hint: 'Aguardando dados' },
-  { title: 'Clientes', icon: UsersIcon, value: '—', hint: 'Aguardando dados' },
-];
+const RANGE_LABELS: Record<RangePreset, string> = {
+  '7d': 'últimos 7 dias',
+  '30d': 'últimos 30 dias',
+  '90d': 'últimos 90 dias',
+  'current-month': 'mês atual',
+  'previous-month': 'mês anterior',
+};
 
-export default function DashboardPage() {
+const formatCents = (cents: number | null) => (cents === null ? '—' : formatMoney(money(cents)));
+
+const formatPercent = (rate: number | null) =>
+  rate === null
+    ? '—'
+    : rate.toLocaleString('pt-BR', {
+        style: 'percent',
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      });
+
+const change = (current: number | null, previous: number | null) =>
+  current === null || previous === null ? null : percentChange(current, previous);
+
+export default async function DashboardPage({ searchParams }: PageProps<'/dashboard'>) {
+  const params = await searchParams;
+  const preset = parseRangePreset(params.range);
+  const dashboard = await getDashboard(preset);
+
+  const { current, previous, paymentHealth, daily, dailyPrevious } = dashboard;
+
+  const chartData = daily.map((point, index) => ({
+    date: point.date,
+    currentCents: point.revenueCents,
+    previousCents: dailyPrevious[index]?.revenueCents ?? 0,
+  }));
+
+  const hasRevenue = chartData.some(
+    (point) => point.currentCents !== 0 || point.previousCents !== 0,
+  );
+  const hasOrders = Object.values(paymentHealth.statusCounts).some((count) => count > 0);
+
   return (
     <>
       <PageHeader
         title="Dashboard"
-        description="Visão geral da loja e atalhos para o painel administrativo."
-      />
+        description={`Receita e saúde de pagamento nos ${RANGE_LABELS[preset]}.`}
+      >
+        <DashboardRangeFilter value={preset} />
+      </PageHeader>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
+        <KpiCard
+          title="Receita líquida"
+          value={formatCents(current.netRevenueCents)}
+          delta={change(current.netRevenueCents, previous.netRevenueCents)}
+          hint="Comparado ao período anterior"
+          icon={TrendingUpIcon}
+          sparkline={daily.map((point) => point.revenueCents)}
+        />
 
-          return (
-            <Card key={stat.title}>
-              <CardHeader>
-                <CardTitle className="text-muted-foreground text-sm font-medium">
-                  {stat.title}
-                </CardTitle>
+        <KpiCard
+          title="Pedidos pagos"
+          value={current.paidOrders.toLocaleString('pt-BR')}
+          delta={change(current.paidOrders, previous.paidOrders)}
+          hint="Comparado ao período anterior"
+          icon={ShoppingBagIcon}
+          sparkline={daily.map((point) => point.orders)}
+        />
 
-                <CardAction>
-                  <Icon className="text-muted-foreground size-4" />
-                </CardAction>
+        <KpiCard
+          title="Ticket médio"
+          value={formatCents(current.averageOrderValueCents)}
+          delta={change(current.averageOrderValueCents, previous.averageOrderValueCents)}
+          hint="Receita líquida ÷ pedidos pagos"
+          icon={ReceiptTextIcon}
+        />
 
-                <CardDescription className="text-foreground text-2xl font-semibold">
-                  {stat.value}
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent>
-                <p className="text-muted-foreground text-xs">{stat.hint}</p>
-              </CardContent>
-            </Card>
-          );
-        })}
+        <KpiCard
+          title="Taxa de aprovação"
+          value={formatPercent(current.approvalRate)}
+          delta={change(current.approvalRate, previous.approvalRate)}
+          hint="Pedidos pagos ÷ (pagos + falhos)"
+          icon={CheckCircle2Icon}
+        />
       </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Receita no tempo</CardTitle>
+            <CardDescription>
+              Receita líquida diária nos {RANGE_LABELS[preset]}, comparada ao período anterior.
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent>
+            {hasRevenue ? (
+              <RevenueChart data={chartData} />
+            ) : (
+              <DashboardEmptyState
+                title="Sem receita no período"
+                description="Assim que houver pedidos pagos, a evolução diária aparece aqui."
+              />
+            )}
+          </CardContent>
+        </Card>
+
+        <PaymentHealthCard
+          statusCounts={paymentHealth.statusCounts}
+          approvalRate={paymentHealth.approvalRate}
+          refundRate={paymentHealth.refundRate}
+          stalePendingCount={paymentHealth.stalePendingCount}
+        />
+      </div>
+
+      {!hasOrders && (
+        <p className="text-muted-foreground text-sm">
+          Nenhum pedido encontrado neste período. Rode <code>npm run seed:demo</code> para gerar
+          dados de demonstração.
+        </p>
+      )}
     </>
   );
 }
