@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { resolveRange } from '../../domain/period';
-import type { AnalyticsRange, CustomerSales } from '../../domain/types';
+import type { CustomerSales } from '../../domain/types';
+import type { AnalyticsRepository } from '../ports/analytics-repository';
 import { createInMemoryAnalyticsRepository } from '../testing/fakes';
 
 import { getCustomerInsights } from './get-customer-insights';
@@ -31,7 +32,9 @@ const sales: CustomerSales[] = [
 
 describe('getCustomerInsights', () => {
   it('resolves the period and composes the customer metrics', async () => {
-    const getCustomerSales = vi.fn(async (_range: AnalyticsRange) => sales);
+    const getCustomerSales = vi
+      .fn<AnalyticsRepository['getCustomerSales']>()
+      .mockResolvedValue(sales);
 
     const insights = await getCustomerInsights(
       { analyticsRepository: createInMemoryAnalyticsRepository({ getCustomerSales }) },
@@ -39,10 +42,10 @@ describe('getCustomerInsights', () => {
     );
 
     const expected = resolveRange('7d', NOW);
-    const received = getCustomerSales.mock.calls[0]?.[0] as AnalyticsRange;
+    const received = getCustomerSales.mock.calls[0]?.[0];
 
-    expect(received.from).toEqual(expected.from);
-    expect(received.to).toEqual(expected.to);
+    expect(received?.from).toEqual(expected.from);
+    expect(received?.to).toEqual(expected.to);
     expect(insights.summary.buyers).toBe(2);
     expect(insights.summary.newCustomers).toBe(1);
     expect(insights.summary.averageSpendCents).toBe(15000);
