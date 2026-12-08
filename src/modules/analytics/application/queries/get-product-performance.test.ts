@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { resolveRange } from '../../domain/period';
-import type { AnalyticsRange, LowStockProduct, ProductSales } from '../../domain/types';
+import type { LowStockProduct, ProductSales } from '../../domain/types';
+import type { AnalyticsRepository } from '../ports/analytics-repository';
 import { createInMemoryAnalyticsRepository } from '../testing/fakes';
 
 import { getProductPerformance } from './get-product-performance';
@@ -43,8 +44,12 @@ const lowStock: LowStockProduct[] = [
 
 describe('getProductPerformance', () => {
   it('resolves the period and composes the product metrics', async () => {
-    const getProductSales = vi.fn(async (_range: AnalyticsRange) => productSales);
-    const getLowStockProducts = vi.fn(async (_threshold: number, _limit: number) => lowStock);
+    const getProductSales = vi
+      .fn<AnalyticsRepository['getProductSales']>()
+      .mockResolvedValue(productSales);
+    const getLowStockProducts = vi
+      .fn<AnalyticsRepository['getLowStockProducts']>()
+      .mockResolvedValue(lowStock);
 
     const performance = await getProductPerformance(
       {
@@ -57,10 +62,10 @@ describe('getProductPerformance', () => {
     );
 
     const expected = resolveRange('7d', NOW);
-    const received = getProductSales.mock.calls[0]?.[0] as AnalyticsRange;
+    const received = getProductSales.mock.calls[0]?.[0];
 
-    expect(received.from).toEqual(expected.from);
-    expect(received.to).toEqual(expected.to);
+    expect(received?.from).toEqual(expected.from);
+    expect(received?.to).toEqual(expected.to);
     expect(getLowStockProducts).toHaveBeenCalledWith(5, 5);
     expect(performance.topProducts).toHaveLength(1);
     expect(performance.topProducts[0]?.name).toBe('Fone A');
