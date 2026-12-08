@@ -553,6 +553,7 @@ async function ensureUser(email: string, name: string): Promise<string> {
 async function createPaidOrderForProduct(
   userId: string,
   productId: string,
+  createdAt: Date,
 ): Promise<{ orderId: string; unitPrice: number }> {
   const product = await prisma.product.findUnique({
     where: { id: productId },
@@ -589,6 +590,7 @@ async function createPaidOrderForProduct(
       amount: unitPrice,
       currency: 'BRL',
       status: 'PAID',
+      createdAt,
       orderItems: {
         create: [
           {
@@ -657,6 +659,7 @@ async function main() {
   }
 
   const evaluatedProductIds = new Set<string>();
+  let scenarioIndex = 0;
 
   for (const scenario of scenarios) {
     const productId = productIds.get(scenario.productSlug);
@@ -667,7 +670,14 @@ async function main() {
       DEMO_USERS.find((u) => u.email === scenario.userEmail)!.name,
     );
 
-    const { orderId } = await createPaidOrderForProduct(userId, productId);
+    // Espalha os pedidos das avaliações ao longo dos últimos ~90 dias para
+    // não concentrar todo o volume em um único dia no dashboard.
+    const createdAt = new Date();
+    createdAt.setDate(createdAt.getDate() - (3 + ((scenarioIndex * 13) % 85)));
+    createdAt.setHours(10 + (scenarioIndex % 8), (scenarioIndex * 17) % 60, 0, 0);
+    scenarioIndex += 1;
+
+    const { orderId } = await createPaidOrderForProduct(userId, productId, createdAt);
 
     // O unique [productId, userId] garante uma avaliação por usuário/produto.
     await prisma.review.create({
