@@ -38,6 +38,7 @@ export async function createCheckoutSession(data: CreateCheckoutSessionInput) {
   const productIds = data.items.map((item) => item.productId);
   const products = await prisma.product.findMany({
     where: { id: { in: productIds }, isActive: true },
+    include: { images: true },
   });
 
   const productMap = new Map(products.map((p) => [p.id, p]));
@@ -71,20 +72,28 @@ export async function createCheckoutSession(data: CreateCheckoutSessionInput) {
     };
   });
 
-  // Monta itens enriquecidos com preço unitário e desconto no momento da compra
+  // Monta itens enriquecidos com preço unitário e desconto no momento da compra.
+  // Os campos de produto são snapshots: o histórico sobrevive à edição/exclusão.
   const orderItems = data.items.map((item) => {
     const product = productMap.get(item.productId)!;
     const finalPrice = Number(product.basePrice) * (1 - product.discountPercentage / 100);
+    const unitPrice = Math.round(finalPrice * 100);
+    const primaryImage = product.images.find((image) => image.isPrimary) ?? product.images[0];
+
     return {
       productId: item.productId,
+      productName: product.name,
+      productSlug: product.slug,
+      productImageUrl: primaryImage?.imageUrl ?? null,
       quantity: item.quantity,
-      unitPrice: Math.round(finalPrice * 100),
+      unitPrice,
       discountPercentage: product.discountPercentage,
+      subtotal: unitPrice * item.quantity,
     };
   });
 
   // Calcula total para o Order
-  const totalAmount = orderItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const totalAmount = orderItems.reduce((sum, item) => sum + item.subtotal, 0);
 
   const order = await prisma.order.create({
     data: {
@@ -93,7 +102,7 @@ export async function createCheckoutSession(data: CreateCheckoutSessionInput) {
       amount: totalAmount,
       currency: 'brl',
       status: 'PENDING',
-      metadata: { items: orderItems },
+      orderItems: { create: orderItems },
     },
   });
 
