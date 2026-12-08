@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "prepare": "husky",
+    "seed:demo": "tsx prisma/seed-reviews.ts && tsx prisma/seed-orders.ts",
     "stripe:listen": "stripe listen --all-snapshot --forward-to localhost:3000/api/stripe/webhook"
   },
   "lint-staged": {
