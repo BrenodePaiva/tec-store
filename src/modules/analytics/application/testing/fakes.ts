@@ -23,6 +23,18 @@ export function createInMemoryAnalyticsRepository(
     async countStalePending() {
       return 0;
     },
+    async getProductSales() {
+      return [];
+    },
+    async getCustomerSales() {
+      return [];
+    },
+    async getLowStockProducts() {
+      return [];
+    },
+    async hasDemoOrders() {
+      return false;
+    },
     ...overrides,
   };
 }
