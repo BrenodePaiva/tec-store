@@ -51,17 +51,19 @@ const Header = ({ categories }: HeaderProps) => {
         onLogout={handleLogout}
       />
 
-      <h1 className="text-lg font-semibold tracking-wide">
-        <Link href="/" className="transition-colors hover:opacity-80">
-          <span className="text-primary">FSW </span>Store
-        </Link>
-      </h1>
+      <div className="flex flex-1 justify-center xl:flex-initial">
+        <h1 className="text-lg font-semibold tracking-wide">
+          <Link href="/" className="transition-colors hover:opacity-80">
+            <span className="text-primary">FSW </span>Store
+          </Link>
+        </h1>
+      </div>
 
       <Suspense fallback={<HeaderSearchFallback />}>
         <HeaderSearch />
       </Suspense>
 
-      <div className="flex flex-1 items-center justify-end gap-2">
+      <div className="flex flex-initial items-center justify-end gap-2 md:flex-1">
         <DesktopNav
           categories={categories}
           isPending={isPending}
