@@ -1,5 +1,6 @@
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ADMIN_ORDERS_PAGE_SIZE } from '@/lib/orders';
 
 const OrdersSkeleton = () => {
   return (
@@ -11,7 +12,7 @@ const OrdersSkeleton = () => {
         </div>
 
         <div className="mt-4 flex flex-col gap-3">
-          {Array.from({ length: 8 }).map((_, index) => (
+          {Array.from({ length: ADMIN_ORDERS_PAGE_SIZE }).map((_, index) => (
             <Card key={index} className="overflow-hidden">
               <div className="flex w-full flex-col items-center justify-between gap-4 px-3 py-3 xl:flex-row">
                 <div className="flex w-full flex-col text-left xl:w-auto">
@@ -26,6 +27,11 @@ const OrdersSkeleton = () => {
               </div>
             </Card>
           ))}
+        </div>
+
+        <div className="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-8 w-52" />
         </div>
       </section>
     </div>
