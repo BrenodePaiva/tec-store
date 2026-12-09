@@ -53,6 +53,9 @@ const OrdersFilters = () => {
         }
       }
 
+      // Sempre volta para a primeira página quando um filtro muda.
+      urlParams.delete('page');
+
       const query = urlParams.toString();
 
       return query ? `${pathname}?${query}` : pathname;
