@@ -26,7 +26,7 @@ const OrderList = ({ orders }: { orders: AdminOrder[] }) => {
         <Card key={order.id} className="overflow-hidden">
           <AccordionItem value={order.id} className="border-0">
             <AccordionTrigger className="px-1 py-3 hover:no-underline">
-              <div className="xm:flex-row flex w-full flex-col items-center justify-between gap-4 px-2">
+              <div className="flex w-full flex-col items-center justify-between gap-4 px-2 xl:flex-row">
                 <div className="flex flex-col text-left">
                   <span className="font-medium">Pedido #{order.id.slice(-8)}</span>
                   <span className="text-muted-foreground text-xs">
@@ -38,7 +38,7 @@ const OrderList = ({ orders }: { orders: AdminOrder[] }) => {
                     {order.customerName} — {order.customerEmail}
                   </span>
                 </div>
-                <div className="flex flex-col items-center gap-3 xl:flex-row">
+                <div className="flex flex-col items-center gap-3 sm:flex-row">
                   <Badge variant={statusVariant[order.status] ?? 'outline'}>
                     {statusLabels[order.status] ?? order.status}
                   </Badge>
