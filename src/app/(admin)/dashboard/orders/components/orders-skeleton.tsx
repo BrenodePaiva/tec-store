@@ -5,7 +5,12 @@ const OrdersSkeleton = () => {
   return (
     <div className="flex flex-col gap-8 py-8 md:py-12">
       <section className="mx-auto w-full max-w-127.5 px-4 sm:max-w-133.5 sm:px-6 md:mx-5">
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Skeleton className="h-9 w-full sm:max-w-xs" />
+          <Skeleton className="h-9 w-full sm:w-44" />
+        </div>
+
+        <div className="mt-4 flex flex-col gap-3">
           {Array.from({ length: 8 }).map((_, index) => (
             <Card key={index} className="overflow-hidden">
               <div className="flex w-full flex-col items-center justify-between gap-4 px-3 py-3 xl:flex-row">
