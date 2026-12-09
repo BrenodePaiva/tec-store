@@ -5,17 +5,19 @@ import { ButtonLink } from '@/components/ui/button-link';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-type ProductsPaginationProps = {
+type AdminPaginationProps = {
+  basePath: string;
   page: number;
   pageSize: number;
   total: number;
   totalPages: number;
   searchParams: SearchParams;
+  item: { singular: string; plural: string };
 };
 
 const ELLIPSIS = 'ellipsis';
 
-function buildPageHref(page: number, searchParams: SearchParams) {
+function buildPageHref(page: number, basePath: string, searchParams: SearchParams) {
   const params = new URLSearchParams();
 
   for (const [key, value] of Object.entries(searchParams)) {
@@ -36,7 +38,7 @@ function buildPageHref(page: number, searchParams: SearchParams) {
 
   const query = params.toString();
 
-  return query ? `/dashboard/products?${query}` : '/dashboard/products';
+  return query ? `${basePath}?${query}` : basePath;
 }
 
 function getPageItems(page: number, totalPages: number): Array<number | typeof ELLIPSIS> {
@@ -76,13 +78,15 @@ function getPageItems(page: number, totalPages: number): Array<number | typeof E
   return items;
 }
 
-const ProductsPagination = ({
+const AdminPagination = ({
+  basePath,
   page,
   pageSize,
   total,
   totalPages,
   searchParams,
-}: ProductsPaginationProps) => {
+  item,
+}: AdminPaginationProps) => {
   const firstItem = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const lastItem = Math.min(page * pageSize, total);
   const hasPrevious = page > 1;
@@ -96,13 +100,13 @@ const ProductsPagination = ({
           {firstItem}–{lastItem}
         </span>{' '}
         de <span className="text-foreground font-medium tabular-nums">{total}</span>{' '}
-        {total === 1 ? 'produto' : 'produtos'}
+        {total === 1 ? item.singular : item.plural}
       </p>
 
       <nav aria-label="Paginação" className="flex items-center gap-1">
         {hasPrevious ? (
           <ButtonLink
-            href={buildPageHref(page - 1, searchParams)}
+            href={buildPageHref(page - 1, basePath, searchParams)}
             variant="ghost"
             size="sm"
             rel="prev"
@@ -119,8 +123,8 @@ const ProductsPagination = ({
         )}
 
         <ul className="hidden items-center gap-1 sm:flex">
-          {getPageItems(page, totalPages).map((item, index) =>
-            item === ELLIPSIS ? (
+          {getPageItems(page, totalPages).map((pageItem, index) =>
+            pageItem === ELLIPSIS ? (
               <li
                 key={`ellipsis-${index}`}
                 aria-hidden
@@ -129,16 +133,16 @@ const ProductsPagination = ({
                 …
               </li>
             ) : (
-              <li key={item}>
+              <li key={pageItem}>
                 <ButtonLink
-                  href={buildPageHref(item, searchParams)}
-                  variant={item === page ? 'default' : 'ghost'}
+                  href={buildPageHref(pageItem, basePath, searchParams)}
+                  variant={pageItem === page ? 'default' : 'ghost'}
                   size="icon-sm"
-                  aria-label={`Página ${item}`}
-                  aria-current={item === page ? 'page' : undefined}
+                  aria-label={`Página ${pageItem}`}
+                  aria-current={pageItem === page ? 'page' : undefined}
                   className="tabular-nums"
                 >
-                  {item}
+                  {pageItem}
                 </ButtonLink>
               </li>
             ),
@@ -151,7 +155,7 @@ const ProductsPagination = ({
 
         {hasNext ? (
           <ButtonLink
-            href={buildPageHref(page + 1, searchParams)}
+            href={buildPageHref(page + 1, basePath, searchParams)}
             variant="ghost"
             size="sm"
             rel="next"
@@ -171,4 +175,4 @@ const ProductsPagination = ({
   );
 };
 
-export default ProductsPagination;
+export default AdminPagination;
