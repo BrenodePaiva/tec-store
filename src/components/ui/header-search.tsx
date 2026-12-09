@@ -101,7 +101,7 @@ const HeaderSearchForm = ({ initialQuery }: { initialQuery: string }) => {
 
   return (
     <>
-      <div className="hidden max-w-sm flex-1 lg:block">{renderForm(desktopInputId)}</div>
+      <div className="hidden max-w-sm flex-1 xl:block">{renderForm(desktopInputId)}</div>
 
       <Dialog open={isMobileOpen} onOpenChange={setIsMobileOpen}>
         <DialogTrigger
@@ -110,7 +110,7 @@ const HeaderSearchForm = ({ initialQuery }: { initialQuery: string }) => {
               type="button"
               variant="outline"
               size="icon"
-              className="lg:hidden"
+              className="xl:hidden"
               aria-label="Buscar produtos"
             />
           }
