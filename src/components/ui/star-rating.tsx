@@ -28,6 +28,12 @@ const MAX_WIDTH = {
   lg: 140,
 } as const;
 
+const COMPACT_MAX_WIDTH = {
+  sm: 16,
+  md: 22,
+  lg: 28,
+} as const;
+
 const ITEM_LABELS = ['1 estrela', '2 estrelas', '3 estrelas', '4 estrelas', '5 estrelas'];
 
 type StarRatingProps = {
@@ -37,6 +43,8 @@ type StarRatingProps = {
   showValue?: boolean;
   emptyLabel?: string;
   className?: string;
+  /** Mostra uma única estrela em telas menores que `sm`. */
+  compactOnMobile?: boolean;
 };
 
 export function StarRating({
@@ -46,6 +54,7 @@ export function StarRating({
   showValue = false,
   emptyLabel = 'Sem avaliações',
   className,
+  compactOnMobile = false,
 }: StarRatingProps) {
   const isEmpty = count === 0;
   const label = isEmpty
@@ -54,6 +63,25 @@ export function StarRating({
 
   return (
     <div className={cn('flex min-w-0 items-center gap-1.5', className)}>
+      {/*
+        O `Rating` mede o SVG com `getBBox()` na montagem. Com `display: none` a
+        medição volta 0×0 e a lib não re-mede quando o breakpoint muda (o
+        `MutationObserver` dela só observa atributos). Por isso escondemos com
+        `visibility: hidden` + `position: absolute` (fora do fluxo, sem ocupar
+        espaço, mas ainda mensurável).
+      */}
+      {compactOnMobile && (
+        <Rating
+          value={isEmpty ? 0 : 1}
+          readOnly
+          halfFillMode="svg"
+          items={1}
+          itemStyles={DISPLAY_STYLES}
+          style={{ maxWidth: COMPACT_MAX_WIDTH[size], width: '100%' }}
+          invisibleLabel={label}
+          className="sm:invisible! sm:absolute!"
+        />
+      )}
       <Rating
         value={isEmpty ? 0 : value}
         readOnly
@@ -62,6 +90,7 @@ export function StarRating({
         itemStyles={DISPLAY_STYLES}
         style={{ maxWidth: MAX_WIDTH[size], width: '100%' }}
         invisibleLabel={label}
+        className={compactOnMobile ? 'max-sm:invisible! max-sm:absolute!' : undefined}
       />
 
       {isEmpty ? (

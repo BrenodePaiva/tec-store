@@ -43,6 +43,7 @@ const ProductItem = ({ product, className }: { product: Product; className?: str
             count={product.rating.count}
             showValue
             size="sm"
+            compactOnMobile
           />
           <div className="flex flex-col">
             {hasDiscount && (
