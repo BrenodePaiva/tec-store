@@ -65,7 +65,7 @@ const DesktopNav = ({
               <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuGroup>
               <DropdownMenuLabel className="text-foreground text-sm font-medium">
                 {user.name}
