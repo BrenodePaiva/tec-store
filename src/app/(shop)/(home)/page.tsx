@@ -18,7 +18,16 @@ export default async function Home() {
         src="/banner-home-01.png"
         height={0}
         width={0}
-        className="h-auto w-full px-5"
+        className="h-auto w-full px-5 lg:hidden"
+        sizes="100vw"
+        alt="Até 55% de desconto esse mês!"
+      />
+
+      <Image
+        src="/banner-desktop-offer.png"
+        height={0}
+        width={0}
+        className="hidden h-auto w-full lg:block"
         sizes="100vw"
         alt="Até 55% de desconto esse mês!"
       />
