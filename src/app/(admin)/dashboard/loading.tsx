@@ -15,7 +15,7 @@ const DashboardLoading = () => {
     <>
       <PageHeader title="Dashboard" description="Carregando dados do período…" />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="xg:grid-cols-4 grid gap-4 sm:grid-cols-2">
         {Array.from({ length: 4 }).map((_, index) => (
           <Card key={index}>
             <CardHeader>

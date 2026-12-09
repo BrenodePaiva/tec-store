@@ -85,7 +85,7 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
         </div>
       </PageHeader>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="xg:grid-cols-4 grid gap-4 sm:grid-cols-2">
         <KpiCard
           title="Receita líquida"
           value={formatCents(current.netRevenueCents)}
