@@ -1,8 +1,8 @@
 import ReviewRow from '@/app/(admin)/dashboard/reviews/components/review-row';
 import ReviewsEmptyState from '@/app/(admin)/dashboard/reviews/components/reviews-empty-state';
 import ReviewsFilters from '@/app/(admin)/dashboard/reviews/components/reviews-filters';
-import ReviewsPagination from '@/app/(admin)/dashboard/reviews/components/reviews-pagination';
 import ReviewsTableHead from '@/app/(admin)/dashboard/reviews/components/reviews-table-head';
+import AdminPagination from '@/components/ui/admin-pagination';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCaption } from '@/components/ui/table';
 import { getAdminReviews, parseAdminReviewFilters } from '@/modules/reviews';
@@ -43,12 +43,14 @@ const ReviewsTable = async ({
         </div>
       ) : (
         <div className="mt-4">
-          <ReviewsPagination
+          <AdminPagination
+            basePath="/dashboard/reviews"
             page={page}
             pageSize={pageSize}
             total={total}
             totalPages={totalPages}
             searchParams={params}
+            item={{ singular: 'avaliação', plural: 'avaliações' }}
           />
         </div>
       )}

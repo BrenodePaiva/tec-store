@@ -1,5 +1,5 @@
 import ProductsFilters from '@/app/(admin)/dashboard/products/components/products-filters';
-import ProductsPagination from '@/app/(admin)/dashboard/products/components/products-pagination';
+import AdminPagination from '@/components/ui/admin-pagination';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCaption } from '@/components/ui/table';
 import {
@@ -51,12 +51,14 @@ const ProductsTable = async ({
       {total === 0 ? (
         <ProductsEmptyState hasFilters={filtersActive} />
       ) : (
-        <ProductsPagination
+        <AdminPagination
+          basePath="/dashboard/products"
           page={currentPage}
           pageSize={pageSize}
           total={total}
           totalPages={totalPages}
           searchParams={params}
+          item={{ singular: 'produto', plural: 'produtos' }}
         />
       )}
     </>
