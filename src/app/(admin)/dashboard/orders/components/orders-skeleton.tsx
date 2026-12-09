@@ -1,0 +1,30 @@
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const OrdersSkeleton = () => {
+  return (
+    <div className="flex flex-col gap-8 py-8 md:py-12">
+      <section className="mx-auto w-full max-w-127.5 px-4 sm:max-w-133.5 sm:px-6 md:mx-5">
+        <div className="flex flex-col gap-3">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <Card key={index} className="overflow-hidden">
+              <div className="flex w-full flex-col items-center justify-between gap-4 px-3 py-3 xl:flex-row">
+                <div className="flex w-full flex-col text-left xl:w-auto">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="mt-2 h-3 w-40" />
+                  <Skeleton className="mt-1 h-3 w-56" />
+                </div>
+                <div className="flex items-center gap-3">
+                  <Skeleton className="h-5 w-20 rounded-full" />
+                  <Skeleton className="h-4 w-20" />
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default OrdersSkeleton;
