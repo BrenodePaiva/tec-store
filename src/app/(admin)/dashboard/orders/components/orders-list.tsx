@@ -15,9 +15,13 @@ import { formatPrice } from '@/lib/format-price';
 import type { AdminOrder } from '@/lib/order-status';
 import { statusLabels, statusVariant } from '@/lib/order-status';
 
-const OrderList = ({ orders }: { orders: AdminOrder[] }) => {
+const OrderList = ({ orders, hasFilters }: { orders: AdminOrder[]; hasFilters?: boolean }) => {
   if (orders.length === 0) {
-    return <p className="text-muted-foreground">Nenhum pedido encontrado.</p>;
+    return (
+      <p className="text-muted-foreground">
+        {hasFilters ? 'Nenhum pedido encontrado com esses filtros.' : 'Nenhum pedido encontrado.'}
+      </p>
+    );
   }
 
   return (
