@@ -11,13 +11,17 @@ export const metadata: Metadata = {
   title: 'Pedidos',
 };
 
-export default function OrdersPage() {
+export default function OrdersPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   return (
     <>
       <PageHeader title="Pedidos" description="Acompanhe os pedidos realizados na loja." />
 
       <Suspense fallback={<OrdersSkeleton />}>
-        <OrdersContent />
+        <OrdersContent searchParams={searchParams} />
       </Suspense>
     </>
   );
