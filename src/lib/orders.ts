@@ -3,6 +3,7 @@ import 'server-only';
 import { getSession } from '@/lib/auth-guard';
 import { mapOrderItemToView } from '@/lib/order-item-mapper';
 import type { AdminOrder, UserOrder } from '@/lib/order-status';
+import { statusLabels } from '@/lib/order-status';
 import { prisma } from '@/lib/prisma';
 import { stripe } from '@/lib/stripe';
 import { getUserReviewRatings } from '@/modules/reviews';
@@ -109,7 +110,12 @@ export async function getUserOrders(): Promise<UserOrder[] | null> {
   });
 }
 
-export async function getAdminOrders(): Promise<AdminOrder[]> {
+type AdminOrderFilters = {
+  email?: string;
+  status?: string;
+};
+
+export async function getAdminOrders(filters: AdminOrderFilters = {}): Promise<AdminOrder[]> {
   const orders = await prisma.order.findMany({
     include: {
       user: {
@@ -125,7 +131,7 @@ export async function getAdminOrders(): Promise<AdminOrder[]> {
 
   const reconciledStatuses = await reconcilePendingOrders(orders);
 
-  return orders.map((order) => {
+  const mappedOrders = orders.map((order): AdminOrder => {
     const items = order.orderItems.map((item) => mapOrderItemToView(item));
 
     return {
@@ -138,5 +144,26 @@ export async function getAdminOrders(): Promise<AdminOrder[]> {
       customerName: order.user.name ?? null,
       customerEmail: order.user.email,
     };
+  });
+
+  return filterAdminOrders(mappedOrders, filters);
+}
+
+/**
+ * Filtra em memória após a reconciliação com a Stripe: filtrar no banco por
+ * `PAID` esconderia pedidos pagos cujo webhook ainda não chegou.
+ */
+function filterAdminOrders(orders: AdminOrder[], filters: AdminOrderFilters): AdminOrder[] {
+  const email = filters.email?.trim().toLowerCase();
+  const rawStatus = filters.status?.trim().toUpperCase();
+  const status = rawStatus && rawStatus in statusLabels ? rawStatus : undefined;
+
+  if (!email && !status) return orders;
+
+  return orders.filter((order) => {
+    if (email && !order.customerEmail.toLowerCase().includes(email)) return false;
+    if (status && order.status !== status) return false;
+
+    return true;
   });
 }
