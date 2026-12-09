@@ -115,7 +115,24 @@ type AdminOrderFilters = {
   status?: string;
 };
 
-export async function getAdminOrders(filters: AdminOrderFilters = {}): Promise<AdminOrder[]> {
+export const ADMIN_ORDERS_PAGE_SIZE = 10;
+
+export type AdminOrdersPage = {
+  orders: AdminOrder[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+};
+
+type GetAdminOrdersParams = AdminOrderFilters & {
+  page?: number;
+};
+
+export async function getAdminOrders({
+  page = 1,
+  ...filters
+}: GetAdminOrdersParams = {}): Promise<AdminOrdersPage> {
   const orders = await prisma.order.findMany({
     include: {
       user: {
@@ -146,7 +163,20 @@ export async function getAdminOrders(filters: AdminOrderFilters = {}): Promise<A
     };
   });
 
-  return filterAdminOrders(mappedOrders, filters);
+  const filteredOrders = filterAdminOrders(mappedOrders, filters);
+
+  const total = filteredOrders.length;
+  const totalPages = Math.max(1, Math.ceil(total / ADMIN_ORDERS_PAGE_SIZE));
+  const currentPage = Math.min(Math.max(1, Math.trunc(page) || 1), totalPages);
+  const start = (currentPage - 1) * ADMIN_ORDERS_PAGE_SIZE;
+
+  return {
+    orders: filteredOrders.slice(start, start + ADMIN_ORDERS_PAGE_SIZE),
+    total,
+    page: currentPage,
+    pageSize: ADMIN_ORDERS_PAGE_SIZE,
+    totalPages,
+  };
 }
 
 /**
