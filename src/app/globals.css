@@ -52,6 +52,7 @@
   --breakpoint-xs: 20rem;
   --breakpoint-xm: 23rem;
   --breakpoint-xl: 27rem;
+  --breakpoint-xg: 80rem;
 }
 
 :root {
