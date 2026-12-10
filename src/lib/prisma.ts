@@ -15,11 +15,16 @@ function createClient() {
   // build avoids exhausting pooled PostgreSQL connections (e.g. Supabase's
   // session pooler, which limits total clients).
   const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
+  // On Vercel each serverless instance keeps its own pool; one connection per
+  // instance is enough and avoids exhausting Supabase's pooler.
+  const isServerless = Boolean(process.env['VERCEL']);
+
+  const maxConnections = isBuildPhase || isServerless ? 1 : undefined;
 
   return new PrismaClient({
     adapter: new PrismaPg({
       connectionString,
-      ...(isBuildPhase ? { max: 1 } : {}),
+      ...(maxConnections ? { max: maxConnections } : {}),
     }),
   });
 }
