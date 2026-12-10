@@ -4,6 +4,9 @@ declare namespace NodeJS {
     // # Requires PostgreSQL >= 15.
 
     DATABASE_URL: string;
+    // # Connection string used by the Prisma CLI (migrations/introspection).
+    // # Falls back to DATABASE_URL when omitted.
+    DIRECT_URL?: string;
 
     // # Better Auth
     BETTER_AUTH_SECRET: string;
