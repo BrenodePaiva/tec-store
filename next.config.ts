@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next';
 
+import path from 'node:path';
+
 type ImageRemotePattern = {
   protocol: 'http' | 'https';
   hostname: string;
@@ -40,6 +42,9 @@ const nextConfig: NextConfig = {
     remotePatterns: imageRemotePatterns,
   },
   turbopack: {
+    // Keep Turbopack scoped to this repo even when a lockfile exists in a
+    // parent directory (e.g. a shared workspace above the project).
+    root: path.join(import.meta.dirname),
     rules: {
       '*.css': {
         loaders: ['@tailwindcss/turbopack'],
