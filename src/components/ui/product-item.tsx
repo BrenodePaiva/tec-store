@@ -1,7 +1,7 @@
-import Image from 'next/image';
 import Link from 'next/link';
 
 import { Badge } from '@/components/ui/badge';
+import ProductImage from '@/components/ui/product-image';
 import { StarRating } from '@/components/ui/star-rating';
 import { cn } from '@/lib/utils';
 import { computeDiscountedPrice, type Product } from '@/modules/catalog/domain';
@@ -23,7 +23,7 @@ const ProductItem = ({ product, className }: { product: Product; className?: str
       >
         <div className="relative aspect-square w-full">
           {primaryImage && (
-            <Image
+            <ProductImage
               src={primaryImage.imageUrl}
               alt={primaryImage.alt ?? product.name}
               fill
