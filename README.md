@@ -10,18 +10,18 @@ A modern, full-featured e-commerce storefront built with the latest Next.js and 
 
 ### 🛍️ Shop (Customer-facing)
 
-| Feature            | Description                                                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| **Home**           | Hero banners, category grid, featured offers carousel, product catalog with infinite scroll                              |
-| **Category Pages** | Filterable product grid, breadcrumb navigation, SEO metadata                                                             |
-| **Product Detail** | Image gallery with zoom, variant selection, add to cart, reviews with helpful votes, store replies, recommended products |
-| **Offers**         | Discounted products page with filter/sort                                                                                |
-| **Search**         | Full-text search with filters (category, price, rating, stock)                                                           |
-| **Cart**           | Persistent client-side cart (localStorage), slide-out sheet, quantity controls                                           |
-| **Checkout**       | Stripe Checkout (cards + Pix), async payment handling, webhook reconciliation                                            |
-| **Orders**         | Order history, status tracking, order details                                                                            |
-| **Reviews**        | Star ratings, helpful votes, store replies, purchase verification                                                        |
-| **Auth**           | Google OAuth via Better Auth, session management                                                                         |
+| Feature            | Description                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------- |
+| **Home**           | Hero banners, category grid, featured offers carousel, product catalog grid                 |
+| **Category Pages** | Product grid, breadcrumb navigation, SEO metadata                                           |
+| **Product Detail** | Image gallery, add to cart, reviews with helpful votes, store replies, recommended products |
+| **Offers**         | Dedicated page listing every discounted product                                             |
+| **Search**         | Full-text search across the catalog                                                         |
+| **Cart**           | Persistent client-side cart (localStorage), slide-out sheet, quantity controls              |
+| **Checkout**       | Stripe Checkout (cards + Pix), async payment handling, webhook reconciliation               |
+| **Orders**         | Order history, status tracking, order details                                               |
+| **Reviews**        | Star ratings, helpful votes, store replies, purchase verification                           |
+| **Auth**           | Google OAuth via Better Auth, session management                                            |
 
 ### 📊 Admin Dashboard
 
@@ -29,8 +29,8 @@ A modern, full-featured e-commerce storefront built with the latest Next.js and 
 | -------------- | ------------------------------------------------------------------------------------------------ |
 | **Dashboard**  | Revenue charts, KPIs, payment health, top products/customers, category revenue, low stock alerts |
 | **Products**   | CRUD with image upload (S3), Stripe price sync, discount management, inventory                   |
-| **Categories** | CRUD with image upload, drag-to-reorder (planned)                                                |
-| **Orders**     | List with status filters, detail view, refund actions                                            |
+| **Categories** | CRUD with image upload                                                                           |
+| **Orders**     | List with status filters and order details                                                       |
 | **Reviews**    | Moderation (publish/hide), store replies, helpful vote overview                                  |
 | **Analytics**  | Revenue trends, product performance, customer insights (time-range selector)                     |
 
@@ -78,7 +78,7 @@ src/
 │   │   ├── category/[slug]/      # Category pages
 │   │   ├── product/[slug]/       # Product detail + gallery, reviews
 │   │   ├── offers/               # Discounted products
-│   │   ├── search/               # Search with filters
+│   │   ├── search/               # Full-text search
 │   │   ├── checkout/             # Stripe checkout flow
 │   │   ├── orders/               # Order history
 │   │   └── layout.tsx            # Shop layout (Header, Footer, Toaster)
@@ -86,7 +86,7 @@ src/
 │   │   ├── dashboard/            # Analytics + management pages
 │   │   └── login/                # Admin login
 │   ├── api/                      # API routes (Stripe webhook, auth)
-│   └── _queries/                 # Server-only cached queries (React cache)
+│   └── _queries/                 # Cached server queries (Next.js `use cache`)
 ├── components/
 │   └── ui/                       # shadcn/ui (base-nova) components
 ├── modules/                      # Feature modules (clean architecture)
@@ -113,7 +113,7 @@ src/
 
 ### Prerequisites
 
-- **Node.js 24.x** (`.nvmrc` / `engines` in `package.json`)
+- **Node.js 24.x** (declared in `engines` in `package.json`)
 - **PostgreSQL ≥ 15** (local or Supabase)
 - **Stripe account** (test mode)
 - **AWS S3 bucket** (or compatible) for image uploads
@@ -270,7 +270,8 @@ catalog/
 │   ├── category.ts
 │   ├── pricing.ts          # Discount calculations
 │   └── filters.ts
-├── application/            # Use cases & queries (ports)
+├── application/            # Use cases & queries
+│   ├── ports/              # Repository & storage interfaces
 │   ├── queries/
 │   │   ├── get-products.ts
 │   │   └── get-product-with-images.ts
@@ -279,10 +280,9 @@ catalog/
 │   │   └── create-product-upload-url.ts
 │   └── testing/
 │       └── fakes.ts        # In-memory fakes for tests
-├── infrastructure/         # Prisma adapters
-│   └── prisma/
-│       ├── product-repository.ts
-│       └── category-repository.ts
+├── infrastructure/         # Real adapters
+│   ├── prisma/             # Prisma repositories
+│   └── s3/                 # S3 image storage
 └── index.ts                # Public API (wires real adapters)
 ```
 
@@ -293,7 +293,7 @@ catalog/
 - **Tailwind CSS v4** (CSS-first): tokens in `src/app/globals.css`
 - **shadcn/ui `base-nova`** on **Base UI** (`@base-ui/react`), not Radix
 - **Custom components** in `src/components/ui/` (extends shadcn)
-- **Colors**: OKLCH palette, dark-mode only (`.dark` class on `:root`)
+- **Colors**: OKLCH palette, dark-first theme (tokens defined in `:root`)
 - **Fonts**: Inter (UI), Geist Mono (code) via `next/font/google`
 - **Toast**: Custom `toast.add({...})` (not Sonner)
 
@@ -309,7 +309,7 @@ catalog/
 
 ## 📄 License
 
-MIT — feel free to use for learning or as a starter.
+This project is licensed under the MIT License — see [LICENSE](LICENSE).
 
 ---
 
