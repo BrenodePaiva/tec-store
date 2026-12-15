@@ -15,24 +15,9 @@ import { ButtonLink } from '@/components/ui/button-link';
 import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { StarRating } from '@/components/ui/star-rating';
-import { formatPrice } from '@/lib/format-price';
-import type { UserOrder } from '@/lib/order-status';
-
-const statusLabels: Record<string, string> = {
-  PENDING: 'Pendente',
-  PAID: 'Pago',
-  FAILED: 'Falhou',
-  CANCELED: 'Cancelado',
-  REFUNDED: 'Reembolsado',
-};
-
-const statusVariant: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  PENDING: 'secondary',
-  PAID: 'default',
-  FAILED: 'destructive',
-  CANCELED: 'outline',
-  REFUNDED: 'outline',
-};
+import type { UserOrder } from '@/modules/orders/domain';
+import { statusLabels, statusVariant } from '@/modules/orders/domain';
+import { formatMoney } from '@/shared/domain/money';
 
 const OrdersList = ({ orders }: { orders: UserOrder[] }) => {
   if (orders.length === 0) {
@@ -58,7 +43,7 @@ const OrdersList = ({ orders }: { orders: UserOrder[] }) => {
                   <Badge variant={statusVariant[order.status] ?? 'outline'}>
                     {statusLabels[order.status] ?? order.status}
                   </Badge>
-                  <span className="font-semibold">{formatPrice(order.amount)}</span>
+                  <span className="font-semibold">{formatMoney(order.amount)}</span>
                 </div>
               </div>
             </AccordionTrigger>
@@ -85,7 +70,7 @@ const OrdersList = ({ orders }: { orders: UserOrder[] }) => {
                             ` · ${item.discountPercentage}% de desconto`}
                         </p>
                         <span className="xs:hidden block text-sm font-medium">
-                          {formatPrice(item.subtotal)}
+                          {formatMoney(item.subtotal)}
                         </span>
 
                         {order.status === 'PAID' && item.productSlug && (
@@ -109,7 +94,7 @@ const OrdersList = ({ orders }: { orders: UserOrder[] }) => {
                         )}
                       </div>
                       <span className="xs:block hidden text-sm font-medium">
-                        {formatPrice(item.subtotal)}
+                        {formatMoney(item.subtotal)}
                       </span>
                     </li>
                     <Separator />

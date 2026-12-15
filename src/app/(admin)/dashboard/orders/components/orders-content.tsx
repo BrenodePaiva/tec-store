@@ -1,5 +1,5 @@
 import AdminPagination from '@/components/ui/admin-pagination';
-import { getAdminOrders } from '@/lib/orders';
+import { getAdminOrders, parseAdminOrdersPage } from '@/modules/orders';
 
 import OrdersFilters from './orders-filters';
 import OrderList from './orders-list';
@@ -10,18 +10,12 @@ function firstValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function parsePage(value: string | string[] | undefined) {
-  const parsed = Number.parseInt(firstValue(value) ?? '', 10);
-
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
-}
-
 const OrdersContent = async ({ searchParams }: { searchParams: Promise<RawSearchParams> }) => {
   const params = await searchParams;
 
   const email = firstValue(params['email'])?.trim() || undefined;
   const status = firstValue(params['status'])?.trim() || undefined;
-  const page = parsePage(params['page']);
+  const page = parseAdminOrdersPage(firstValue(params['page']));
   const hasFilters = !!(email || status);
 
   const {

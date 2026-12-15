@@ -9,15 +9,18 @@ import {
   BreadcrumbSeparator,
   BreadcrumbPage,
 } from '@/components/ui/breadcrumb';
-import { getUserOrders } from '@/lib/orders';
+import { getSession } from '@/lib/auth-guard';
+import { getUserOrders, USER_ORDERS_LIMIT } from '@/modules/orders';
 
 import OrdersList from './orders-list';
 
 const OrdersContent = async () => {
-  const orders = await getUserOrders();
-  if (orders === null) {
+  const session = await getSession();
+  if (!session?.user) {
     redirect('/');
   }
+
+  const orders = await getUserOrders(session.user.id);
 
   return (
     <div className="flex flex-col gap-8 py-8 md:py-12">
@@ -40,6 +43,7 @@ const OrdersContent = async () => {
         </p>
         <p className="text-muted-foreground mt-2 text-sm">
           {orders.length === 1 ? '1 pedido' : `${orders.length} pedidos`}
+          {orders.length === USER_ORDERS_LIMIT && ' (exibindo os mais recentes)'}
         </p>
       </header>
 

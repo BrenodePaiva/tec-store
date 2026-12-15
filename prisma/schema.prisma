@@ -112,6 +112,8 @@ model Order {
   @@index([userId])
   @@index([stripeSessionId])
   @@index([stripePaymentIntentId])
+  @@index([status, createdAt])
+  @@index([createdAt])
   @@map("orders")
 }
 

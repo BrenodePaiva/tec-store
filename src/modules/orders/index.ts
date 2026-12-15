@@ -2,12 +2,23 @@ import 'server-only';
 
 import type Stripe from 'stripe';
 
+import { getUserReviewRatings } from '@/modules/reviews';
+import { consoleLogger } from '@/shared/ports/logger';
+
+import { getAdminOrders as getAdminOrdersQuery } from './application/queries/get-admin-orders';
+import { getUserOrders as getUserOrdersQuery } from './application/queries/get-user-orders';
 import { applyOrderStatus as applyOrderStatusUseCase } from './application/use-cases/apply-order-status';
 import { handleStripeEvent as handleStripeEventUseCase } from './application/use-cases/handle-stripe-event';
 import { prismaOrderEventRepository } from './infrastructure/prisma/prisma-order-event-repository';
+import { prismaOrderQueryRepository } from './infrastructure/prisma/prisma-order-query-repository';
+import { stripeCheckoutSessionStatusGateway } from './infrastructure/stripe/stripe-checkout-session-status-gateway';
 import { mapStripeEventToWebhookEvent } from './infrastructure/stripe/stripe-event-mapper';
 
 export * from './domain';
+
+const orderEventDeps = {
+  orderEventRepository: prismaOrderEventRepository,
+};
 
 export const handleStripeEvent = (event: Stripe.Event) =>
   handleStripeEventUseCase(
@@ -19,6 +30,29 @@ export const applyOrderStatus = (input: {
   orderId: string;
   targetStatus: Parameters<typeof applyOrderStatusUseCase>[1]['targetStatus'];
   paymentIntentId?: string;
-}) => applyOrderStatusUseCase({ orderEventRepository: prismaOrderEventRepository }, input);
+}) => applyOrderStatusUseCase(orderEventDeps, input);
 
+const orderQueryDeps = {
+  orderQueryRepository: prismaOrderQueryRepository,
+  reviewRatingReader: {
+    getUserReviewRatings,
+  },
+  sessionStatusGateway: stripeCheckoutSessionStatusGateway,
+  applyOrderStatus: (input: { orderId: string; targetStatus: 'PAID' | 'CANCELED' }) =>
+    applyOrderStatus(input),
+  logger: consoleLogger,
+};
+
+export const getAdminOrders = (params: Parameters<typeof getAdminOrdersQuery>[1] = {}) =>
+  getAdminOrdersQuery(orderQueryDeps, params);
+
+export const getUserOrders = (userId: string) => getUserOrdersQuery(orderQueryDeps, userId);
+
+export {
+  ADMIN_ORDERS_PAGE_SIZE,
+  USER_ORDERS_LIMIT,
+  parseAdminOrderFilters,
+  parseAdminOrdersPage,
+} from './application/queries/order-filters';
+export type { GetAdminOrdersParams } from './application/queries/get-admin-orders';
 export type { HandleStripeEventResult } from './application/use-cases/handle-stripe-event';

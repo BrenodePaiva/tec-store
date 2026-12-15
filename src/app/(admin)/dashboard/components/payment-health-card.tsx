@@ -11,8 +11,8 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from '@/components/ui/chart';
-import { statusLabels } from '@/lib/order-status';
 import { ORDER_STATUSES, type OrderStatus } from '@/modules/analytics/domain';
+import { statusLabels } from '@/modules/orders/domain';
 
 type PaymentHealthCardProps = {
   statusCounts: Record<OrderStatus, number>;
