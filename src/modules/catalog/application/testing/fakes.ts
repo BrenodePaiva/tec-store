@@ -189,6 +189,12 @@ export function createInMemoryProductRepository(seed: Product[] = []) {
       return products.get(id) ?? null;
     },
 
+    async findActiveByIds(ids) {
+      return [...products.values()].filter(
+        (product) => product.isActive && ids.includes(product.id),
+      );
+    },
+
     async existsBySlug(slug) {
       return [...products.values()].some((product) => product.slug === slug);
     },

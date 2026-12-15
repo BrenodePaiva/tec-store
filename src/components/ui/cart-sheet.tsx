@@ -69,15 +69,22 @@ const CartSheet = ({ className }: CartSheetProps) => {
         quantity: item.quantity,
       }));
 
-      const { url } = await createCheckoutSession({
+      const result = await createCheckoutSession({
         items: checkoutItems,
-        successUrl: `${window.location.origin}/checkout/success`,
-        cancelUrl: `${window.location.origin}/checkout/cancel`,
+        idempotencyKey: crypto.randomUUID(),
       });
 
-      if (url) {
-        window.location.href = url;
+      if ('error' in result) {
+        toast.add({
+          title: 'Não foi possível iniciar o checkout',
+          description: result.error,
+          type: 'error',
+          timeout: 5000,
+        });
+        return;
       }
+
+      window.location.href = result.url;
     } catch (err) {
       toast.add({
         title: 'Erro ao criar checkout',

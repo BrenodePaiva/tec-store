@@ -108,6 +108,19 @@ export const prismaProductRepository: ProductRepository = {
     return product ? toProduct(product) : null;
   },
 
+  async findActiveByIds(ids) {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const products = await prisma.product.findMany({
+      where: { id: { in: ids }, isActive: true },
+      include: { images: true },
+    });
+
+    return products.map(toProduct);
+  },
+
   async existsBySlug(slug) {
     const product = await prisma.product.findUnique({
       where: { slug },

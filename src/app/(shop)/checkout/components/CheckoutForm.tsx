@@ -11,11 +11,9 @@ import { getStripe } from '@/lib/stripe-client';
 
 interface CheckoutFormProps {
   items: Array<{ productId: string; quantity: number }>;
-  successUrl: string;
-  cancelUrl: string;
 }
 
-const CheckoutForm = ({ items, successUrl, cancelUrl }: CheckoutFormProps) => {
+const CheckoutForm = ({ items }: CheckoutFormProps) => {
   const stripe = useStripe();
   const elements = useElements();
   const [loading, setLoading] = useState(false);
@@ -27,10 +25,22 @@ const CheckoutForm = ({ items, successUrl, cancelUrl }: CheckoutFormProps) => {
 
     setLoading(true);
     try {
-      const { url } = await createCheckoutSession({ items, successUrl, cancelUrl });
-      if (url) {
-        window.location.href = url;
+      const result = await createCheckoutSession({
+        items,
+        idempotencyKey: crypto.randomUUID(),
+      });
+
+      if ('error' in result) {
+        toast.add({
+          title: 'Não foi possível iniciar o checkout',
+          description: result.error,
+          type: 'error',
+          timeout: 5000,
+        });
+        return;
       }
+
+      window.location.href = result.url;
     } catch (err) {
       toast.add({
         title: 'Erro ao criar checkout',

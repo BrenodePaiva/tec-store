@@ -7,7 +7,6 @@ import type { OrderStatus } from '@/modules/orders/domain';
 import type {
   OrderEventRepository,
   OrderEventTransaction,
-  OrderStockItem,
   UpdateOrderStatusInput,
 } from '../../application/ports/order-event-repository';
 

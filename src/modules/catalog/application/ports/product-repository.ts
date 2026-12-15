@@ -54,6 +54,7 @@ export interface ProductRepository {
   countAdmin(filters: AdminProductFilters): Promise<number>;
   findAdmin(input: FindAdminProductsInput): Promise<AdminProduct[]>;
   findById(id: string): Promise<Product | null>;
+  findActiveByIds(ids: string[]): Promise<Product[]>;
   existsBySlug(slug: string): Promise<boolean>;
   create(input: ProductWriteData): Promise<Product>;
   update(id: string, input: ProductWriteData): Promise<Product>;

@@ -9,7 +9,12 @@ export type DomainErrorCode =
   | 'REVIEW_INVALID_DATA'
   | 'REVIEW_NOT_FOUND'
   | 'REVIEW_FORBIDDEN'
-  | 'REVIEW_REPLY_NOT_FOUND';
+  | 'REVIEW_REPLY_NOT_FOUND'
+  | 'CHECKOUT_EMPTY'
+  | 'CHECKOUT_INVALID_ITEMS'
+  | 'PRODUCT_UNAVAILABLE'
+  | 'INSUFFICIENT_STOCK'
+  | 'CHECKOUT_SESSION_FAILED';
 
 /**
  * Expected business failures. Infrastructure adapters translate provider errors

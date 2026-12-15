@@ -9,6 +9,9 @@ declare namespace NodeJS {
     BETTER_AUTH_SECRET: string;
     BETTER_AUTH_URL: string;
 
+    // # Public store URL used for Stripe Checkout return URLs (falls back to BETTER_AUTH_URL)
+    APP_URL?: string;
+
     // # Google OAuth (https://console.cloud.google.com/apis/credentials)
     // # Redirect URI: http://localhost:3000/api/auth/callback/google
     GOOGLE_CLIENT_ID: string;

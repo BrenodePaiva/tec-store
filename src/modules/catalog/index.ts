@@ -45,6 +45,9 @@ export const searchProducts = (query: string, options?: { limit?: number }) =>
 export const getProductWithImages = (slug: string) =>
   getProductWithImagesQuery({ productRepository: deps.productRepository }, slug);
 
+export const findActiveProductsByIds = (ids: string[]) =>
+  deps.productRepository.findActiveByIds(ids);
+
 export const getDiscountedProducts = (options?: { limit?: number }) =>
   getDiscountedProductsQuery({ productRepository: deps.productRepository }, options);
 
