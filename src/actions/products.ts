@@ -6,6 +6,7 @@ import { after } from 'next/server';
 import { z } from 'zod';
 
 import { requireAdmin } from '@/lib/auth-guard';
+import { logger } from '@/lib/logger';
 import {
   IMAGE_CONTENT_TYPES,
   IMAGE_MAX_SIZE,
@@ -201,7 +202,8 @@ function scheduleStripeSync(productId: string, action: string) {
     try {
       await processStripeSyncOutbox({ productId });
     } catch (error) {
-      console.error(`[products] failed to process Stripe sync outbox after ${action}`, {
+      logger.with({ flow: 'catalog' }).error('failed to process Stripe sync outbox after action', {
+        action,
         productId,
         error,
       });
@@ -274,7 +276,7 @@ export async function createProduct(
       })),
     });
   } catch (error) {
-    console.error('[products] failed to create product', error);
+    logger.with({ flow: 'catalog' }).error('failed to create product', { error });
 
     return toProductFormError(error);
   }
@@ -358,7 +360,7 @@ export async function updateProduct(
       })),
     });
   } catch (error) {
-    console.error('[products] failed to update product', error);
+    logger.with({ flow: 'catalog' }).error('failed to update product', { error });
 
     return toProductFormError(error);
   }
@@ -408,7 +410,7 @@ export async function deleteProduct(id: string): Promise<DeleteProductResult> {
   try {
     result = await deleteProductUseCase(parsedId.data);
   } catch (error) {
-    console.error('[products] failed to delete product', error);
+    logger.with({ flow: 'catalog' }).error('failed to delete product', { error });
 
     if (isDomainError(error) && error.code === 'PRODUCT_NOT_FOUND') {
       return { status: 'error', message: error.message };
@@ -455,7 +457,10 @@ export async function deleteProductDraftImage(publicUrl: string): Promise<{ succ
   try {
     return { success: await deleteProductDraftImageUseCase(publicUrl) };
   } catch (error) {
-    console.error('[products] failed to delete draft product image', { publicUrl, error });
+    logger.with({ flow: 'catalog' }).error('failed to delete draft product image', {
+      publicUrl,
+      error,
+    });
 
     return { success: false };
   }
@@ -489,7 +494,7 @@ export async function createProductUploadUrl(input: {
 
     return { success: true, uploadUrl, fields, publicUrl };
   } catch (error) {
-    console.error('[products] failed to create upload URL', error);
+    logger.with({ flow: 'catalog' }).error('failed to create upload URL', { error });
 
     return {
       success: false,

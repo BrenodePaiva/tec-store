@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { requireAdmin } from '@/lib/auth-guard';
-import { consoleLogger } from '@/shared/ports/logger';
+import { logger } from '@/lib/logger';
 
 import {
   getAdminCategories as getAdminCategoriesQuery,
@@ -54,7 +54,7 @@ const stripeSyncDeps = {
   outboxRepository: prismaStripeSyncOutboxRepository,
   productRepository: prismaProductRepository,
   stripeGateway: stripeCatalogGateway,
-  logger: consoleLogger,
+  logger: logger.with({ flow: 'stripe-sync' }),
 };
 
 export const getProducts = () => getProductsQuery({ productRepository: deps.productRepository });
@@ -175,7 +175,7 @@ export const cleanupOrphanedImages = (
       productRepository: deps.productRepository,
       categoryRepository: deps.categoryRepository,
       imageStorage: deps.imageStorage,
-      logger: consoleLogger,
+      logger: logger.with({ flow: 'image-cleanup' }),
     },
     options,
   );

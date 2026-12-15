@@ -3,6 +3,7 @@
 import { z } from 'zod';
 
 import { requireSession } from '@/lib/auth-guard';
+import { logger } from '@/lib/logger';
 import {
   MAX_CHECKOUT_ITEM_QUANTITY,
   MAX_CHECKOUT_ITEMS,
@@ -66,7 +67,9 @@ export async function createCheckoutSession(
       return { error: error.message };
     }
 
-    console.error('[checkout-action] failed to create checkout session', error);
+    logger.with({ flow: 'checkout' }).error('action failed to create checkout session', {
+      error,
+    });
 
     return { error: GENERIC_CHECKOUT_ERROR_MESSAGE };
   }

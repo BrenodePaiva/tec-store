@@ -69,6 +69,14 @@ describe('POST /api/stripe/webhook', () => {
 
     expect(response.status).toBe(200);
     expect(mocks.handleStripeEvent).toHaveBeenCalledWith(event);
+    const record = JSON.parse(String(consoleInfo.mock.calls[0]?.[0])) as Record<string, unknown>;
+    expect(record).toMatchObject({
+      flow: 'webhook',
+      eventId: 'evt_1',
+      eventType: 'checkout.session.completed',
+      orderId: 'order-1',
+      outcome: 'processed',
+    });
     consoleInfo.mockRestore();
   });
 

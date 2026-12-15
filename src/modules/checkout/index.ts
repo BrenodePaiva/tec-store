@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { getServerEnv } from '@/lib/env';
+import { logger } from '@/lib/logger';
 import { findActiveProductsByIds } from '@/modules/catalog';
 
 import { createCheckoutSession as createCheckoutSessionUseCase } from './application/use-cases/create-checkout-session';
@@ -16,6 +17,7 @@ const deps = {
   customerRepository: prismaStripeCustomerRepository,
   orderRepository: prismaCheckoutOrderRepository,
   sessionGateway: stripeCheckoutSessionGateway,
+  logger: logger.with({ flow: 'checkout' }),
 };
 
 export const createCheckoutSession = (

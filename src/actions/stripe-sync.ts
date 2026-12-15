@@ -3,6 +3,7 @@
 import { z } from 'zod';
 
 import { requireAdmin } from '@/lib/auth-guard';
+import { logger } from '@/lib/logger';
 import {
   drainStripeSyncOutbox,
   processStripeSyncOutbox,
@@ -53,7 +54,10 @@ export async function syncProductToStripe(
       return { success: false, message: error.message };
     }
 
-    console.error('[stripe-sync] failed to sync product', { productId: parsedId.data, error });
+    logger.with({ flow: 'stripe-sync' }).error('failed to sync product', {
+      productId: parsedId.data,
+      error,
+    });
 
     return { success: false, message: 'Não foi possível sincronizar o produto com o Stripe.' };
   }
@@ -78,7 +82,7 @@ export async function syncAllProductsToStripe(): Promise<
 
     return { success: true, data: { enqueued: entries.length, summary } };
   } catch (error) {
-    console.error('[stripe-sync] failed to sync all products', error);
+    logger.with({ flow: 'stripe-sync' }).error('failed to sync all products', { error });
 
     return { success: false, message: 'Não foi possível sincronizar os produtos com o Stripe.' };
   }
@@ -114,7 +118,7 @@ export async function retryStripeSyncOperation(id: string): Promise<RetryStripeS
 
     return { success: true, message: 'Sincronização com o Stripe concluída.' };
   } catch (error) {
-    console.error('[stripe-sync] failed to retry outbox operation', {
+    logger.with({ flow: 'stripe-sync' }).error('failed to retry outbox operation', {
       outboxId: parsedId.data,
       error,
     });

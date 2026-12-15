@@ -3,8 +3,8 @@ import 'server-only';
 import type Stripe from 'stripe';
 
 import { requireAdmin } from '@/lib/auth-guard';
+import { logger } from '@/lib/logger';
 import { getUserReviewRatings } from '@/modules/reviews';
-import { consoleLogger } from '@/shared/ports/logger';
 
 import { getAdminOrders as getAdminOrdersQuery } from './application/queries/get-admin-orders';
 import { getUserOrders as getUserOrdersQuery } from './application/queries/get-user-orders';
@@ -23,7 +23,10 @@ const orderEventDeps = {
 
 export const handleStripeEvent = (event: Stripe.Event) =>
   handleStripeEventUseCase(
-    { orderEventRepository: prismaOrderEventRepository },
+    {
+      orderEventRepository: prismaOrderEventRepository,
+      logger: logger.with({ flow: 'webhook' }),
+    },
     mapStripeEventToWebhookEvent(event),
   );
 
@@ -41,7 +44,7 @@ const orderQueryDeps = {
   sessionStatusGateway: stripeCheckoutSessionStatusGateway,
   applyOrderStatus: (input: { orderId: string; targetStatus: 'PAID' | 'CANCELED' }) =>
     applyOrderStatus(input),
-  logger: consoleLogger,
+  logger: logger.with({ flow: 'reconcile' }),
 };
 
 export const getAdminOrders = async (params: Parameters<typeof getAdminOrdersQuery>[1] = {}) => {

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
 
 import { getServerEnv } from '@/lib/env';
+import { logger } from '@/lib/logger';
 import { cleanupOrphanedImages } from '@/modules/catalog';
 
 function isAuthorized(request: NextRequest): boolean {
@@ -20,6 +21,8 @@ function isAuthorized(request: NextRequest): boolean {
 }
 
 async function handle(request: NextRequest) {
+  const log = logger.with({ flow: 'image-cleanup' });
+
   if (!isAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -27,11 +30,11 @@ async function handle(request: NextRequest) {
   try {
     const result = await cleanupOrphanedImages();
 
-    console.info('[cron] orphaned images cleanup finished', result);
+    log.info('orphaned images cleanup finished', result);
 
     return NextResponse.json({ ok: true, result });
   } catch (error) {
-    console.error('[cron] orphaned images cleanup failed', error);
+    log.error('orphaned images cleanup failed', { error });
 
     return NextResponse.json({ error: 'Cleanup failed' }, { status: 500 });
   }

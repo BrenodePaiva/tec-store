@@ -123,5 +123,10 @@ export async function reconcilePendingOrders(
 
   await Promise.all(Array.from({ length: workerCount }, () => worker()));
 
+  logger.info('[orders] reconciliation finished', {
+    checked: candidates.length,
+    resolved: statuses.size,
+  });
+
   return statuses;
 }
