@@ -7,17 +7,17 @@ ALTER TABLE "Product"
   ADD CONSTRAINT "Product_discount_percentage_range" CHECK ("discountPercentage" BETWEEN 0 AND 100),
   ADD CONSTRAINT "Product_stock_non_negative" CHECK ("stock" >= 0);
 
-ALTER TABLE "Order"
-  ADD CONSTRAINT "Order_amount_non_negative" CHECK ("amount" >= 0);
+ALTER TABLE "orders"
+  ADD CONSTRAINT "orders_amount_non_negative" CHECK ("amount" >= 0);
 
-ALTER TABLE "OrderItem"
-  ADD CONSTRAINT "OrderItem_quantity_positive" CHECK ("quantity" > 0),
-  ADD CONSTRAINT "OrderItem_unit_price_non_negative" CHECK ("unitPrice" >= 0),
-  ADD CONSTRAINT "OrderItem_subtotal_non_negative" CHECK ("subtotal" >= 0);
+ALTER TABLE "order_items"
+  ADD CONSTRAINT "order_items_quantity_positive" CHECK ("quantity" > 0),
+  ADD CONSTRAINT "order_items_unit_price_non_negative" CHECK ("unitPrice" >= 0),
+  ADD CONSTRAINT "order_items_subtotal_non_negative" CHECK ("subtotal" >= 0);
 
-ALTER TABLE "Review"
-  ADD CONSTRAINT "Review_rating_range" CHECK ("rating" BETWEEN 1 AND 5),
-  ADD CONSTRAINT "Review_helpful_count_non_negative" CHECK ("helpfulCount" >= 0);
+ALTER TABLE "reviews"
+  ADD CONSTRAINT "reviews_rating_range" CHECK ("rating" BETWEEN 1 AND 5),
+  ADD CONSTRAINT "reviews_helpful_count_non_negative" CHECK ("helpful_count" >= 0);
 
 ALTER TABLE "ProductImage"
   ADD COLUMN "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;
