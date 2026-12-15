@@ -7,6 +7,7 @@ import { logger } from '@/lib/logger';
 import { getUserReviewRatings } from '@/modules/reviews';
 
 import { getAdminOrders as getAdminOrdersQuery } from './application/queries/get-admin-orders';
+import { getCheckoutConfirmation as getCheckoutConfirmationQuery } from './application/queries/get-checkout-confirmation';
 import { getUserOrders as getUserOrdersQuery } from './application/queries/get-user-orders';
 import { applyOrderStatus as applyOrderStatusUseCase } from './application/use-cases/apply-order-status';
 import { handleStripeEvent as handleStripeEventUseCase } from './application/use-cases/handle-stripe-event';
@@ -55,6 +56,9 @@ export const getAdminOrders = async (params: Parameters<typeof getAdminOrdersQue
 
 export const getUserOrders = (userId: string) => getUserOrdersQuery(orderQueryDeps, userId);
 
+export const getCheckoutConfirmation = (userId: string, stripeSessionId: string) =>
+  getCheckoutConfirmationQuery(orderQueryDeps, { userId, stripeSessionId });
+
 export {
   ADMIN_ORDERS_PAGE_SIZE,
   USER_ORDERS_LIMIT,
@@ -62,4 +66,5 @@ export {
   parseAdminOrdersPage,
 } from './application/queries/order-filters';
 export type { GetAdminOrdersParams } from './application/queries/get-admin-orders';
+export type { CheckoutConfirmation } from './application/queries/get-checkout-confirmation';
 export type { HandleStripeEventResult } from './application/use-cases/handle-stripe-event';

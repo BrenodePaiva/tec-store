@@ -6,7 +6,7 @@ import Image from 'next/image';
 
 import { MinusIcon, PlusIcon, ShoppingCartIcon, Trash2Icon } from 'lucide-react';
 
-import { createCheckoutSession } from '@/actions/checkout';
+import { createCheckoutSession, type CheckoutErrorCode } from '@/actions/checkout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -26,6 +26,15 @@ import { formatMoney } from '@/shared/domain/money';
 
 type CartSheetProps = {
   className?: string;
+};
+
+const CHECKOUT_ERROR_TITLES: Record<CheckoutErrorCode, string> = {
+  UNAUTHENTICATED: 'Faça login para finalizar a compra',
+  INVALID_CART: 'Revise o carrinho',
+  EMPTY_CART: 'Seu carrinho está vazio',
+  INSUFFICIENT_STOCK: 'Estoque insuficiente',
+  PRODUCT_UNAVAILABLE: 'Produto indisponível',
+  CHECKOUT_FAILED: 'Não foi possível iniciar o checkout',
 };
 
 const CartSheet = ({ className }: CartSheetProps) => {
@@ -76,7 +85,7 @@ const CartSheet = ({ className }: CartSheetProps) => {
 
       if ('error' in result) {
         toast.add({
-          title: 'Não foi possível iniciar o checkout',
+          title: CHECKOUT_ERROR_TITLES[result.code],
           description: result.error,
           type: 'error',
           timeout: 5000,

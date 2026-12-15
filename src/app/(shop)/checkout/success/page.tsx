@@ -1,22 +1,25 @@
-'use client';
+import { Suspense } from 'react';
 
-import { useEffect } from 'react';
+import type { Metadata } from 'next';
 
-import { clearCart } from '@/modules/cart';
+import CheckoutSuccessContent from './components/checkout-success-content';
 
-const CheckoutSuccessPage = () => {
-  useEffect(() => {
-    clearCart();
-  }, []);
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: 'Confirmação do pedido | FSW Store',
+  };
+}
 
+export default function CheckoutSuccessPage({ searchParams }: PageProps<'/checkout/success'>) {
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold">Pagamento aprovado! ✅</h1>
-        <p className="text-muted-foreground mt-2">Obrigado pela sua compra.</p>
-      </div>
-    </div>
+    <Suspense
+      fallback={
+        <div className="text-muted-foreground mx-auto flex w-full max-w-3xl justify-center px-4 py-24 text-sm">
+          Confirmando pagamento...
+        </div>
+      }
+    >
+      <CheckoutSuccessContent searchParams={searchParams} />
+    </Suspense>
   );
-};
-
-export default CheckoutSuccessPage;
+}

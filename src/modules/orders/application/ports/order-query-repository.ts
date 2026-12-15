@@ -26,6 +26,10 @@ export type OrderQueryRecord = {
 
 export interface OrderQueryRepository {
   findUserOrders(input: { userId: string; take: number }): Promise<OrderQueryRecord[]>;
+  findByStripeSessionId(input: {
+    userId: string;
+    stripeSessionId: string;
+  }): Promise<OrderQueryRecord | null>;
   countAdminOrders(filters: AdminOrderFilters): Promise<number>;
   findAdminOrders(input: {
     filters: AdminOrderFilters;

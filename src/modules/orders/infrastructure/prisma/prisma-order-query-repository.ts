@@ -81,6 +81,15 @@ export const prismaOrderQueryRepository: OrderQueryRepository = {
     return orders.map((order) => toQueryRecord(order));
   },
 
+  async findByStripeSessionId({ userId, stripeSessionId }) {
+    const order = await prisma.order.findFirst({
+      where: { userId, stripeSessionId },
+      include: orderItemsInclude,
+    });
+
+    return order ? toQueryRecord(order) : null;
+  },
+
   async countAdminOrders(filters) {
     return prisma.order.count({ where: buildAdminWhere(filters) });
   },

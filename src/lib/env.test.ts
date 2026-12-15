@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { parseAssetEnv, parseServerEnv } from './env';
-import { parsePublicEnv } from './env-public';
 
 const VALID_ENV = {
   DATABASE_URL: 'postgresql://user:pass@localhost:5432/store',
@@ -50,15 +49,6 @@ describe('server env validation', () => {
     });
     expect(parseAssetEnv({ AWS_S3_PUBLIC_BASE_URL: 'not-a-url' })).toEqual({
       AWS_S3_PUBLIC_BASE_URL: 'not-a-url',
-    });
-  });
-});
-
-describe('public env validation', () => {
-  it('allows optional publishable key and trims values', () => {
-    expect(parsePublicEnv({})).toEqual({ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: undefined });
-    expect(parsePublicEnv({ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ' pk_test ' })).toEqual({
-      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: 'pk_test',
     });
   });
 });

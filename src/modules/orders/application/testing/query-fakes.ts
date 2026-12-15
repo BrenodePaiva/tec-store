@@ -57,6 +57,7 @@ export function createFakeOrderQueryRepository(seed: OrderQueryRecord[] = []) {
   const records = seed.map((record) => ({ ...record, items: [...record.items] }));
   const calls = {
     findUserOrders: [] as Array<{ userId: string; take: number }>,
+    findByStripeSessionId: [] as Array<{ userId: string; stripeSessionId: string }>,
     countAdminOrders: [] as AdminOrderFilters[],
     findAdminOrders: [] as Array<{ filters: AdminOrderFilters; skip: number; take: number }>,
   };
@@ -69,6 +70,16 @@ export function createFakeOrderQueryRepository(seed: OrderQueryRecord[] = []) {
         .filter((record) => record.userId === userId)
         .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
         .slice(0, take);
+    },
+
+    async findByStripeSessionId({ userId, stripeSessionId }) {
+      calls.findByStripeSessionId.push({ userId, stripeSessionId });
+
+      return (
+        records.find(
+          (record) => record.userId === userId && record.stripeSessionId === stripeSessionId,
+        ) ?? null
+      );
     },
 
     async countAdminOrders(filters) {

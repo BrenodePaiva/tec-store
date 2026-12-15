@@ -10,7 +10,7 @@ describe('resolveCheckoutUrls', () => {
         BETTER_AUTH_URL: 'https://auth.test',
       }),
     ).toEqual({
-      successUrl: 'https://store.test/checkout/success',
+      successUrl: 'https://store.test/checkout/success?session_id={CHECKOUT_SESSION_ID}',
       cancelUrl: 'https://store.test/checkout/cancel',
     });
   });
@@ -22,7 +22,7 @@ describe('resolveCheckoutUrls', () => {
         BETTER_AUTH_URL: 'http://localhost:3000',
       }),
     ).toEqual({
-      successUrl: 'http://localhost:3000/checkout/success',
+      successUrl: 'http://localhost:3000/checkout/success?session_id={CHECKOUT_SESSION_ID}',
       cancelUrl: 'http://localhost:3000/checkout/cancel',
     });
   });

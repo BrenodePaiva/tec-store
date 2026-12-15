@@ -39,6 +39,7 @@ describe('createCheckoutSession server action', () => {
 
     await expect(createCheckoutSession(VALID_INPUT)).resolves.toEqual({
       error: 'Entre na sua conta para finalizar a compra.',
+      code: 'UNAUTHENTICATED',
     });
     expect(mocks.createCheckoutSessionUseCase).not.toHaveBeenCalled();
   });
@@ -58,6 +59,7 @@ describe('createCheckoutSession server action', () => {
   ])('rejects invalid payload (%s) without calling the use case', async (_, payload) => {
     await expect(createCheckoutSession(payload)).resolves.toEqual({
       error: 'Não foi possível validar o carrinho. Atualize a página e tente novamente.',
+      code: 'INVALID_CART',
     });
     expect(mocks.createCheckoutSessionUseCase).not.toHaveBeenCalled();
   });
@@ -87,6 +89,23 @@ describe('createCheckoutSession server action', () => {
 
     await expect(createCheckoutSession(VALID_INPUT)).resolves.toEqual({
       error: 'Estoque insuficiente para "Teclado".',
+      code: 'INSUFFICIENT_STOCK',
+    });
+  });
+
+  it.each([
+    ['PRODUCT_UNAVAILABLE', 'PRODUCT_UNAVAILABLE'],
+    ['CHECKOUT_EMPTY', 'EMPTY_CART'],
+    ['CHECKOUT_INVALID_ITEMS', 'INVALID_CART'],
+    ['CHECKOUT_SESSION_FAILED', 'CHECKOUT_FAILED'],
+  ] as const)('maps domain error %s to code %s', async (domainCode, expectedCode) => {
+    mocks.createCheckoutSessionUseCase.mockRejectedValue(
+      new DomainError(domainCode, 'Mensagem específica.'),
+    );
+
+    await expect(createCheckoutSession(VALID_INPUT)).resolves.toEqual({
+      error: 'Mensagem específica.',
+      code: expectedCode,
     });
   });
 
@@ -96,6 +115,7 @@ describe('createCheckoutSession server action', () => {
 
     await expect(createCheckoutSession(VALID_INPUT)).resolves.toEqual({
       error: 'Não foi possível iniciar o checkout. Tente novamente em instantes.',
+      code: 'CHECKOUT_FAILED',
     });
     expect(consoleError).toHaveBeenCalled();
     consoleError.mockRestore();

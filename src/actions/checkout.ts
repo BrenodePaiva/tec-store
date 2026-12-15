@@ -30,13 +30,36 @@ const checkoutSchema = z.object({
 
 export type CreateCheckoutSessionActionInput = z.input<typeof checkoutSchema>;
 
+export type CheckoutErrorCode =
+  | 'UNAUTHENTICATED'
+  | 'INVALID_CART'
+  | 'EMPTY_CART'
+  | 'INSUFFICIENT_STOCK'
+  | 'PRODUCT_UNAVAILABLE'
+  | 'CHECKOUT_FAILED';
+
 export type CreateCheckoutSessionActionResult =
-  { url: string; sessionId: string } | { error: string };
+  { url: string; sessionId: string } | { error: string; code: CheckoutErrorCode };
 
 const INVALID_CHECKOUT_MESSAGE =
   'Não foi possível validar o carrinho. Atualize a página e tente novamente.';
 const GENERIC_CHECKOUT_ERROR_MESSAGE =
   'Não foi possível iniciar o checkout. Tente novamente em instantes.';
+
+function mapDomainErrorCode(code: string): CheckoutErrorCode {
+  switch (code) {
+    case 'CHECKOUT_EMPTY':
+      return 'EMPTY_CART';
+    case 'CHECKOUT_INVALID_ITEMS':
+      return 'INVALID_CART';
+    case 'INSUFFICIENT_STOCK':
+      return 'INSUFFICIENT_STOCK';
+    case 'PRODUCT_UNAVAILABLE':
+      return 'PRODUCT_UNAVAILABLE';
+    default:
+      return 'CHECKOUT_FAILED';
+  }
+}
 
 export async function createCheckoutSession(
   data: unknown,
@@ -46,13 +69,13 @@ export async function createCheckoutSession(
   try {
     session = await requireSession();
   } catch {
-    return { error: 'Entre na sua conta para finalizar a compra.' };
+    return { error: 'Entre na sua conta para finalizar a compra.', code: 'UNAUTHENTICATED' };
   }
 
   const parsed = checkoutSchema.safeParse(data);
 
   if (!parsed.success) {
-    return { error: INVALID_CHECKOUT_MESSAGE };
+    return { error: INVALID_CHECKOUT_MESSAGE, code: 'INVALID_CART' };
   }
 
   try {
@@ -64,13 +87,13 @@ export async function createCheckoutSession(
     });
   } catch (error) {
     if (isDomainError(error)) {
-      return { error: error.message };
+      return { error: error.message, code: mapDomainErrorCode(error.code) };
     }
 
     logger.with({ flow: 'checkout' }).error('action failed to create checkout session', {
       error,
     });
 
-    return { error: GENERIC_CHECKOUT_ERROR_MESSAGE };
+    return { error: GENERIC_CHECKOUT_ERROR_MESSAGE, code: 'CHECKOUT_FAILED' };
   }
 }

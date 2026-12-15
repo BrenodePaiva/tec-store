@@ -46,7 +46,7 @@ export function resolveCheckoutUrls(env: CheckoutUrlEnv = process.env): Checkout
   const baseUrl = normalizeBaseUrl(env.APP_URL?.trim() || env.BETTER_AUTH_URL);
 
   return {
-    successUrl: `${baseUrl}/checkout/success`,
+    successUrl: `${baseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
     cancelUrl: `${baseUrl}/checkout/cancel`,
   };
 }
