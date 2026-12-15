@@ -25,4 +25,5 @@ export interface CategoryRepository {
   delete(id: string): Promise<void>;
   countProducts(categoryId: string): Promise<number>;
   isImageInUse(imageUrl: string): Promise<boolean>;
+  listAllImageUrls(): Promise<string[]>;
 }

@@ -133,4 +133,15 @@ export const prismaCategoryRepository: CategoryRepository = {
 
     return category !== null;
   },
+
+  async listAllImageUrls() {
+    const categories = await prisma.category.findMany({
+      where: { imageUrl: { not: null } },
+      select: { imageUrl: true },
+    });
+
+    return categories
+      .map((category) => category.imageUrl)
+      .filter((imageUrl): imageUrl is string => Boolean(imageUrl));
+  },
 };

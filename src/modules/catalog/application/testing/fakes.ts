@@ -8,7 +8,7 @@ import type {
 import { money } from '@/shared/domain/money';
 
 import type { CategoryRepository } from '../ports/category-repository';
-import type { ImageStorage } from '../ports/image-storage';
+import type { ImageStorage, ManagedObject } from '../ports/image-storage';
 import type { ProductRepository } from '../ports/product-repository';
 
 const BASE_DATE = new Date('2026-01-01T00:00:00.000Z');
@@ -125,6 +125,12 @@ export function createInMemoryCategoryRepository(seed: Category[] = []) {
 
     async isImageInUse(imageUrl) {
       return [...categories.values()].some((category) => category.imageUrl === imageUrl);
+    },
+
+    async listAllImageUrls() {
+      return [...categories.values()]
+        .map((category) => category.imageUrl)
+        .filter((imageUrl): imageUrl is string => Boolean(imageUrl));
     },
   };
 
@@ -282,14 +288,30 @@ export function createInMemoryProductRepository(seed: Product[] = []) {
         product.images.some((image) => image.imageUrl === imageUrl),
       );
     },
+
+    async listAllImageUrls() {
+      return [...products.values()].flatMap((product) =>
+        product.images.map((image) => image.imageUrl),
+      );
+    },
   };
 
   return { repository, products };
 }
 
-export function createInMemoryImageStorage(options: { failDelete?: boolean } = {}) {
+export function createInMemoryImageStorage(
+  options: {
+    failDelete?: boolean;
+    objects?: Array<{ url: string; lastModified: Date }>;
+  } = {},
+) {
   const deleted: string[] = [];
   const managedPrefix = 'https://cdn.test/';
+  const objects: ManagedObject[] = (options.objects ?? []).map((object) => ({
+    key: object.url.replace(managedPrefix, ''),
+    url: object.url,
+    lastModified: object.lastModified,
+  }));
 
   const storage: ImageStorage = {
     isManagedUrl(url) {
@@ -298,9 +320,18 @@ export function createInMemoryImageStorage(options: { failDelete?: boolean } = {
 
     async createPresignedUpload({ contentType }) {
       return {
-        uploadUrl: `https://upload.test/${contentType}`,
+        uploadUrl: 'https://upload.test/presigned-post',
+        fields: {
+          key: `uploads/${contentType}`,
+          'Content-Type': contentType,
+          policy: 'signed-policy',
+        },
         publicUrl: `${managedPrefix}${contentType}`,
       };
+    },
+
+    async listManagedObjects() {
+      return [...objects];
     },
 
     async delete(url) {
@@ -312,11 +343,14 @@ export function createInMemoryImageStorage(options: { failDelete?: boolean } = {
         throw new Error('storage unavailable');
       }
 
+      const index = objects.findIndex((object) => object.url === url);
+      if (index !== -1) objects.splice(index, 1);
+
       deleted.push(url);
 
       return true;
     },
   };
 
-  return { storage, deleted };
+  return { storage, deleted, objects };
 }

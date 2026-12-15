@@ -26,7 +26,7 @@ describe('reviews admin query authorization', () => {
   });
 
   it('does not query reviews when the caller is not an admin', async () => {
-    await expect(getAdminReviews({})).rejects.toThrow('NEXT_REDIRECT');
+    await expect(getAdminReviews({ page: 1, pageSize: 10 })).rejects.toThrow('NEXT_REDIRECT');
 
     expect(mocks.requireAdmin).toHaveBeenCalled();
     expect(mocks.findAdmin).not.toHaveBeenCalled();

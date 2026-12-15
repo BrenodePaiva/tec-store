@@ -66,4 +66,5 @@ export interface ProductRepository {
   delete(id: string): Promise<void>;
   updateStripePriceId(id: string, stripePriceId: string): Promise<void>;
   isImageInUse(imageUrl: string): Promise<boolean>;
+  listAllImageUrls(): Promise<string[]>;
 }

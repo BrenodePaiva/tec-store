@@ -269,4 +269,12 @@ export const prismaProductRepository: ProductRepository = {
 
     return image !== null;
   },
+
+  async listAllImageUrls() {
+    const images = await prisma.productImage.findMany({
+      select: { imageUrl: true },
+    });
+
+    return images.map((image) => image.imageUrl);
+  },
 };

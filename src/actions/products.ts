@@ -462,7 +462,8 @@ export async function deleteProductDraftImage(publicUrl: string): Promise<{ succ
 }
 
 export type CreateProductUploadUrlResult =
-  { success: true; uploadUrl: string; publicUrl: string } | { success: false; error: string };
+  | { success: true; uploadUrl: string; fields: Record<string, string>; publicUrl: string }
+  | { success: false; error: string };
 
 export async function createProductUploadUrl(input: {
   fileName: string;
@@ -481,11 +482,12 @@ export async function createProductUploadUrl(input: {
   }
 
   try {
-    const { uploadUrl, publicUrl } = await createProductUploadUrlUseCase({
+    const { uploadUrl, fields, publicUrl } = await createProductUploadUrlUseCase({
       contentType: parsed.data.contentType,
+      size: parsed.data.size,
     });
 
-    return { success: true, uploadUrl, publicUrl };
+    return { success: true, uploadUrl, fields, publicUrl };
   } catch (error) {
     console.error('[products] failed to create upload URL', error);
 

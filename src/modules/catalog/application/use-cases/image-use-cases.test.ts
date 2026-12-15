@@ -73,11 +73,16 @@ describe('createCategoryUploadUrl', () => {
 
     const result = await createCategoryUploadUrl(
       { imageStorage: storage },
-      { contentType: 'image/webp' },
+      { contentType: 'image/webp', size: 1024 },
     );
 
     expect(result).toEqual({
-      uploadUrl: 'https://upload.test/image/webp',
+      uploadUrl: 'https://upload.test/presigned-post',
+      fields: {
+        key: 'uploads/image/webp',
+        'Content-Type': 'image/webp',
+        policy: 'signed-policy',
+      },
       publicUrl: 'https://cdn.test/image/webp',
     });
   });

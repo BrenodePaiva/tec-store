@@ -1,12 +1,16 @@
 import 'server-only';
 
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { DeleteObjectCommand, ListObjectsV2Command, S3Client } from '@aws-sdk/client-s3';
+import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { randomUUID } from 'node:crypto';
 
 import { getServerEnv } from '@/lib/env';
-import type { ImageStorage } from '@/modules/catalog/application/ports/image-storage';
-import type { CategoryImageContentType } from '@/modules/catalog/domain/image';
+import type {
+  ImageStorage,
+  ManagedObject,
+  PresignedUpload,
+} from '@/modules/catalog/application/ports/image-storage';
+import { IMAGE_MAX_SIZE, type CategoryImageContentType } from '@/modules/catalog/domain/image';
 
 const extensionByContentType: Record<CategoryImageContentType, string> = {
   'image/jpeg': 'jpg',
@@ -24,9 +28,6 @@ function getS3Client(): S3Client {
 
     cachedClient = new S3Client({
       region: serverEnv.AWS_REGION,
-      // Presigned PUTs must not carry the SDK's default empty-body CRC32
-      // checksum, otherwise the real upload body fails validation.
-      requestChecksumCalculation: 'WHEN_REQUIRED',
       ...(serverEnv.AWS_ACCESS_KEY_ID && serverEnv.AWS_SECRET_ACCESS_KEY
         ? {
             credentials: {
@@ -42,14 +43,14 @@ function getS3Client(): S3Client {
 }
 
 function getPublicBaseUrl(): string {
-  const secureEnv = getServerEnv();
-  const explicitBaseUrl = secureEnv.AWS_S3_PUBLIC_BASE_URL?.replace(/\/+$/, '');
+  const serverEnv = getServerEnv();
+  const explicitBaseUrl = serverEnv.AWS_S3_PUBLIC_BASE_URL?.replace(/\/+$/, '');
 
   if (explicitBaseUrl) {
     return explicitBaseUrl;
   }
 
-  return `https://${secureEnv.AWS_S3_BUCKET}.s3.${secureEnv.AWS_REGION}.amazonaws.com`;
+  return `https://${serverEnv.AWS_S3_BUCKET}.s3.${serverEnv.AWS_REGION}.amazonaws.com`;
 }
 
 /** Prefix (pasta) dentro do bucket usado nas chaves de upload. */
@@ -61,7 +62,8 @@ function getUploadPrefix(): string {
 
 /**
  * Extracts the bucket key for a managed image URL. Returns `null` when the URL is
- * not an object under our upload prefix (e.g. legacy seed images).
+ * not an object under our upload prefix (e.g. legacy seed images), contains path
+ * traversal segments, or points to another origin/base path.
  */
 function getManagedKey(value: string): string | null {
   try {
@@ -74,7 +76,19 @@ function getManagedKey(value: string): string | null {
       return null;
     }
 
-    return url.pathname.slice(baseUrl.pathname.length);
+    const key = url.pathname.slice(baseUrl.pathname.length);
+    const decodedKey = decodeURIComponent(key);
+
+    if (
+      !key.startsWith(`${prefix}/`) ||
+      decodedKey.split('/').includes('..') ||
+      decodedKey.includes('\\') ||
+      decodedKey.includes('\0')
+    ) {
+      return null;
+    }
+
+    return key;
   } catch {
     return null;
   }
@@ -85,23 +99,59 @@ export const s3CategoryImageStorage: ImageStorage = {
     return getManagedKey(value) !== null;
   },
 
-  async createPresignedUpload({ contentType }) {
+  async createPresignedUpload({ contentType }): Promise<PresignedUpload> {
+    const serverEnv = getServerEnv();
     const key = `${getUploadPrefix()}/${randomUUID()}.${extensionByContentType[contentType]}`;
-
-    const command = new PutObjectCommand({
-      Bucket: getServerEnv().AWS_S3_BUCKET,
+    const { url, fields } = await createPresignedPost(getS3Client(), {
+      Bucket: serverEnv.AWS_S3_BUCKET,
       Key: key,
-      ContentType: contentType,
-    });
-
-    const uploadUrl = await getSignedUrl(getS3Client(), command, {
-      expiresIn: UPLOAD_URL_EXPIRES_IN_SECONDS,
+      Expires: UPLOAD_URL_EXPIRES_IN_SECONDS,
+      Fields: {
+        'Content-Type': contentType,
+      },
+      Conditions: [
+        ['content-length-range', 1, IMAGE_MAX_SIZE],
+        ['eq', '$Content-Type', contentType],
+      ],
     });
 
     return {
-      uploadUrl,
+      uploadUrl: url,
+      fields,
       publicUrl: `${getPublicBaseUrl()}/${key}`,
     };
+  },
+
+  async listManagedObjects(): Promise<ManagedObject[]> {
+    const serverEnv = getServerEnv();
+    const baseUrl = getPublicBaseUrl();
+    const prefix = `${getUploadPrefix()}/`;
+    const objects: ManagedObject[] = [];
+    let continuationToken: string | undefined;
+
+    do {
+      const response = await getS3Client().send(
+        new ListObjectsV2Command({
+          Bucket: serverEnv.AWS_S3_BUCKET,
+          Prefix: prefix,
+          ...(continuationToken ? { ContinuationToken: continuationToken } : {}),
+        }),
+      );
+
+      for (const item of response.Contents ?? []) {
+        if (!item.Key || !item.LastModified) continue;
+
+        objects.push({
+          key: item.Key,
+          url: `${baseUrl}/${item.Key}`,
+          lastModified: item.LastModified,
+        });
+      }
+
+      continuationToken = response.IsTruncated ? response.NextContinuationToken : undefined;
+    } while (continuationToken);
+
+    return objects;
   },
 
   async delete(value) {

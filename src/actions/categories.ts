@@ -263,7 +263,8 @@ export async function deleteCategoryDraftImage(publicUrl: string): Promise<{ suc
 }
 
 export type CreateCategoryUploadUrlResult =
-  { success: true; uploadUrl: string; publicUrl: string } | { success: false; error: string };
+  | { success: true; uploadUrl: string; fields: Record<string, string>; publicUrl: string }
+  | { success: false; error: string };
 
 export async function createCategoryUploadUrl(input: {
   fileName: string;
@@ -282,11 +283,12 @@ export async function createCategoryUploadUrl(input: {
   }
 
   try {
-    const { uploadUrl, publicUrl } = await createCategoryUploadUrlUseCase({
+    const { uploadUrl, fields, publicUrl } = await createCategoryUploadUrlUseCase({
       contentType: parsed.data.contentType,
+      size: parsed.data.size,
     });
 
-    return { success: true, uploadUrl, publicUrl };
+    return { success: true, uploadUrl, fields, publicUrl };
   } catch (error) {
     console.error('[categories] failed to create upload URL', error);
 

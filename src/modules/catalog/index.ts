@@ -20,6 +20,7 @@ import { getProductWithImages as getProductWithImagesQuery } from './application
 import { getProducts as getProductsQuery } from './application/queries/get-products';
 import { getRecommendedProducts as getRecommendedProductsQuery } from './application/queries/get-recommended-products';
 import { searchProducts as searchProductsQuery } from './application/queries/search-products';
+import { cleanupOrphanedImages as cleanupOrphanedImagesUseCase } from './application/use-cases/cleanup-orphaned-images';
 import { createCategory as createCategoryUseCase } from './application/use-cases/create-category';
 import { createCategoryUploadUrl as createCategoryUploadUrlUseCase } from './application/use-cases/create-category-upload-url';
 import { createProduct as createProductUseCase } from './application/use-cases/create-product';
@@ -166,6 +167,19 @@ export const retryStripeSyncOperation = (id: string) =>
 export const listStripeSyncOutbox = (options?: { limit?: number }) =>
   prismaStripeSyncOutboxRepository.listRecent(options);
 
+export const cleanupOrphanedImages = (
+  options?: Parameters<typeof cleanupOrphanedImagesUseCase>[1],
+) =>
+  cleanupOrphanedImagesUseCase(
+    {
+      productRepository: deps.productRepository,
+      categoryRepository: deps.categoryRepository,
+      imageStorage: deps.imageStorage,
+      logger: consoleLogger,
+    },
+    options,
+  );
+
 export { ADMIN_PRODUCTS_PAGE_SIZE };
 export {
   hasActiveFilters,
@@ -198,6 +212,7 @@ export type {
   StripeSyncStatus,
 } from './application/ports/stripe-sync-outbox-repository';
 export type { StripeSyncOutboxSummary } from './application/use-cases/process-stripe-sync-outbox';
+export type { CleanupOrphanedImagesResult } from './application/use-cases/cleanup-orphaned-images';
 export type {
   UpdateCategoryInput,
   UpdateCategoryResult,
