@@ -10,6 +10,7 @@ import {
   getProductWithImages as getProductWithImagesQuery,
   getProducts as getProductsQuery,
   getRecommendedProducts as getRecommendedProductsQuery,
+  normalizeProductSearchQuery,
   searchProducts as searchProductsQuery,
 } from '@/modules/catalog';
 
@@ -29,25 +30,37 @@ export async function getCategoryBySlug(slug: string) {
   return getCategoryBySlugQuery(slug);
 }
 
-export async function getCategoryWithProducts(slug: string) {
+export async function getCategoryWithProducts(slug: string, options?: { limit?: number }) {
   'use cache';
   cacheLife('hours');
   cacheTag('categories');
   cacheTag('products');
 
-  return getCategoryWithProductsQuery(slug);
+  return getCategoryWithProductsQuery(slug, options);
 }
 
-export async function getProducts() {
+export async function getProducts(options?: { limit?: number }) {
   'use cache';
   cacheLife('hours');
   cacheTag('products');
 
-  return getProductsQuery();
+  return getProductsQuery(options);
 }
 
-export async function searchProducts(query: string) {
+export async function searchProducts(rawQuery: string) {
+  const query = normalizeProductSearchQuery(rawQuery);
+
+  if (!query) {
+    return [];
+  }
+
+  return searchProductsCached(query);
+}
+
+async function searchProductsCached(query: string) {
   'use cache';
+  // Search keys are normalized (trim/lower/whitespace/max length) by the
+  // public wrapper and expire quickly to bound unbounded query cardinality.
   cacheLife('minutes');
   cacheTag('products');
 

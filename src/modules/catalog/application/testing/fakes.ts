@@ -142,8 +142,10 @@ export function createInMemoryProductRepository(seed: Product[] = []) {
   let sequence = seed.length;
 
   const repository: ProductRepository = {
-    async findAllActive() {
-      return [...products.values()].filter((product) => product.isActive);
+    async findAllActive({ limit } = {}) {
+      const active = [...products.values()].filter((product) => product.isActive);
+
+      return limit ? active.slice(0, limit) : active;
     },
 
     async searchActive({ query, limit }) {

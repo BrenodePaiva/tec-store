@@ -57,7 +57,8 @@ const stripeSyncDeps = {
   logger: logger.with({ flow: 'stripe-sync' }),
 };
 
-export const getProducts = () => getProductsQuery({ productRepository: deps.productRepository });
+export const getProducts = (options?: { limit?: number }) =>
+  getProductsQuery({ productRepository: deps.productRepository }, options);
 
 export const searchProducts = (query: string, options?: { limit?: number }) =>
   searchProductsQuery({ productRepository: deps.productRepository }, { query, ...options });
@@ -93,8 +94,8 @@ export const getCategories = () =>
 export const getCategoryBySlug = (slug: string) =>
   getCategoryBySlugQuery({ categoryRepository: deps.categoryRepository }, slug);
 
-export const getCategoryWithProducts = (slug: string) =>
-  getCategoryWithProductsQuery({ categoryRepository: deps.categoryRepository }, slug);
+export const getCategoryWithProducts = (slug: string, options?: { limit?: number }) =>
+  getCategoryWithProductsQuery({ categoryRepository: deps.categoryRepository }, slug, options);
 
 export const getAdminCategories = async () => {
   await requireAdmin();

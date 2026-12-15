@@ -11,6 +11,7 @@ import {
   BreadcrumbPage,
 } from '@/components/ui/breadcrumb';
 import ProductItem from '@/components/ui/product-item';
+import { CATEGORY_PRODUCTS_LIMIT } from '@/modules/catalog/domain';
 
 const CategoryContent = async ({ params }: { params: Promise<{ slug: string }> }) => {
   const { slug } = await params;
@@ -42,7 +43,11 @@ const CategoryContent = async ({ params }: { params: Promise<{ slug: string }> }
           <p className="text-muted-foreground mt-2 max-w-2xl">{category.description}</p>
         )}
         <p className="text-muted-foreground mt-2 text-sm">
-          {products.length === 1 ? '1 produto' : `${products.length} produtos`}
+          {products.length === CATEGORY_PRODUCTS_LIMIT
+            ? `Mostrando até ${CATEGORY_PRODUCTS_LIMIT} produtos`
+            : products.length === 1
+              ? '1 produto'
+              : `${products.length} produtos`}
         </p>
       </header>
 

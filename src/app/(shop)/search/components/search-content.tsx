@@ -13,20 +13,21 @@ import {
 } from '@/components/ui/breadcrumb';
 import { ButtonLink } from '@/components/ui/button-link';
 import ProductItem from '@/components/ui/product-item';
+import { SEARCH_DEFAULT_LIMIT, normalizeProductSearchQuery } from '@/modules/catalog/domain';
 
 type SearchContentProps = {
   searchParams: Promise<{ q?: string | string[] }>;
 };
 
-const normalizeQuery = (value: string | string[] | undefined) => {
+const readQuery = (value: string | string[] | undefined) => {
   const raw = Array.isArray(value) ? value[0] : value;
 
-  return raw?.trim().replace(/\s+/g, ' ') ?? '';
+  return raw ? normalizeProductSearchQuery(raw) : '';
 };
 
 const SearchContent = async ({ searchParams }: SearchContentProps) => {
   const params = await searchParams;
-  const query = normalizeQuery(params.q);
+  const query = readQuery(params.q);
   const products = query ? await searchProducts(query) : [];
 
   return (
@@ -56,9 +57,11 @@ const SearchContent = async ({ searchParams }: SearchContentProps) => {
 
         {query ? (
           <p className="text-muted-foreground mt-2 text-sm">
-            {products.length === 1
-              ? '1 produto encontrado'
-              : `${products.length} produtos encontrados`}
+            {products.length === SEARCH_DEFAULT_LIMIT
+              ? `Mostrando até ${SEARCH_DEFAULT_LIMIT} produtos encontrados`
+              : products.length === 1
+                ? '1 produto encontrado'
+                : `${products.length} produtos encontrados`}
           </p>
         ) : (
           <p className="text-muted-foreground mt-2 max-w-2xl">

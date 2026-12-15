@@ -46,7 +46,7 @@ export type ProductWriteData = {
  * or an in-memory fake; the application layer only knows these methods.
  */
 export interface ProductRepository {
-  findAllActive(): Promise<Product[]>;
+  findAllActive(input?: { limit?: number }): Promise<Product[]>;
   searchActive(input: SearchActiveProductsInput): Promise<Product[]>;
   findBySlug(slug: string): Promise<ProductWithCategory | null>;
   findDiscounted(input: { limit?: number }): Promise<Product[]>;

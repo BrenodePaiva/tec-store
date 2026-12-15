@@ -13,17 +13,20 @@ const CATEGORY_NOT_FOUND_MESSAGE = 'Categoria não encontrada.';
 const PRODUCT_NOT_FOUND_MESSAGE = 'Produto não encontrado. Atualize a página e tente novamente.';
 
 export const prismaProductRepository: ProductRepository = {
-  async findAllActive() {
+  async findAllActive({ limit } = {}) {
     const products = await prisma.product.findMany({
       where: { isActive: true },
       orderBy: { createdAt: 'desc' },
       include: { images: true },
+      ...(limit ? { take: limit } : {}),
     });
 
     return products.map(toProduct);
   },
 
   async searchActive({ query, limit }) {
+    // The ILIKE predicates below are accelerated by the pg_trgm GIN indexes
+    // added in migration 20261215125000_add_catalog_search_trigram_indexes.
     const terms = query.split(/\s+/).filter(Boolean);
 
     if (terms.length === 0) {

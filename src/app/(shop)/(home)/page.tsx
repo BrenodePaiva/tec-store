@@ -4,12 +4,13 @@ import { getCategories, getDiscountedProducts, getProducts } from '@/app/_querie
 import CategorySection from '@/app/(shop)/(home)/components/category-section';
 import DiscountSection from '@/app/(shop)/(home)/components/discount-section';
 import ProductListSection from '@/app/(shop)/(home)/components/product-list-section';
+import { HOME_CATALOG_PRODUCTS_LIMIT } from '@/modules/catalog/domain';
 
 export default async function Home() {
   const [categories, discountedProducts, catalogProducts] = await Promise.all([
     getCategories(),
     getDiscountedProducts({ limit: 8 }),
-    getProducts(),
+    getProducts({ limit: HOME_CATALOG_PRODUCTS_LIMIT }),
   ]);
 
   return (

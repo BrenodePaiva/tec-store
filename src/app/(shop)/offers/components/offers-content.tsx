@@ -10,9 +10,10 @@ import {
   BreadcrumbPage,
 } from '@/components/ui/breadcrumb';
 import ProductItem from '@/components/ui/product-item';
+import { OFFERS_PRODUCTS_LIMIT } from '@/modules/catalog/domain';
 
 const OffersContent = async () => {
-  const products = await getDiscountedProducts();
+  const products = await getDiscountedProducts({ limit: OFFERS_PRODUCTS_LIMIT });
 
   return (
     <div className="flex flex-col gap-8 py-8 md:py-12">
@@ -36,7 +37,11 @@ const OffersContent = async () => {
           Aproveite os melhores descontos em periféricos e eletrônicos.
         </p>
         <p className="text-muted-foreground mt-2 text-sm">
-          {products.length === 1 ? '1 produto' : `${products.length} produtos`}
+          {products.length === OFFERS_PRODUCTS_LIMIT
+            ? `Mostrando até ${OFFERS_PRODUCTS_LIMIT} produtos`
+            : products.length === 1
+              ? '1 produto'
+              : `${products.length} produtos`}
         </p>
       </header>
 

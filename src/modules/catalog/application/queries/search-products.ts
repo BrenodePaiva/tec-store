@@ -1,22 +1,25 @@
-import type { ProductQueryDeps } from './product-deps';
+import {
+  buildProductSearchTerms,
+  normalizeProductSearchQuery,
+  resolveProductSearchLimit,
+} from '@/modules/catalog/domain/search';
 
-const MAX_TERMS = 5;
-const MAX_QUERY_LENGTH = 120;
+import type { ProductQueryDeps } from './product-deps';
 
 export async function searchProducts(
   { productRepository }: ProductQueryDeps,
   input: { query: string; limit?: number },
 ) {
-  const normalized = input.query.trim().replace(/\s+/g, ' ').slice(0, MAX_QUERY_LENGTH);
+  const normalized = normalizeProductSearchQuery(input.query);
 
   if (!normalized) {
     return [];
   }
 
-  const terms = normalized.split(' ').slice(0, MAX_TERMS);
+  const terms = buildProductSearchTerms(normalized);
 
   return productRepository.searchActive({
     query: terms.join(' '),
-    limit: input.limit,
+    limit: resolveProductSearchLimit(input.limit),
   });
 }
