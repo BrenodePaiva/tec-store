@@ -23,7 +23,8 @@ model Product {
   name               String
   slug               String         @unique
   description        String?
-  basePrice          Decimal        @db.Decimal(10, 2)
+  /// Stored in integer centavos (BRL minor units); see shared/domain/money.ts.
+  basePrice          Int
   discountPercentage Int            @default(0)
   stock              Int            @default(0)
   isActive           Boolean        @default(true)
@@ -37,6 +38,8 @@ model Product {
   orderItems         OrderItem[]
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
+
+  @@index([stripePriceId])
 }
 
 model ProductImage {
@@ -46,6 +49,7 @@ model ProductImage {
   isPrimary Boolean @default(false)
   productId String
   product   Product @relation(fields: [productId], references: [id])
+  createdAt DateTime @default(now())
 }
 
 model User {
@@ -64,6 +68,7 @@ model User {
   reviewVotes     ReviewHelpfulVote[]
   reviewReplies   ReviewReply[]
 
+  /// Role from Better Auth admin plugin; see shared/domain/roles.ts.
   role       String?
   banned     Boolean?  @default(false)
   banReason  String?

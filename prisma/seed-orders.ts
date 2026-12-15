@@ -147,7 +147,7 @@ async function loadProducts(): Promise<SeedProduct[]> {
       id: product.id,
       name: product.name,
       slug: product.slug,
-      basePrice: Number(product.basePrice),
+      basePrice: product.basePrice,
       discountPercentage: product.discountPercentage,
       imageUrl: primaryImage?.imageUrl ?? null,
     };
@@ -155,7 +155,7 @@ async function loadProducts(): Promise<SeedProduct[]> {
 }
 
 function buildItem(product: SeedProduct, quantity: number): SeedOrderItem {
-  const unitPrice = Math.round(product.basePrice * 100 * (1 - product.discountPercentage / 100));
+  const unitPrice = Math.round(product.basePrice * (1 - product.discountPercentage / 100));
 
   return {
     productId: product.id,

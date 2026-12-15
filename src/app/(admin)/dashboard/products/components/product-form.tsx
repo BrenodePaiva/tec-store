@@ -27,7 +27,7 @@ import { MaskedInput } from '@/components/ui/masked-input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
-import type { Money } from '@/shared/domain/money';
+import { formatMoneyInput, type Money } from '@/shared/domain/money';
 
 import ProductImagesField, { type ProductImageDraft } from './product-images-field';
 
@@ -63,10 +63,6 @@ type ProductFormProps = {
 };
 
 const initialState: ProductFormState = { status: 'idle' };
-
-/** Formats integer cents to the masked price input (`19990` -> `199,90`). */
-const toPriceInput = (value: EditableProduct['basePrice']) =>
-  (value.amount / 100).toFixed(2).replace('.', ',');
 
 const PRICE_MASK: FactoryOpts = {
   mask: Number,
@@ -274,7 +270,7 @@ const ProductForm = ({ categories, product, onSuccess }: ProductFormProps) => {
             name="basePrice"
             mask={PRICE_MASK}
             prefix="R$"
-            defaultValue={product ? toPriceInput(product.basePrice) : ''}
+            defaultValue={product ? formatMoneyInput(product.basePrice) : ''}
             placeholder="0,00"
             inputMode="decimal"
             autoComplete="off"

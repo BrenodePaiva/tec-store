@@ -5,7 +5,7 @@ import type { ProductRepository } from '@/modules/catalog/application/ports/prod
 import { DomainError } from '@/shared/domain/errors';
 
 import { buildAdminProductsWhere } from './filters';
-import { toDecimal, toProduct, toProductWithCategory } from './mappers';
+import { toProduct, toProductWithCategory } from './mappers';
 import { isPrismaErrorCode } from './prisma-errors';
 
 const SLUG_TAKEN_MESSAGE = 'Já existe um produto com este slug.';
@@ -138,7 +138,7 @@ export const prismaProductRepository: ProductRepository = {
             name: input.name,
             slug: input.slug,
             description: input.description,
-            basePrice: toDecimal(input.basePrice),
+            basePrice: input.basePrice.amount,
             discountPercentage: input.discountPercentage,
             stock: input.stock,
             isActive: input.isActive,
@@ -189,7 +189,7 @@ export const prismaProductRepository: ProductRepository = {
             name: input.name,
             slug: input.slug,
             description: input.description,
-            basePrice: toDecimal(input.basePrice),
+            basePrice: input.basePrice.amount,
             discountPercentage: input.discountPercentage,
             stock: input.stock,
             isActive: input.isActive,

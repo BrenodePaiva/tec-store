@@ -510,7 +510,7 @@ async function main() {
           name: product.name,
           slug: product.slug,
           description,
-          basePrice: product.basePrice,
+          basePrice: product.basePrice * 100,
           discountPercentage: product.discountPercentage,
           categoryId: createdCategory.id,
           images: {
