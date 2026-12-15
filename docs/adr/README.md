@@ -15,3 +15,4 @@ detalhes de implementação.
 | [0007](./0007-autorizacao-e-ambiente.md)       | Autorização em actions e validação de env |
 | [0008](./0008-uploads-s3-e-limpeza.md)         | Uploads S3 e limpeza de órfãos            |
 | [0009](./0009-observabilidade-e-qualidade.md)  | Observabilidade, CI e testes              |
+| [0010](./0010-banco-de-testes-e2e.md)          | Banco dedicado para testes E2E            |
