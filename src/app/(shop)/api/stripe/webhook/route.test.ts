@@ -5,6 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   constructEvent: vi.fn(),
   handleStripeEvent: vi.fn(),
+  getServerEnv: vi.fn(() => ({ STRIPE_WEBHOOK_SECRET: 'whsec_test' })),
+}));
+
+vi.mock('@/lib/env', () => ({
+  getServerEnv: mocks.getServerEnv,
 }));
 
 vi.mock('@/lib/stripe', () => ({
@@ -31,7 +36,7 @@ const makeRequest = (signature?: string) =>
 describe('POST /api/stripe/webhook', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test';
+    mocks.getServerEnv.mockReturnValue({ STRIPE_WEBHOOK_SECRET: 'whsec_test' });
   });
 
   it('returns 400 when the signature header is missing', async () => {

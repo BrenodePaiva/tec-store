@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { timingSafeEqual } from 'node:crypto';
 
+import { getServerEnv } from '@/lib/env';
 import { drainStripeSyncOutbox } from '@/modules/catalog';
 
 function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET?.trim();
+  const secret = getServerEnv().CRON_SECRET;
   const header = request.headers.get('authorization');
 
   if (!secret || !header) {

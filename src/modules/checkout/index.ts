@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { getServerEnv } from '@/lib/env';
 import { findActiveProductsByIds } from '@/modules/catalog';
 
 import { createCheckoutSession as createCheckoutSessionUseCase } from './application/use-cases/create-checkout-session';
@@ -17,14 +18,22 @@ const deps = {
   sessionGateway: stripeCheckoutSessionGateway,
 };
 
-export const createCheckoutSession = (input: Parameters<typeof createCheckoutSessionUseCase>[1]) =>
-  createCheckoutSessionUseCase(
+export const createCheckoutSession = (
+  input: Parameters<typeof createCheckoutSessionUseCase>[1],
+) => {
+  const serverEnv = getServerEnv();
+
+  return createCheckoutSessionUseCase(
     {
       ...deps,
-      checkoutUrls: resolveCheckoutUrls(),
+      checkoutUrls: resolveCheckoutUrls({
+        APP_URL: serverEnv.APP_URL,
+        BETTER_AUTH_URL: serverEnv.BETTER_AUTH_URL,
+      }),
     },
     input,
   );
+};
 
 export * from './domain';
 export type {

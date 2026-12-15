@@ -4,6 +4,7 @@ import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'node:crypto';
 
+import { getServerEnv } from '@/lib/env';
 import type { ImageStorage } from '@/modules/catalog/application/ports/image-storage';
 import type { CategoryImageContentType } from '@/modules/catalog/domain/image';
 
@@ -17,27 +18,23 @@ const UPLOAD_URL_EXPIRES_IN_SECONDS = 60 * 5;
 
 let cachedClient: S3Client | null = null;
 
-function requireEnv(name: string): string {
-  const value = process.env[name]?.trim();
-
-  if (!value) {
-    throw new Error(`${name} is not set`);
-  }
-
-  return value;
-}
-
 function getS3Client(): S3Client {
   if (!cachedClient) {
-    const accessKeyId = process.env.AWS_ACCESS_KEY_ID?.trim();
-    const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY?.trim();
+    const serverEnv = getServerEnv();
 
     cachedClient = new S3Client({
-      region: requireEnv('AWS_REGION'),
+      region: serverEnv.AWS_REGION,
       // Presigned PUTs must not carry the SDK's default empty-body CRC32
       // checksum, otherwise the real upload body fails validation.
       requestChecksumCalculation: 'WHEN_REQUIRED',
-      ...(accessKeyId && secretAccessKey ? { credentials: { accessKeyId, secretAccessKey } } : {}),
+      ...(serverEnv.AWS_ACCESS_KEY_ID && serverEnv.AWS_SECRET_ACCESS_KEY
+        ? {
+            credentials: {
+              accessKeyId: serverEnv.AWS_ACCESS_KEY_ID,
+              secretAccessKey: serverEnv.AWS_SECRET_ACCESS_KEY,
+            },
+          }
+        : {}),
     });
   }
 
@@ -45,18 +42,19 @@ function getS3Client(): S3Client {
 }
 
 function getPublicBaseUrl(): string {
-  const explicitBaseUrl = process.env.AWS_S3_PUBLIC_BASE_URL?.trim().replace(/\/+$/, '');
+  const secureEnv = getServerEnv();
+  const explicitBaseUrl = secureEnv.AWS_S3_PUBLIC_BASE_URL?.replace(/\/+$/, '');
 
   if (explicitBaseUrl) {
     return explicitBaseUrl;
   }
 
-  return `https://${requireEnv('AWS_S3_BUCKET')}.s3.${requireEnv('AWS_REGION')}.amazonaws.com`;
+  return `https://${secureEnv.AWS_S3_BUCKET}.s3.${secureEnv.AWS_REGION}.amazonaws.com`;
 }
 
 /** Prefix (pasta) dentro do bucket usado nas chaves de upload. */
 function getUploadPrefix(): string {
-  const envPrefix = process.env.AWS_S3_UPLOAD_PREFIX?.trim();
+  const envPrefix = getServerEnv().AWS_S3_UPLOAD_PREFIX;
 
   return envPrefix ? envPrefix.replace(/\/+$/, '') : 'uploads';
 }
@@ -91,7 +89,7 @@ export const s3CategoryImageStorage: ImageStorage = {
     const key = `${getUploadPrefix()}/${randomUUID()}.${extensionByContentType[contentType]}`;
 
     const command = new PutObjectCommand({
-      Bucket: requireEnv('AWS_S3_BUCKET'),
+      Bucket: getServerEnv().AWS_S3_BUCKET,
       Key: key,
       ContentType: contentType,
     });
@@ -115,7 +113,7 @@ export const s3CategoryImageStorage: ImageStorage = {
 
     await getS3Client().send(
       new DeleteObjectCommand({
-        Bucket: requireEnv('AWS_S3_BUCKET'),
+        Bucket: getServerEnv().AWS_S3_BUCKET,
         Key: key,
       }),
     );

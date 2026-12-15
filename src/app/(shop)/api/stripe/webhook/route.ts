@@ -2,18 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import type Stripe from 'stripe';
 
+import { getServerEnv } from '@/lib/env';
 import { stripe } from '@/lib/stripe';
 import { handleStripeEvent } from '@/modules/orders';
-
-function getWebhookSecret(): string {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
-
-  if (!secret) {
-    throw new Error('STRIPE_WEBHOOK_SECRET is not set');
-  }
-
-  return secret;
-}
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
@@ -26,7 +17,7 @@ export async function POST(req: NextRequest) {
   let event: Stripe.Event;
 
   try {
-    event = stripe.webhooks.constructEvent(body, signature, getWebhookSecret());
+    event = stripe.webhooks.constructEvent(body, signature, getServerEnv().STRIPE_WEBHOOK_SECRET);
   } catch (error) {
     console.error('[webhook] signature verification failed', error);
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });

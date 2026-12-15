@@ -2,14 +2,12 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 import { PrismaClient } from '@/generated/prisma/client';
+import { getServerEnv } from '@/lib/env';
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 function createClient() {
-  const connectionString = process.env['DATABASE_URL'];
-  if (!connectionString) {
-    throw new Error('DATABASE_URL is not set');
-  }
+  const connectionString = getServerEnv().DATABASE_URL;
 
   // Next runs one Prisma client per build worker. Capping the pool during the
   // build avoids exhausting pooled PostgreSQL connections (e.g. Supabase's
