@@ -6,6 +6,7 @@ import type { AdminOrder, UserOrder } from '@/lib/order-status';
 import { statusLabels } from '@/lib/order-status';
 import { prisma } from '@/lib/prisma';
 import { stripe } from '@/lib/stripe';
+import { applyOrderStatus } from '@/modules/orders';
 import { getUserReviewRatings } from '@/modules/reviews';
 
 type ReconcileStatus = 'PAID' | 'CANCELED';
@@ -44,12 +45,11 @@ async function reconcilePendingOrders(
 
         if (!status) return;
 
-        await prisma.order.updateMany({
-          where: { id: order.id, status: 'PENDING' },
-          data: { status },
-        });
+        const result = await applyOrderStatus({ orderId: order.id, targetStatus: status });
 
-        statuses.set(order.id, status);
+        if (result.updated) {
+          statuses.set(order.id, status);
+        }
       } catch (error) {
         console.error(`Failed to reconcile order ${order.id}:`, error);
       }

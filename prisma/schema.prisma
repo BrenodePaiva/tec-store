@@ -96,6 +96,9 @@ model Order {
   currency              String      @default("brl")
   status                OrderStatus @default(PENDING)
   metadata              Json?
+  paidAt                DateTime?
+  failedAt              DateTime?
+  canceledAt            DateTime?
   createdAt             DateTime    @default(now())
   updatedAt             DateTime    @updatedAt
 
@@ -137,6 +140,14 @@ enum OrderStatus {
   FAILED
   CANCELED
   REFUNDED
+}
+
+model StripeWebhookEvent {
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now())
+
+  @@map("stripe_webhook_events")
 }
 
 enum ReviewStatus {
