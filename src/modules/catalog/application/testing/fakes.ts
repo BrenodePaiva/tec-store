@@ -267,6 +267,16 @@ export function createInMemoryProductRepository(seed: Product[] = []) {
       }
     },
 
+    async updateStripePriceId(id, stripePriceId) {
+      const current = products.get(id);
+
+      if (!current) {
+        throw new Error(`Product ${id} not found`);
+      }
+
+      products.set(id, { ...current, stripePriceId, updatedAt: new Date() });
+    },
+
     async isImageInUse(imageUrl) {
       return [...products.values()].some((product) =>
         product.images.some((image) => image.imageUrl === imageUrl),

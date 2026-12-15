@@ -154,6 +154,33 @@ model StripeWebhookEvent {
   @@map("stripe_webhook_events")
 }
 
+enum StripeSyncOperation {
+  SYNC
+  ARCHIVE
+}
+
+enum StripeSyncStatus {
+  PENDING
+  DONE
+  FAILED
+}
+
+model StripeSyncOutbox {
+  id            String              @id @default(uuid(7))
+  productId     String
+  operation     StripeSyncOperation
+  status        StripeSyncStatus     @default(PENDING)
+  attempts      Int                 @default(0)
+  lastError     String?
+  nextAttemptAt DateTime            @default(now())
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([status, nextAttemptAt])
+  @@index([productId])
+  @@map("stripe_sync_outbox")
+}
+
 enum ReviewStatus {
   PUBLISHED
   HIDDEN

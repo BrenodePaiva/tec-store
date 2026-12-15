@@ -2,6 +2,7 @@ import { connection } from 'next/server';
 
 import 'server-only';
 
+import { requireAdmin } from '@/lib/auth-guard';
 import {
   getCustomerInsights,
   getProductPerformance,
@@ -16,6 +17,7 @@ import {
  * the Stripe webhook and from the pending-order reconciliation.
  */
 export async function getDashboard(preset: RangePreset) {
+  await requireAdmin();
   await connection();
 
   // One clock for every query so all sections share the exact same period.

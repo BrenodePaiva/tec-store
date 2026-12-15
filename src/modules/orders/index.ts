@@ -2,6 +2,7 @@ import 'server-only';
 
 import type Stripe from 'stripe';
 
+import { requireAdmin } from '@/lib/auth-guard';
 import { getUserReviewRatings } from '@/modules/reviews';
 import { consoleLogger } from '@/shared/ports/logger';
 
@@ -43,8 +44,11 @@ const orderQueryDeps = {
   logger: consoleLogger,
 };
 
-export const getAdminOrders = (params: Parameters<typeof getAdminOrdersQuery>[1] = {}) =>
-  getAdminOrdersQuery(orderQueryDeps, params);
+export const getAdminOrders = async (params: Parameters<typeof getAdminOrdersQuery>[1] = {}) => {
+  await requireAdmin();
+
+  return getAdminOrdersQuery(orderQueryDeps, params);
+};
 
 export const getUserOrders = (userId: string) => getUserOrdersQuery(orderQueryDeps, userId);
 

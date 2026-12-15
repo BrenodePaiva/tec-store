@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 
-import { syncAllProductsToStripe } from '@/actions/stripe-sync';
+import { drainStripeSyncOutbox, requestAllActiveProductsStripeSync } from '@/modules/catalog';
 
 import { PrismaClient } from '../src/generated/prisma/client';
 
@@ -525,11 +525,12 @@ async function main() {
     }
   }
   console.log('Sincronizando com Stripe...');
-  const result = await syncAllProductsToStripe();
-  if (!result.success) {
-    throw new Error(result.message);
+  const entries = await requestAllActiveProductsStripeSync();
+  const result = await drainStripeSyncOutbox();
+  if (result.failed > 0) {
+    throw new Error(`${result.failed} operações de sincronização com o Stripe falharam`);
   }
-  console.log(`${result.data.length} produtos sincronizados`);
+  console.log(`${entries.length} produtos sincronizados`);
 
   console.log('Seed completed successfully');
 }

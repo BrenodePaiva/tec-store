@@ -132,25 +132,36 @@ export const prismaProductRepository: ProductRepository = {
 
   async create(input) {
     try {
-      const product = await prisma.product.create({
-        data: {
-          name: input.name,
-          slug: input.slug,
-          description: input.description,
-          basePrice: toDecimal(input.basePrice),
-          discountPercentage: input.discountPercentage,
-          stock: input.stock,
-          isActive: input.isActive,
-          categoryId: input.categoryId,
-          images: {
-            create: input.images.map((image) => ({
-              imageUrl: image.imageUrl,
-              alt: image.alt,
-              isPrimary: image.isPrimary,
-            })),
+      const product = await prisma.$transaction(async (tx) => {
+        const created = await tx.product.create({
+          data: {
+            name: input.name,
+            slug: input.slug,
+            description: input.description,
+            basePrice: toDecimal(input.basePrice),
+            discountPercentage: input.discountPercentage,
+            stock: input.stock,
+            isActive: input.isActive,
+            categoryId: input.categoryId,
+            images: {
+              create: input.images.map((image) => ({
+                imageUrl: image.imageUrl,
+                alt: image.alt,
+                isPrimary: image.isPrimary,
+              })),
+            },
           },
-        },
-        include: { images: true },
+          include: { images: true },
+        });
+
+        await tx.stripeSyncOutbox.deleteMany({
+          where: { productId: created.id, status: { in: ['PENDING', 'FAILED'] } },
+        });
+        await tx.stripeSyncOutbox.create({
+          data: { productId: created.id, operation: 'SYNC' },
+        });
+
+        return created;
       });
 
       return toProduct(product);
@@ -172,7 +183,7 @@ export const prismaProductRepository: ProductRepository = {
       const product = await prisma.$transaction(async (tx) => {
         await tx.productImage.deleteMany({ where: { productId: id } });
 
-        return tx.product.update({
+        const updated = await tx.product.update({
           where: { id },
           data: {
             name: input.name,
@@ -193,6 +204,15 @@ export const prismaProductRepository: ProductRepository = {
           },
           include: { images: true },
         });
+
+        await tx.stripeSyncOutbox.deleteMany({
+          where: { productId: id, status: { in: ['PENDING', 'FAILED'] } },
+        });
+        await tx.stripeSyncOutbox.create({
+          data: { productId: id, operation: 'SYNC' },
+        });
+
+        return updated;
       });
 
       return toProduct(product);
@@ -218,6 +238,12 @@ export const prismaProductRepository: ProductRepository = {
       await prisma.$transaction(async (tx) => {
         await tx.productImage.deleteMany({ where: { productId: id } });
         await tx.product.delete({ where: { id } });
+        await tx.stripeSyncOutbox.deleteMany({
+          where: { productId: id, status: { in: ['PENDING', 'FAILED'] } },
+        });
+        await tx.stripeSyncOutbox.create({
+          data: { productId: id, operation: 'ARCHIVE' },
+        });
       });
     } catch (error) {
       if (isPrismaErrorCode(error, 'P2025')) {
@@ -226,6 +252,13 @@ export const prismaProductRepository: ProductRepository = {
 
       throw error;
     }
+  },
+
+  async updateStripePriceId(id, stripePriceId) {
+    await prisma.product.update({
+      where: { id },
+      data: { stripePriceId },
+    });
   },
 
   async isImageInUse(imageUrl) {

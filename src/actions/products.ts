@@ -1,16 +1,17 @@
 'use server';
 
 import { revalidatePath, updateTag } from 'next/cache';
+import { after } from 'next/server';
 
 import { z } from 'zod';
 
 import { requireAdmin } from '@/lib/auth-guard';
-import { archiveProductInStripe, syncProductToStripe } from '@/lib/stripe-sync';
 import {
   IMAGE_CONTENT_TYPES,
   IMAGE_MAX_SIZE,
   PRODUCT_MAX_IMAGES,
   createProduct as createProductUseCase,
+  processStripeSyncOutbox,
   createProductUploadUrl as createProductUploadUrlUseCase,
   deleteProduct as deleteProductUseCase,
   deleteProductDraftImage as deleteProductDraftImageUseCase,
@@ -195,6 +196,19 @@ function toProductFormError(error: unknown): ProductFormState {
   };
 }
 
+function scheduleStripeSync(productId: string, action: string) {
+  after(async () => {
+    try {
+      await processStripeSyncOutbox({ productId });
+    } catch (error) {
+      console.error(`[products] failed to process Stripe sync outbox after ${action}`, {
+        productId,
+        error,
+      });
+    }
+  });
+}
+
 export async function createProduct(
   _prevState: ProductFormState,
   formData: FormData,
@@ -272,21 +286,7 @@ export async function createProduct(
   revalidatePath('/category/[slug]', 'page');
   revalidatePath('/product/[slug]', 'page');
 
-  try {
-    await syncProductToStripe(product.id);
-  } catch (error) {
-    console.error('[products] failed to sync product with Stripe', {
-      productId: product.id,
-      error,
-    });
-
-    return {
-      status: 'success',
-      message: 'Produto criado com sucesso.',
-      warning:
-        'O produto foi criado, mas não foi possível sincronizá-lo com o Stripe. Sincronize novamente mais tarde.',
-    };
-  }
+  scheduleStripeSync(product.id, 'create');
 
   return { status: 'success', message: 'Produto criado com sucesso.' };
 }
@@ -378,18 +378,7 @@ export async function updateProduct(
     );
   }
 
-  try {
-    await syncProductToStripe(result.product.id);
-  } catch (error) {
-    console.error('[products] failed to sync product with Stripe', {
-      productId: result.product.id,
-      error,
-    });
-
-    warnings.push(
-      'O produto foi atualizado, mas não foi possível sincronizá-lo com o Stripe. Sincronize novamente mais tarde.',
-    );
-  }
+  scheduleStripeSync(result.product.id, 'update');
 
   return {
     status: 'success',
@@ -447,18 +436,7 @@ export async function deleteProduct(id: string): Promise<DeleteProductResult> {
     );
   }
 
-  try {
-    await archiveProductInStripe(parsedId.data);
-  } catch (error) {
-    console.error('[products] failed to archive product in Stripe', {
-      productId: parsedId.data,
-      error,
-    });
-
-    warnings.push(
-      'O produto foi excluído, mas não foi possível arquivá-lo no Stripe. Arquive-o manualmente no painel do Stripe.',
-    );
-  }
+  scheduleStripeSync(parsedId.data, 'delete');
 
   return {
     status: 'success',

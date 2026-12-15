@@ -96,6 +96,23 @@ const moduleBoundaries = [
     },
   },
   {
+    files: ['src/lib/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/modules/*/application/**', '@/modules/*/infrastructure/**'],
+              message:
+                'src/lib is shared infrastructure/composition only. Business rules belong to src/modules/<feature>.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['src/app/**/*.{ts,tsx}', 'src/actions/**/*.{ts,tsx}', 'src/components/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [

@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { requireAdmin } from '@/lib/auth-guard';
+
 import { getAdminReviews as getAdminReviewsQuery } from './application/queries/get-admin-reviews';
 import { getProductReviewSummary as getProductReviewSummaryQuery } from './application/queries/get-product-review-summary';
 import { getProductReviews as getProductReviewsQuery } from './application/queries/get-product-reviews';
@@ -46,8 +48,11 @@ export const getUserReviewedProductIds = (userId: string, productIds: string[]) 
 export const getUserReviewRatings = (userId: string, productIds: string[]) =>
   getUserReviewRatingsQuery(deps, userId, productIds);
 
-export const getAdminReviews = (filters: Parameters<typeof getAdminReviewsQuery>[1]) =>
-  getAdminReviewsQuery(deps, filters);
+export const getAdminReviews = async (filters: Parameters<typeof getAdminReviewsQuery>[1]) => {
+  await requireAdmin();
+
+  return getAdminReviewsQuery(deps, filters);
+};
 
 export const saveReview = (input: Parameters<typeof saveReviewUseCase>[1]) =>
   saveReviewUseCase(deps, input);
