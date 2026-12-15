@@ -13,6 +13,14 @@ import ProductSkeleton from './components/product-skeleton';
 // rendered dynamically on first request (dynamicParams defaults to true).
 export async function generateStaticParams() {
   const products = await getProducts({ limit: STATIC_PRODUCT_PARAMS_LIMIT });
+
+  // Cache Components requires at least one param to validate the route shell at
+  // build time. On an empty catalog (e.g. CI database), prerender a placeholder
+  // that resolves to notFound until real products exist.
+  if (products.length === 0) {
+    return [{ slug: '__placeholder__' }];
+  }
+
   return products.map((product) => ({ slug: product.slug }));
 }
 
