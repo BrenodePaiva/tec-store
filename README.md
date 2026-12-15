@@ -15,6 +15,7 @@ catálogo com a Stripe via outbox no banco.
 - PostgreSQL >= 15
 - Stripe CLI (opcional, para webhooks locais)
 - Conta/credenciais AWS S3 para uploads de imagens
+- Docker e Docker Compose (para bancos de testes E2E e integração)
 
 ## Setup local
 
@@ -27,6 +28,26 @@ npx prisma db seed
 npm run dev
 ```
 
+### Bancos de testes (Docker Compose)
+
+O projeto usa um container PostgreSQL dedicado na porta **5433** para isolar os bancos de testes do banco de desenvolvimento (porta 5432). O container sobe dois bancos:
+
+- `store_e2e` — banco exclusivo dos testes E2E (Playwright)
+- `store_test` — banco usado pelos testes de integração do Vitest
+
+```bash
+# Subir o container (uma vez, ou quando cair)
+docker compose up -d --wait
+
+# Parar mantendo os dados
+docker compose down
+
+# Apagar volumes (reset total dos bancos de testes)
+docker compose down -v
+```
+
+As variáveis `E2E_DATABASE_URL`, `TEST_DATABASE_URL` e `E2E_PORT` são configuradas no `.env` a partir do `.env.example` e apontam para esse container.
+
 Acesse [http://localhost:3000](http://localhost:3000).
 
 > O seed enfileira todos os produtos ativos na outbox e sincroniza com a Stripe;
@@ -38,9 +59,11 @@ Acesse [http://localhost:3000](http://localhost:3000).
 A validação é feita por Zod em `src/lib/env.ts` (`getServerEnv()`), falhando na
 primeira leitura com a lista de variáveis inválidas. Consulte `.env.example`.
 
+### Variáveis de runtime (aplicação)
+
 | Variável                                      | Obrigatória | Uso                                                         |
 | --------------------------------------------- | ----------- | ----------------------------------------------------------- |
-| `DATABASE_URL`                                | sim         | Conexão PostgreSQL                                          |
+| `DATABASE_URL`                                | sim         | Conexão PostgreSQL (desenvolvimento/produção)               |
 | `BETTER_AUTH_SECRET`                          | sim         | Segredo do Better Auth                                      |
 | `BETTER_AUTH_URL`                             | sim         | URL base do app (Better Auth e fallback das URLs do Stripe) |
 | `APP_URL`                                     | não         | URL pública da loja para URLs de retorno do Stripe          |
@@ -52,26 +75,37 @@ primeira leitura com a lista de variáveis inválidas. Consulte `.env.example`.
 | `AWS_S3_PUBLIC_BASE_URL`                      | não         | Base pública/CDN das imagens                                |
 | `CRON_SECRET`                                 | não\*\*     | Bearer token dos endpoints de cron                          |
 
+### Variáveis de tooling de testes (não validadas pela aplicação)
+
+| Variável            | Obrigatória | Uso                                                              |
+| ------------------- | ----------- | ---------------------------------------------------------------- |
+| `E2E_DATABASE_URL`  | para E2E    | Banco `store_e2e` na porta 5433; usado pelo script `test:e2e`    |
+| `TEST_DATABASE_URL` | para Vitest | Banco `store_test` na porta 5433; usado por testes de integração |
+| `E2E_PORT`          | não         | Porta do servidor de E2E (padrão `3100`)                         |
+| `E2E_BASE_URL`      | não         | URL externa para rodar Playwright sem subir servidor local       |
+| `E2E_SKIP_BUILD`    | não         | `1` para pular build no `test:e2e` (iteração rápida)             |
+
 \* Necessárias quando não há credenciais padrão do ambiente AWS.
 \*\* Sem `CRON_SECRET`, os endpoints de cron respondem 401; defina em produção.
 
 ## Scripts
 
-| Script                  | Descrição                                            |
-| ----------------------- | ---------------------------------------------------- |
-| `npm run dev`           | Servidor de desenvolvimento                          |
-| `npm run build`         | Build de produção                                    |
-| `npm start`             | Servidor de produção                                 |
-| `npm run lint`          | ESLint (inclui fronteiras de módulos)                |
-| `npm run lint:fix`      | ESLint com correção automática                       |
-| `npm run typecheck`     | `tsc --noEmit`                                       |
-| `npm run format`        | Prettier em todo o repositório                       |
-| `npm test`              | Vitest (unitários)                                   |
-| `npm run test:watch`    | Vitest em modo watch                                 |
-| `npm run test:coverage` | Vitest com cobertura e thresholds                    |
-| `npm run test:e2e`      | Playwright (smoke da vitrine; requer app buildado)   |
-| `npm run stripe:listen` | Encaminha webhooks locais para `/api/stripe/webhook` |
-| `npm run seed:demo`     | Seed de avaliações e pedidos de demonstração         |
+| Script                  | Descrição                                                               |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`           | Servidor de desenvolvimento                                             |
+| `npm run build`         | Build de produção                                                       |
+| `npm start`             | Servidor de produção                                                    |
+| `npm run lint`          | ESLint (inclui fronteiras de módulos)                                   |
+| `npm run lint:fix`      | ESLint com correção automática                                          |
+| `npm run typecheck`     | `tsc --noEmit`                                                          |
+| `npm run format`        | Prettier em todo o repositório                                          |
+| `npm test`              | Vitest (unitários)                                                      |
+| `npm run test:watch`    | Vitest em modo watch                                                    |
+| `npm run test:coverage` | Vitest com cobertura e thresholds                                       |
+| `npm run test:e2e`      | **Fluxo completo E2E**: reset → seed → build → Playwright (porta 3100)  |
+| `npm run test:e2e:only` | Apenas Playwright (banco/build já preparados ou `E2E_BASE_URL` externo) |
+| `npm run stripe:listen` | Encaminha webhooks locais para `/api/stripe/webhook`                    |
+| `npm run seed:demo`     | Seed de avaliações e pedidos de demonstração (banco de desenvolvimento) |
 
 ## Testes e qualidade
 
@@ -79,19 +113,60 @@ primeira leitura com a lista de variáveis inválidas. Consulte `.env.example`.
   em memória de cada módulo, sem banco ou rede.
 - **Cobertura**: `npm run test:coverage` aplica thresholds de `vitest.config.mts`.
 - **Integração com banco**: testes marcados com `describe.skipIf(!TEST_DATABASE_URL)`
-  validam constraints e índices. Execute com um PostgreSQL limpo:
+  validam constraints e índices. Execute com o container de testes:
 
   ```bash
-  TEST_DATABASE_URL="postgresql://user:password@localhost:5432/store_test" \
+  docker compose up -d --wait
+  TEST_DATABASE_URL="postgresql://store:store@localhost:5433/store_test" \
     npx vitest run
   ```
 
   Antes rode `DATABASE_URL=$TEST_DATABASE_URL npx prisma migrate deploy`.
 
-- **E2E**: `npm run build && npm run test:e2e` inicia o app e executa
-  `e2e/smoke.spec.ts` (Playwright/Chromium). Não cobre Stripe real.
+- **E2E (Playwright)**:
+
+  ```bash
+  # 1. Subir container de testes (uma vez)
+  docker compose up -d --wait
+
+  # 2. Instalar Chromium (uma vez)
+  npx playwright install chromium
+
+  # 3. Fluxo completo: reset → seed → build → testes
+  npm run test:e2e
+  ```
+
+  O script `test:e2e`:
+  1. Valida `E2E_DATABASE_URL` (banco deve terminar em `_e2e` — guard de segurança)
+  2. `prisma migrate reset --force --skip-seed` no `store_e2e`
+  3. Executa o seed fixture `prisma/seed-e2e.ts` (dados determinísticos, sem Stripe)
+  4. Remove `.next` (build limpo)
+  5. `npm run build` com `DATABASE_URL=$E2E_DATABASE_URL` (pré-render usa dados do fixture)
+  6. Sobe o servidor na porta `3100` (`E2E_PORT`) com `BETTER_AUTH_URL`/`APP_URL` locais
+  7. Executa `playwright test` contra o servidor E2E
+
+  Para rodar apenas os testes Playwright com banco/build já prontos:
+
+  ```bash
+  npm run test:e2e:only
+  ```
+
+  Para rodar contra um deploy/preview externo (sem subir servidor local):
+
+  ```bash
+  E2E_BASE_URL=https://preview.exemplo.com npm run test:e2e
+  ```
+
 - **CI**: `.github/workflows/ci.yml` sobe PostgreSQL 16, aplica migrações e roda
   lint, typecheck, cobertura e build em cada push/PR.
+
+### Resumo das três URLs de banco
+
+| Variável            | Banco        | Porta | Uso                           |
+| ------------------- | ------------ | ----- | ----------------------------- |
+| `DATABASE_URL`      | (seu dev)    | 5432  | Desenvolvimento e produção    |
+| `TEST_DATABASE_URL` | `store_test` | 5433  | Testes de integração (Vitest) |
+| `E2E_DATABASE_URL`  | `store_e2e`  | 5433  | Testes E2E (Playwright)       |
 
 ## Fluxo Stripe e crons
 
