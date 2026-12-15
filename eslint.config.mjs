@@ -166,6 +166,7 @@ const eslintConfig = defineConfig([
     '.cursor/**',
     '.devin/**',
     '.opencode/**',
+    'coverage/**',
   ]),
 ]);
 

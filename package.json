@@ -14,7 +14,11 @@
     "test:watch": "vitest",
     "prepare": "husky",
     "seed:demo": "tsx prisma/seed-reviews.ts && tsx prisma/seed-orders.ts",
-    "stripe:listen": "stripe listen --all-snapshot --forward-to localhost:3000/api/stripe/webhook"
+    "stripe:listen": "stripe listen --all-snapshot --forward-to localhost:3000/api/stripe/webhook",
+    "typecheck": "tsc --noEmit",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "postinstall": "prisma generate"
   },
   "lint-staged": {
     "*.{ts,tsx,mjs,js,jsx}": [
@@ -56,10 +60,12 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "eslint-config-prettier": "^10.1.8",
