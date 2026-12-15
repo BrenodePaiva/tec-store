@@ -1,10 +1,10 @@
 'use server';
 
-import { revalidatePath, updateTag } from 'next/cache';
-
 import { z } from 'zod';
 
+import { invalidateReviewCaches } from '@/actions/_shared/cache';
 import { requireAdmin } from '@/lib/auth-guard';
+import { logger } from '@/lib/logger';
 import {
   deleteReviewAsAdmin as deleteReviewAsAdminUseCase,
   deleteStoreReply as deleteStoreReplyUseCase,
@@ -20,14 +20,6 @@ export type StoreReplyFormState = {
   message?: string;
   fieldErrors?: { content?: string };
 };
-
-function invalidateReviewData() {
-  updateTag('reviews');
-  updateTag('products');
-  revalidatePath('/product/[slug]', 'page');
-  revalidatePath('/orders');
-  revalidatePath('/dashboard/reviews');
-}
 
 export async function setReviewVisibility(input: {
   reviewId: string;
@@ -49,7 +41,7 @@ export async function setReviewVisibility(input: {
   try {
     await moderateReviewUseCase(parsed.data);
   } catch (error) {
-    console.error('[reviews] failed to moderate review', error);
+    logger.with({ flow: 'reviews' }).error('failed to moderate review', { error });
 
     if (isDomainError(error) && error.code === 'REVIEW_NOT_FOUND') {
       return { success: false, message: error.message };
@@ -58,7 +50,7 @@ export async function setReviewVisibility(input: {
     return { success: false, message: 'Não foi possível atualizar a avaliação. Tente novamente.' };
   }
 
-  invalidateReviewData();
+  invalidateReviewCaches();
 
   return { success: true };
 }
@@ -77,7 +69,7 @@ export async function deleteReviewAsAdmin(input: {
   try {
     await deleteReviewAsAdminUseCase({ reviewId: parsed.data });
   } catch (error) {
-    console.error('[reviews] failed to delete review as admin', error);
+    logger.with({ flow: 'reviews' }).error('failed to delete review as admin', { error });
 
     if (isDomainError(error) && error.code === 'REVIEW_NOT_FOUND') {
       return { success: false, message: error.message };
@@ -86,7 +78,7 @@ export async function deleteReviewAsAdmin(input: {
     return { success: false, message: 'Não foi possível excluir a avaliação. Tente novamente.' };
   }
 
-  invalidateReviewData();
+  invalidateReviewCaches();
 
   return { success: true };
 }
@@ -130,7 +122,7 @@ export async function saveStoreReply(
       content: parsed.data.content,
     });
   } catch (error) {
-    console.error('[reviews] failed to save store reply', error);
+    logger.with({ flow: 'reviews' }).error('failed to save store reply', { error });
 
     if (isDomainError(error) && error.code === 'REVIEW_NOT_FOUND') {
       return { status: 'error', message: error.message };
@@ -142,7 +134,7 @@ export async function saveStoreReply(
     };
   }
 
-  invalidateReviewData();
+  invalidateReviewCaches();
 
   return { status: 'success', message: 'Resposta salva com sucesso.' };
 }
@@ -161,7 +153,7 @@ export async function deleteStoreReply(input: {
   try {
     await deleteStoreReplyUseCase({ reviewId: parsed.data });
   } catch (error) {
-    console.error('[reviews] failed to delete store reply', error);
+    logger.with({ flow: 'reviews' }).error('failed to delete store reply', { error });
 
     if (
       isDomainError(error) &&
@@ -173,7 +165,7 @@ export async function deleteStoreReply(input: {
     return { success: false, message: 'Não foi possível remover a resposta. Tente novamente.' };
   }
 
-  invalidateReviewData();
+  invalidateReviewCaches();
 
   return { success: true };
 }

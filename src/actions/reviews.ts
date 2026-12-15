@@ -1,10 +1,11 @@
 'use server';
 
-import { revalidatePath, updateTag } from 'next/cache';
-
 import { z } from 'zod';
 
+import { invalidateReviewCaches } from '@/actions/_shared/cache';
+import { getFieldErrors, readOptionalString } from '@/actions/_shared/form';
 import { requireSession } from '@/lib/auth-guard';
+import { logger } from '@/lib/logger';
 import {
   deleteReview as deleteReviewUseCase,
   saveReview as saveReviewUseCase,
@@ -35,38 +36,6 @@ const reviewSchema = z.object({
     .max(1000, 'Use no máximo 1000 caracteres.'),
 });
 
-function getFieldErrors(error: z.ZodError): Partial<Record<ReviewFormField, string>> {
-  const fieldErrors: Partial<Record<ReviewFormField, string>> = {};
-
-  for (const issue of error.issues) {
-    const field = issue.path[0];
-
-    if (typeof field === 'string' && !(field in fieldErrors)) {
-      fieldErrors[field as ReviewFormField] = issue.message;
-    }
-  }
-
-  return fieldErrors;
-}
-
-function readOptionalString(value: FormDataEntryValue | null): string | undefined {
-  if (typeof value !== 'string') {
-    return undefined;
-  }
-
-  const trimmed = value.trim();
-
-  return trimmed.length > 0 ? trimmed : undefined;
-}
-
-function invalidateReviewData() {
-  updateTag('reviews');
-  updateTag('products');
-  revalidatePath('/product/[slug]', 'page');
-  revalidatePath('/orders');
-  revalidatePath('/dashboard/reviews');
-}
-
 export async function saveReview(
   _prevState: ReviewFormState,
   formData: FormData,
@@ -93,7 +62,7 @@ export async function saveReview(
     return {
       status: 'error',
       message: 'Revise os campos destacados.',
-      fieldErrors: getFieldErrors(parsed.error),
+      fieldErrors: getFieldErrors<ReviewFormField>(parsed.error),
     };
   }
 
@@ -106,7 +75,7 @@ export async function saveReview(
       comment: parsed.data.comment,
     });
   } catch (error) {
-    console.error('[reviews] failed to save review', error);
+    logger.with({ flow: 'reviews' }).error('failed to save review', { error });
 
     if (isDomainError(error)) {
       if (error.code === 'REVIEW_PURCHASE_REQUIRED') {
@@ -137,7 +106,7 @@ export async function saveReview(
     };
   }
 
-  invalidateReviewData();
+  invalidateReviewCaches();
 
   return { status: 'success', message: 'Avaliação salva com sucesso.' };
 }
@@ -162,7 +131,7 @@ export async function deleteReview(input: { reviewId: string }): Promise<DeleteR
   try {
     await deleteReviewUseCase({ reviewId: parsed.data, userId: session.user.id });
   } catch (error) {
-    console.error('[reviews] failed to delete review', error);
+    logger.with({ flow: 'reviews' }).error('failed to delete review', { error });
 
     if (
       isDomainError(error) &&
@@ -174,7 +143,7 @@ export async function deleteReview(input: { reviewId: string }): Promise<DeleteR
     return { success: false, message: 'Não foi possível excluir a avaliação. Tente novamente.' };
   }
 
-  invalidateReviewData();
+  invalidateReviewCaches();
 
   return { success: true };
 }
@@ -205,11 +174,11 @@ export async function toggleHelpfulReview(input: {
       userId: session.user.id,
     });
 
-    invalidateReviewData();
+    invalidateReviewCaches();
 
     return { success: true, ...result };
   } catch (error) {
-    console.error('[reviews] failed to toggle helpful vote', error);
+    logger.with({ flow: 'reviews' }).error('failed to toggle helpful vote', { error });
 
     if (
       isDomainError(error) &&

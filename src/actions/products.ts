@@ -1,10 +1,19 @@
 'use server';
 
-import { revalidatePath, updateTag } from 'next/cache';
 import { after } from 'next/server';
 
 import { z } from 'zod';
 
+import { invalidateProductCaches } from '@/actions/_shared/cache';
+import {
+  createSlugSchema,
+  createUploadUrlSchema,
+  getFieldErrors,
+  INVALID_UPLOAD_ERROR,
+  readOptionalString,
+  toDomainFormError,
+  toFormNumber,
+} from '@/actions/_shared/form';
 import { requireAdmin } from '@/lib/auth-guard';
 import { logger } from '@/lib/logger';
 import {
@@ -21,8 +30,6 @@ import {
 } from '@/modules/catalog';
 import { isDomainError } from '@/shared/domain/errors';
 import { money, parseBrlToCents } from '@/shared/domain/money';
-
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type ProductFormField =
   | 'name'
@@ -57,16 +64,6 @@ const productImagesSchema = z
     'Defina apenas uma imagem como principal.',
   );
 
-const toFormNumber = (value: unknown) => {
-  if (typeof value !== 'string') {
-    return value;
-  }
-
-  const trimmed = value.trim();
-
-  return trimmed === '' ? undefined : Number(trimmed.replace(',', '.'));
-};
-
 const discountPercentageSchema = z.preprocess(
   toFormNumber,
   z
@@ -90,12 +87,7 @@ const productFieldsSchema = z.object({
     .trim()
     .min(2, 'Informe ao menos 2 caracteres.')
     .max(100, 'Use no máximo 100 caracteres.'),
-  slug: z
-    .string()
-    .trim()
-    .min(2, 'Informe ao menos 2 caracteres.')
-    .max(100, 'Use no máximo 100 caracteres.')
-    .regex(SLUG_PATTERN, 'Use apenas letras minúsculas, números e hífens.'),
+  slug: createSlugSchema(100),
   description: z.string().trim().max(2000, 'Use no máximo 2000 caracteres.').optional(),
   basePrice: z
     .string()
@@ -116,21 +108,7 @@ const updateProductSchema = productFieldsSchema.extend({
   id: z.uuid('Produto inválido. Feche o formulário e tente novamente.'),
 });
 
-const uploadUrlSchema = z.object({
-  fileName: z.string().trim().min(1).max(255),
-  contentType: z.enum(IMAGE_CONTENT_TYPES),
-  size: z.number().int().positive().max(IMAGE_MAX_SIZE),
-});
-
-function readOptionalString(value: FormDataEntryValue | null): string | undefined {
-  if (typeof value !== 'string') {
-    return undefined;
-  }
-
-  const trimmed = value.trim();
-
-  return trimmed.length > 0 ? trimmed : undefined;
-}
+const uploadUrlSchema = createUploadUrlSchema(IMAGE_CONTENT_TYPES, IMAGE_MAX_SIZE);
 
 function readImagesField(value: FormDataEntryValue | null): unknown[] | null {
   if (typeof value !== 'string' || value.length === 0) {
@@ -146,55 +124,18 @@ function readImagesField(value: FormDataEntryValue | null): unknown[] | null {
   }
 }
 
-function getFieldErrors(error: z.ZodError): Partial<Record<ProductFormField, string>> {
-  const fieldErrors: Partial<Record<ProductFormField, string>> = {};
-
-  for (const issue of error.issues) {
-    const field = issue.path[0];
-
-    if (typeof field === 'string' && !(field in fieldErrors)) {
-      fieldErrors[field as ProductFormField] = issue.message;
-    }
-  }
-
-  return fieldErrors;
-}
-
 function toProductFormError(error: unknown): ProductFormState {
-  if (isDomainError(error)) {
-    if (error.code === 'SLUG_TAKEN') {
-      return {
-        status: 'error',
-        message: error.message,
-        fieldErrors: { slug: error.message },
-      };
-    }
-
-    if (error.code === 'CATEGORY_NOT_FOUND') {
-      return {
-        status: 'error',
-        message: error.message,
-        fieldErrors: { categoryId: error.message },
-      };
-    }
-
-    if (error.code === 'PRODUCT_NOT_FOUND') {
-      return { status: 'error', message: error.message };
-    }
-
-    if (error.code === 'IMAGE_NOT_MANAGED' || error.code === 'INVALID_PRODUCT_DATA') {
-      return {
-        status: 'error',
-        message: 'Revise os campos destacados.',
-        fieldErrors: { images: error.message },
-      };
-    }
-  }
-
-  return {
-    status: 'error',
-    message: 'Não foi possível salvar o produto. Tente novamente.',
-  };
+  return toDomainFormError<ProductFormField>(
+    error,
+    {
+      SLUG_TAKEN: { field: 'slug' },
+      CATEGORY_NOT_FOUND: { field: 'categoryId' },
+      PRODUCT_NOT_FOUND: {},
+      IMAGE_NOT_MANAGED: { field: 'images', message: 'Revise os campos destacados.' },
+      INVALID_PRODUCT_DATA: { field: 'images', message: 'Revise os campos destacados.' },
+    },
+    'Não foi possível salvar o produto. Tente novamente.',
+  );
 }
 
 function scheduleStripeSync(productId: string, action: string) {
@@ -243,7 +184,7 @@ export async function createProduct(
     return {
       status: 'error',
       message: 'Revise os campos destacados.',
-      fieldErrors: getFieldErrors(parsed.error),
+      fieldErrors: getFieldErrors<ProductFormField>(parsed.error),
     };
   }
 
@@ -281,12 +222,7 @@ export async function createProduct(
     return toProductFormError(error);
   }
 
-  updateTag('products');
-  updateTag('categories');
-  revalidatePath('/dashboard/products');
-  revalidatePath('/');
-  revalidatePath('/category/[slug]', 'page');
-  revalidatePath('/product/[slug]', 'page');
+  invalidateProductCaches();
 
   scheduleStripeSync(product.id, 'create');
 
@@ -326,7 +262,7 @@ export async function updateProduct(
     return {
       status: 'error',
       message: 'Revise os campos destacados.',
-      fieldErrors: getFieldErrors(parsed.error),
+      fieldErrors: getFieldErrors<ProductFormField>(parsed.error),
     };
   }
 
@@ -365,12 +301,7 @@ export async function updateProduct(
     return toProductFormError(error);
   }
 
-  updateTag('products');
-  updateTag('categories');
-  revalidatePath('/dashboard/products');
-  revalidatePath('/');
-  revalidatePath('/category/[slug]', 'page');
-  revalidatePath('/product/[slug]', 'page');
+  invalidateProductCaches();
 
   const warnings: string[] = [];
 
@@ -422,13 +353,7 @@ export async function deleteProduct(id: string): Promise<DeleteProductResult> {
     };
   }
 
-  updateTag('products');
-  updateTag('categories');
-  revalidatePath('/dashboard/products');
-  revalidatePath('/dashboard/categories');
-  revalidatePath('/');
-  revalidatePath('/category/[slug]', 'page');
-  revalidatePath('/product/[slug]', 'page');
+  invalidateProductCaches({ includeCategoriesDashboard: true });
 
   const warnings: string[] = [];
 
@@ -482,7 +407,7 @@ export async function createProductUploadUrl(input: {
   if (!parsed.success) {
     return {
       success: false,
-      error: 'Arquivo inválido. Envie uma imagem JPG, PNG ou WebP de até 5 MB.',
+      error: INVALID_UPLOAD_ERROR,
     };
   }
 
