@@ -7,13 +7,13 @@ com `timestamp`, `level`, `message`, `service`, `flow` e contexto adicional.
 
 ## Fluxos observados
 
-| Flow            | Origem                                                | Logs principais                                                                                    |
-| --------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `checkout`      | `src/actions/checkout.ts`, `src/modules/checkout`     | `session created`, `failed to create checkout session`, `action failed to create checkout session` |
-| `webhook`       | `POST /api/stripe/webhook`, `src/modules/orders`      | `event handled`, `handler failed`, `signature verification failed`, `stripe webhook processed`     |
-| `reconcile`     | Queries de pedidos (`getUserOrders`/`getAdminOrders`) | `failed to reconcile pending order`, `reconciliation finished`                                     |
-| `stripe-sync`   | `src/modules/catalog` e `/api/cron/stripe-sync`       | `stripe sync outbox operation failed`, `stripe sync outbox drained`, `stripe sync outbox failed`   |
-| `image-cleanup` | `/api/cron/cleanup-images`                            | `orphaned images cleanup finished`, `orphaned images cleanup failed`                               |
+| Flow            | Origem                                            | Logs principais                                                                                    |
+| --------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `checkout`      | `src/actions/checkout.ts`, `src/modules/checkout` | `session created`, `failed to create checkout session`, `action failed to create checkout session` |
+| `webhook`       | `POST /api/stripe/webhook`, `src/modules/orders`  | `event handled`, `handler failed`, `signature verification failed`, `stripe webhook processed`     |
+| `reconcile`     | Queries de pedidos e confirmação do checkout      | `failed to reconcile pending order`, `reconciliation finished`                                     |
+| `stripe-sync`   | `src/modules/catalog` e `/api/cron/stripe-sync`   | `stripe sync outbox operation failed`, `stripe sync outbox drained`, `stripe sync outbox failed`   |
+| `image-cleanup` | `/api/cron/cleanup-images`                        | `orphaned images cleanup finished`, `orphaned images cleanup failed`                               |
 
 Erros (`level: "error"`) são enviados ao reporter registrado via
 `setErrorReporter` em `src/lib/logger.ts` (por exemplo, Sentry/OTel inicializado no
@@ -63,7 +63,7 @@ passado indica cron parado ou credencial Stripe inválida. Verifique o cron
 pelo painel admin de produtos (`Tentar novamente`) ou manualmente:
 
 ```sql
-UPDATE "StripeSyncOutbox"
+UPDATE stripe_sync_outbox
 SET status = 'PENDING', attempts = 0, "lastError" = NULL, "nextAttemptAt" = NOW()
 WHERE id = '<outbox-id>';
 ```
@@ -89,10 +89,13 @@ Correlacione o `id` com os logs `flow=webhook`.
 1. Localize os logs `flow: "webhook"` com `message: "handler failed"` e verifique o
    `eventId`, `eventType` e o erro (`error.message`).
 2. Se a falha foi transitória (banco indisponível), a Stripe reenvia o evento
-   automaticamente. Confirme nos logs se o reenvio retornou 200.
-3. Pedidos `PENDING` também são reconciliados sob demanda ao abrir "Meus pedidos"
-   ou o painel admin (consulta à Stripe limitada a 10 pedidos, 24h, 3s por chamada).
-4. Verifique `StripeSyncOutbox` e falhas de decremento de estoque nos logs
+   automaticamente. Confirme nos logs se o reenvio retornou 200. A página de
+   sucesso do checkout também verifica a sessão no servidor antes de limpar o
+   carrinho e exibe o estado real do pedido.
+3. Pedidos `PENDING` também são reconciliados sob demanda ao abrir "Meus pedidos",
+   o painel admin ou a página de sucesso do checkout (consulta à Stripe limitada a
+   10 pedidos, 24h, 3s por chamada).
+4. Verifique `stripe_sync_outbox` e falhas de decremento de estoque nos logs
    `stripe webhook processed`/`stock could not be decremented`.
 5. Nunca edite diretamente o status de um pedido sem confirmar o pagamento no
    dashboard da Stripe; use os scripts de backfill/status existentes com cautela.
