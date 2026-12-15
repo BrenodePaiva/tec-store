@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from 'next/cache';
 
 import { z } from 'zod';
 
-import { getSession } from '@/lib/auth-guard';
+import { requireSession } from '@/lib/auth-guard';
 import {
   deleteReview as deleteReviewUseCase,
   saveReview as saveReviewUseCase,
@@ -71,9 +71,11 @@ export async function saveReview(
   _prevState: ReviewFormState,
   formData: FormData,
 ): Promise<ReviewFormState> {
-  const session = await getSession();
+  let session: Awaited<ReturnType<typeof requireSession>>;
 
-  if (!session?.user) {
+  try {
+    session = await requireSession();
+  } catch {
     return {
       status: 'error',
       message: 'Entre na sua conta para avaliar este produto.',
@@ -143,9 +145,11 @@ export async function saveReview(
 export type DeleteReviewResult = { success: true } | { success: false; message: string };
 
 export async function deleteReview(input: { reviewId: string }): Promise<DeleteReviewResult> {
-  const session = await getSession();
+  let session: Awaited<ReturnType<typeof requireSession>>;
 
-  if (!session?.user) {
+  try {
+    session = await requireSession();
+  } catch {
     return { success: false, message: 'Entre na sua conta para excluir a avaliação.' };
   }
 
@@ -181,9 +185,11 @@ export type ToggleHelpfulResult =
 export async function toggleHelpfulReview(input: {
   reviewId: string;
 }): Promise<ToggleHelpfulResult> {
-  const session = await getSession();
+  let session: Awaited<ReturnType<typeof requireSession>>;
 
-  if (!session?.user) {
+  try {
+    session = await requireSession();
+  } catch {
     return { success: false, message: 'Entre na sua conta para marcar avaliações como úteis.' };
   }
 

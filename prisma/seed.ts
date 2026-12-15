@@ -525,8 +525,11 @@ async function main() {
     }
   }
   console.log('Sincronizando com Stripe...');
-  const results = await syncAllProductsToStripe();
-  console.log(`${results.length} produtos sincronizados`);
+  const result = await syncAllProductsToStripe();
+  if (!result.success) {
+    throw new Error(result.message);
+  }
+  console.log(`${result.data.length} produtos sincronizados`);
 
   console.log('Seed completed successfully');
 }
