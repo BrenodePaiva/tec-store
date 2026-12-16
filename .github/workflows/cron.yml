@@ -1,0 +1,85 @@
+name: Crons
+
+on:
+  schedule:
+    # Drena a outbox stripe_sync_outbox a cada 5 minutos. O GitHub pode
+    # atrasar schedules alguns minutos sob carga; a outbox tolera o atraso.
+    - cron: '*/5 * * * *'
+    # Remove uploads S3 órfãos (>24h) uma vez por dia (04:30 UTC).
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: crons
+  cancel-in-progress: false
+
+jobs:
+  stripe-sync:
+    name: Stripe sync (outbox)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # `github.event.schedule` só existe em runs agendados; o dispatch manual
+    # roda os dois crons (ambos os endpoints são idempotentes).
+    if: github.event.schedule == '*/5 * * * *' || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Drain Stripe outbox
+        env:
+          PROD_URL: ${{ vars.PROD_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$PROD_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::error::Defina a variable PROD_URL e o secret CRON_SECRET no repositório."
+            exit 1
+          fi
+
+          url="${PROD_URL%/}/api/cron/stripe-sync"
+
+          for attempt in 1 2 3; do
+            if curl --fail-with-body --silent --show-error --max-time 120 \
+              --header "Authorization: Bearer ${CRON_SECRET}" \
+              "$url"; then
+              echo
+              echo "stripe-sync concluído com sucesso."
+              exit 0
+            fi
+            echo
+            echo "stripe-sync falhou (tentativa ${attempt}/3); aguardando 15s..."
+            sleep 15
+          done
+
+          echo "::error::stripe-sync falhou após 3 tentativas."
+          exit 1
+
+  cleanup-images:
+    name: S3 orphan cleanup
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.event.schedule == '30 4 * * *' || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Remove orphaned uploads
+        env:
+          PROD_URL: ${{ vars.PROD_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$PROD_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::error::Defina a variable PROD_URL e o secret CRON_SECRET no repositório."
+            exit 1
+          fi
+
+          url="${PROD_URL%/}/api/cron/cleanup-images"
+
+          for attempt in 1 2 3; do
+            if curl --fail-with-body --silent --show-error --max-time 300 \
+              --header "Authorization: Bearer ${CRON_SECRET}" \
+              "$url"; then
+              echo
+              echo "cleanup-images concluído com sucesso."
+              exit 0
+            fi
+            echo
+            echo "cleanup-images falhou (tentativa ${attempt}/3); aguardando 15s..."
+            sleep 15
+          done
+
+          echo "::error::cleanup-images falhou após 3 tentativas."
+          exit 1

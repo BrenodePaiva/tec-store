@@ -159,6 +159,8 @@ primeira leitura com a lista de variáveis inválidas. Consulte `.env.example`.
 
 - **CI**: `.github/workflows/ci.yml` sobe PostgreSQL 16, aplica migrações e roda
   lint, typecheck, cobertura e build em cada push/PR.
+- **Deploy**: `.github/workflows/deploy.yml` roda os mesmos gates de qualidade na
+  `main` e publica na Vercel (ver "Migrações e deploy" abaixo).
 
 ### Resumo das três URLs de banco
 
@@ -209,11 +211,51 @@ generate` roda no `postinstall` (ou manualmente `npx prisma generate`).
 - Build: `npm run build`; deploy: `npm start` (ou plataforma compatível com Next).
 - Configure todas as variáveis obrigatórias (a aplicação falha cedo se faltar
   alguma), `APP_URL` com o domínio público HTTPS e `CRON_SECRET` para os crons.
-- Agende chamadas aos endpoints de cron no provedor (ex.: Vercel Cron, GitHub
-  Actions, cron do servidor) enviando o header `Authorization: Bearer $CRON_SECRET`.
+- Os endpoints de cron são chamados pelo workflow `.github/workflows/cron.yml`
+  (`stripe-sync` a cada 5 minutos, `cleanup-images` diariamente às 04:30 UTC),
+  enviando o header `Authorization: Bearer $CRON_SECRET`.
 - O bucket S3 precisa de leitura pública (ou CDN em `AWS_S3_PUBLIC_BASE_URL`),
   CORS para POST do domínio da loja e permissões de `PutObject` via POST,
   `ListBucket` sob o prefixo e `DeleteObject`.
+
+### GitHub Actions (deploy e crons)
+
+O deploy de produção usa a Vercel via CLI e é automatizado por dois workflows:
+
+- **`.github/workflows/deploy.yml`** — dispara em push na `main` e manualmente
+  (`workflow_dispatch`). O job `verify` roda lint, typecheck e `test:coverage`
+  (com Postgres 16 de serviço); só depois o job `deploy` aplica `prisma migrate
+deploy` no banco de produção e publica na Vercel com `vercel build --prod` +
+  `vercel deploy --prebuilt --prod`.
+- **`.github/workflows/cron.yml`** — agenda os endpoints de cron da aplicação:
+  `stripe-sync` a cada 5 minutos e `cleanup-images` diariamente às 04:30 UTC. O
+  disparo manual roda os dois (os endpoints são idempotentes).
+
+Configuração necessária no repositório (GitHub):
+
+| Nome                | Tipo     | Uso                                                     |
+| ------------------- | -------- | ------------------------------------------------------- |
+| `VERCEL_TOKEN`      | secret   | Autenticação da CLI da Vercel                           |
+| `VERCEL_ORG_ID`     | secret   | ID do time/conta na Vercel                              |
+| `VERCEL_PROJECT_ID` | secret   | ID do projeto na Vercel                                 |
+| `DATABASE_URL`      | secret   | Banco de produção usado pelo `prisma migrate deploy`    |
+| `CRON_SECRET`       | secret   | Bearer token dos endpoints de cron (mesmo valor da app) |
+| `PROD_URL`          | variable | URL pública da loja (ex.: `https://loja.example.com`)   |
+
+Observações:
+
+- As variáveis de runtime da app (Stripe, Google, S3, Better Auth etc.) ficam no
+  painel da Vercel (environment Production); o `vercel pull` do workflow as baixa
+  para o build. O secret `DATABASE_URL` do GitHub deve apontar para o mesmo banco
+  de produção configurado na Vercel.
+- O banco de produção precisa aceitar conexões dos runners do GitHub (migrações e
+  pré-render do build rodam no runner). Se usar allowlist de IP, adicione o range
+  dos runners ou mova a migração para o build command da Vercel.
+- O GitHub pode atrasar workflows agendados sob carga e desativá-los após 60 dias
+  sem atividade no repositório; para precisão maior, migre os crons para o
+  Vercel Cron (`vercel.json`).
+- O webhook da Stripe deve apontar para `https://<domínio>/api/stripe/webhook`
+  no painel da Stripe.
 
 ## Arquitetura e documentação
 
