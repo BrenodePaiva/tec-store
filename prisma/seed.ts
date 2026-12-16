@@ -15,7 +15,7 @@ const description =
 type SeedProduct = {
   name: string;
   slug: string;
-  basePrice: number;
+  basePrice: number; // em centavos
   discountPercentage: number;
   imageUrls: string[];
 };
@@ -36,7 +36,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech MX Master 3s',
         slug: 'logitech-mx-master-3s',
-        basePrice: 650,
+        basePrice: 65000,
         discountPercentage: 10,
         imageUrls: [
           'https://utfs.io/f/baccd841-5118-4a43-b7d9-557effb39e03-otetkp.png',
@@ -48,7 +48,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech Pro X Superlight',
         slug: 'logitech-pro-x-superlight',
-        basePrice: 750,
+        basePrice: 75000,
         discountPercentage: 5,
         imageUrls: [
           'https://utfs.io/f/ffb6d4e3-acce-476d-ac30-52d76071a089-idaumz.png',
@@ -60,7 +60,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech G305 Lightspeed',
         slug: 'logitech-g305-lightspeed',
-        basePrice: 300,
+        basePrice: 30000,
         discountPercentage: 15,
         imageUrls: [
           'https://utfs.io/f/3e2a7283-683f-43b5-a2c0-c64b5890a084-6pfvtn.png',
@@ -72,7 +72,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Hyperx Pulsefire Dart',
         slug: 'hyperx-pulsefire-dart',
-        basePrice: 600,
+        basePrice: 60000,
         discountPercentage: 10,
         imageUrls: [
           'https://utfs.io/f/c5200bd8-10b5-49bd-be72-deca34b2335a-1xd5uq.png',
@@ -84,7 +84,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Razer Deathadder V2 Pro',
         slug: 'razer-deathadder-v2-pro',
-        basePrice: 350,
+        basePrice: 35000,
         discountPercentage: 0,
         imageUrls: [
           'https://utfs.io/f/182f9c0c-ba17-4b30-bf29-e086817ead3f-5jk68j.png',
@@ -103,7 +103,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech MX Keys Mini',
         slug: 'logitech-mx-keys-mini',
-        basePrice: 650,
+        basePrice: 65000,
         discountPercentage: 10,
         imageUrls: [
           'https://utfs.io/f/80787132-a9cb-41ce-ae4d-5c38b359723d-33zg48.png',
@@ -115,7 +115,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech MX Keys S',
         slug: 'logitech-mx-keys-s',
-        basePrice: 750,
+        basePrice: 75000,
         discountPercentage: 10,
         imageUrls: [
           'https://utfs.io/f/834b0e30-45bc-47dd-b2c1-bfe65ef62eb2-m9yl8y.png',
@@ -127,7 +127,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech Pop Keys',
         slug: 'logitech-pop-keys',
-        basePrice: 440,
+        basePrice: 44000,
         discountPercentage: 5,
         imageUrls: [
           'https://utfs.io/f/9e89c3ab-334b-4e4f-bc9a-6aa2baeeb9c3-u67teu.png',
@@ -139,7 +139,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech MX Mechanical',
         slug: 'logitech-mx-mechanical',
-        basePrice: 700,
+        basePrice: 70000,
         discountPercentage: 15,
         imageUrls: [
           'https://utfs.io/f/1c84b35c-a523-4ec5-afab-07717bfb3bc0-tbfuuf.png',
@@ -151,7 +151,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Epomaker TH80',
         slug: 'epomaker-th80',
-        basePrice: 500,
+        basePrice: 50000,
         discountPercentage: 5,
         imageUrls: [
           'https://utfs.io/f/a9a8150a-0fd8-4fa8-a30f-f11aaf90e07d-t8tglh.png',
@@ -163,7 +163,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Redragon Gamer Ashe',
         slug: 'redragon-gamer-ashe',
-        basePrice: 400,
+        basePrice: 40000,
         discountPercentage: 25,
         imageUrls: [
           'https://utfs.io/f/51bbaaa2-b3d8-49e8-b2e3-46f833218186-b14pyz.png',
@@ -182,7 +182,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech Zone Vibe 100',
         slug: 'logitech-zone-vibe-100',
-        basePrice: 750,
+        basePrice: 75000,
         discountPercentage: 10,
         imageUrls: [
           'https://utfs.io/f/e0f86a80-3156-4327-bb51-2a421e3eeabc-cuwa00.png',
@@ -194,7 +194,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech Pro X 2 Lightspeed',
         slug: 'logitech-pro-x-2-lightspeed',
-        basePrice: 1200,
+        basePrice: 120000,
         discountPercentage: 5,
         imageUrls: [
           'https://utfs.io/f/f86c9598-6782-4f91-8161-c3d9d746147a-cnu60s.png',
@@ -206,7 +206,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech Astro A30',
         slug: 'logitech-astro-a30',
-        basePrice: 1500,
+        basePrice: 150000,
         discountPercentage: 15,
         imageUrls: [
           'https://utfs.io/f/4242f20f-a15e-498f-9039-44f183847e0d-3us24m.png',
@@ -218,7 +218,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech Zone Wired Earbuds',
         slug: 'logitech-zone-wired-earbuds',
-        basePrice: 550,
+        basePrice: 55000,
         discountPercentage: 5,
         imageUrls: [
           'https://utfs.io/f/7b44e130-1bb2-4838-85ac-e8d78a402559-l6h1vy.png',
@@ -230,7 +230,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Hyperx Cloud Stinger 2',
         slug: 'hyperx-cloud-stinger-2',
-        basePrice: 250,
+        basePrice: 25000,
         discountPercentage: 0,
         imageUrls: [
           'https://utfs.io/f/0b8199d2-2cd8-4927-86e3-d10ffc364403-oxvmyz.png',
@@ -242,7 +242,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Razer Kraken X',
         slug: 'razer-kraken-x',
-        basePrice: 200,
+        basePrice: 20000,
         discountPercentage: 0,
         imageUrls: [
           'https://utfs.io/f/6c91e18d-4148-4495-955b-46281aaaaed0-pbckc3.png',
@@ -261,7 +261,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech Powerplay',
         slug: 'logitech-powerplay',
-        basePrice: 950,
+        basePrice: 95000,
         discountPercentage: 10,
         imageUrls: [
           'https://utfs.io/f/b8585eb2-bc88-4ebf-af0a-decdfb8d59fa-on5ldd.png',
@@ -273,7 +273,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech Desk Mat',
         slug: 'logitech-desk-mat',
-        basePrice: 150,
+        basePrice: 15000,
         discountPercentage: 0,
         imageUrls: [
           'https://utfs.io/f/3b387596-f854-438d-85e1-faab21e83d36-n9raei.png',
@@ -285,7 +285,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech G740',
         slug: 'logitech-g740',
-        basePrice: 200,
+        basePrice: 20000,
         discountPercentage: 5,
         imageUrls: [
           'https://utfs.io/f/dd74b5ce-8fc4-4a59-8924-35039db43a09-culmza.png',
@@ -297,7 +297,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech Mousepad Studio Series',
         slug: 'logitech-mousepad-studio-series',
-        basePrice: 250,
+        basePrice: 25000,
         discountPercentage: 15,
         imageUrls: [
           'https://utfs.io/f/36f714be-bd91-4786-a883-1ca459df92ea-k45quc.png',
@@ -309,7 +309,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Force One Skyhawk Dark',
         slug: 'force-one-skyhawk-dark',
-        basePrice: 300,
+        basePrice: 30000,
         discountPercentage: 10,
         imageUrls: [
           'https://utfs.io/f/72221936-9db3-4f7b-989e-68f47742b8da-x7k2s6.png',
@@ -321,7 +321,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Force One Skyhawk Snow',
         slug: 'force-one-skyhawk-snow',
-        basePrice: 300,
+        basePrice: 30000,
         discountPercentage: 5,
         imageUrls: [
           'https://utfs.io/f/c076401e-8850-48bd-86f1-ed183473f03b-x7tx5v.png',
@@ -340,7 +340,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Dell S2421HN',
         slug: 'dell-s2421hn',
-        basePrice: 1500,
+        basePrice: 150000,
         discountPercentage: 15,
         imageUrls: [
           'https://utfs.io/f/01157cd9-cd59-43ad-9b84-6fe5419aecb4-l17xro.png',
@@ -352,7 +352,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Dell P2422H',
         slug: 'dell-p2422h',
-        basePrice: 2000,
+        basePrice: 200000,
         discountPercentage: 5,
         imageUrls: [
           'https://utfs.io/f/b61bd487-0e18-4f87-9153-fb8c09faab66-rax9q4.png',
@@ -364,7 +364,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Dell P2723QE',
         slug: 'dell-p2723qe',
-        basePrice: 2500,
+        basePrice: 250000,
         discountPercentage: 0,
         imageUrls: [
           'https://utfs.io/f/dde7ea20-ad12-45bb-9310-008dc46897d4-60cp0c.png',
@@ -376,7 +376,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Dell S3422DWG',
         slug: 'dell-s3422dwg',
-        basePrice: 3200,
+        basePrice: 320000,
         discountPercentage: 0,
         imageUrls: [
           'https://utfs.io/f/c36e0bab-e635-4213-8f93-c48761871e80-1wl9gu.png',
@@ -388,7 +388,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Dell S3222DGM',
         slug: 'dell-s3222dgm',
-        basePrice: 3500,
+        basePrice: 350000,
         discountPercentage: 0,
         imageUrls: [
           'https://utfs.io/f/dee01030-d114-4a76-8d85-8ad6d11d5304-yi0au.png',
@@ -400,7 +400,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Dell AW2524HF',
         slug: 'dell-aw2524hf',
-        basePrice: 4200,
+        basePrice: 420000,
         discountPercentage: 10,
         imageUrls: [
           'https://utfs.io/f/faaed1da-1d16-4839-8373-7eb813e46dc8-al6r5z.png',
@@ -419,7 +419,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech Surround Sound Z607',
         slug: 'logitech-surround-sound-z607',
-        basePrice: 1200,
+        basePrice: 120000,
         discountPercentage: 5,
         imageUrls: [
           'https://utfs.io/f/8a4daee1-2182-4f70-8f26-43ee804de8f3-b5j8co.png',
@@ -431,7 +431,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Logitech Dock',
         slug: 'logitech-dock',
-        basePrice: 4500,
+        basePrice: 450000,
         discountPercentage: 15,
         imageUrls: [
           'https://utfs.io/f/fff82151-82d7-4618-9d0d-1fc96b5f8efb-cukwpp.png',
@@ -443,7 +443,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Sony SA-Z9R Speakers',
         slug: 'sony-sa-z9r-speakers',
-        basePrice: 4000,
+        basePrice: 400000,
         discountPercentage: 10,
         imageUrls: [
           'https://utfs.io/f/a4d4d15c-da43-4f54-a3b9-9487c11ed4b5-o2pxdo.png',
@@ -455,7 +455,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Sony XB43 Extra Bass',
         slug: 'sony-xb43-extra-bass',
-        basePrice: 3200,
+        basePrice: 320000,
         discountPercentage: 0,
         imageUrls: [
           'https://utfs.io/f/78383361-cc0b-4356-bbf3-043f21d5171d-gxgbj0.png',
@@ -467,7 +467,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Sony XB23 Extra Bass',
         slug: 'sony-xb23-extra-bass',
-        basePrice: 3500,
+        basePrice: 350000,
         discountPercentage: 0,
         imageUrls: [
           'https://utfs.io/f/2576317e-a26b-4586-b7ad-7477031684be-f1tve5.png',
@@ -479,7 +479,7 @@ const categories: SeedCategory[] = [
       {
         name: 'Sony HT-S200F Soundbar',
         slug: 'sony-ht-s200f-soundbar',
-        basePrice: 2500,
+        basePrice: 250000,
         discountPercentage: 0,
         imageUrls: [
           'https://utfs.io/f/5e134cd7-e4ec-40aa-ac97-cf63d1eade52-uk14e7.png',
@@ -510,7 +510,7 @@ async function main() {
           name: product.name,
           slug: product.slug,
           description,
-          basePrice: product.basePrice * 100,
+          basePrice: product.basePrice,
           discountPercentage: product.discountPercentage,
           categoryId: createdCategory.id,
           images: {
