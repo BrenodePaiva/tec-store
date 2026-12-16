@@ -9,6 +9,14 @@ import CategorySkeleton from './components/category-skeleton';
 
 export async function generateStaticParams() {
   const categories = await getCategories();
+
+  // Cache Components requires at least one param to validate the route shell at
+  // build time. On an empty catalog (e.g. CI database), prerender a placeholder
+  // that resolves to notFound until real categories exist.
+  if (categories.length === 0) {
+    return [{ slug: '__placeholder__' }];
+  }
+
   return categories.map((category) => ({ slug: category.slug }));
 }
 

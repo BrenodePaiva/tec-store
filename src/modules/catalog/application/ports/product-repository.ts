@@ -46,7 +46,7 @@ export type ProductWriteData = {
  * or an in-memory fake; the application layer only knows these methods.
  */
 export interface ProductRepository {
-  findAllActive(): Promise<Product[]>;
+  findAllActive(input?: { limit?: number }): Promise<Product[]>;
   searchActive(input: SearchActiveProductsInput): Promise<Product[]>;
   findBySlug(slug: string): Promise<ProductWithCategory | null>;
   findDiscounted(input: { limit?: number }): Promise<Product[]>;
@@ -54,9 +54,17 @@ export interface ProductRepository {
   countAdmin(filters: AdminProductFilters): Promise<number>;
   findAdmin(input: FindAdminProductsInput): Promise<AdminProduct[]>;
   findById(id: string): Promise<Product | null>;
+  findActiveByIds(ids: string[]): Promise<Product[]>;
   existsBySlug(slug: string): Promise<boolean>;
+  /**
+   * Persists the product and enqueues its Stripe sync outbox operation in the
+   * same transaction. Implementations must not leave the product mutated
+   * without a matching outbox row.
+   */
   create(input: ProductWriteData): Promise<Product>;
   update(id: string, input: ProductWriteData): Promise<Product>;
   delete(id: string): Promise<void>;
+  updateStripePriceId(id: string, stripePriceId: string): Promise<void>;
   isImageInUse(imageUrl: string): Promise<boolean>;
+  listAllImageUrls(): Promise<string[]>;
 }

@@ -1,6 +1,6 @@
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ADMIN_ORDERS_PAGE_SIZE } from '@/lib/orders';
+import { ADMIN_ORDERS_PAGE_SIZE } from '@/modules/orders';
 
 const OrdersSkeleton = () => {
   return (

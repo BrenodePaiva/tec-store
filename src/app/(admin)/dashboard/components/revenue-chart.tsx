@@ -8,7 +8,7 @@ import {
   ChartLegendContent,
   type ChartConfig,
 } from '@/components/ui/chart';
-import { formatMoney, money } from '@/shared/domain/money';
+import { formatMoney, money, moneyToMajorUnits } from '@/shared/domain/money';
 
 type RevenueChartPoint = {
   date: string;
@@ -76,8 +76,8 @@ const RevenueTooltip = ({
 const RevenueChart = ({ data }: { data: RevenueChartPoint[] }) => {
   const chartData = data.map((point) => ({
     date: point.date,
-    atual: point.currentCents / 100,
-    anterior: point.previousCents / 100,
+    atual: moneyToMajorUnits({ amount: point.currentCents, currency: 'BRL' }),
+    anterior: moneyToMajorUnits({ amount: point.previousCents, currency: 'BRL' }),
   }));
 
   return (

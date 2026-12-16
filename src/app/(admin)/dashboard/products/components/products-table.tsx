@@ -6,6 +6,7 @@ import {
   getAdminCategoryOptions,
   getAdminProducts,
   hasActiveFilters,
+  listStripeSyncOutbox,
   parseAdminProductFilters,
   parseAdminProductsPage,
 } from '@/modules/catalog';
@@ -13,6 +14,7 @@ import {
 import ProductRow from './product-row';
 import ProductsEmptyState from './products-empty-state';
 import ProductsTableHead from './products-table-head';
+import StripeSyncOutbox from './stripe-sync-outbox';
 
 const ProductsTable = async ({
   searchParams,
@@ -23,9 +25,10 @@ const ProductsTable = async ({
   const filters = parseAdminProductFilters(params);
   const page = parseAdminProductsPage(params);
 
-  const [productsPage, categories] = await Promise.all([
+  const [productsPage, categories, syncOutbox] = await Promise.all([
     getAdminProducts({ ...filters, page }),
     getAdminCategoryOptions(),
+    listStripeSyncOutbox(),
   ]);
 
   const { products, total, page: currentPage, pageSize, totalPages } = productsPage;
@@ -34,6 +37,17 @@ const ProductsTable = async ({
   return (
     <>
       <ProductsFilters categories={categories} />
+
+      <StripeSyncOutbox
+        items={syncOutbox.map((entry) => ({
+          id: entry.id,
+          productId: entry.productId,
+          operation: entry.operation,
+          status: entry.status,
+          attempts: entry.attempts,
+          lastError: entry.lastError,
+        }))}
+      />
 
       <Card className="mt-4 py-0">
         <Table>

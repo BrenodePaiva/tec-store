@@ -15,7 +15,10 @@ export type CategoryWriteData = {
 export interface CategoryRepository {
   findAll(): Promise<Category[]>;
   findBySlug(slug: string): Promise<Category | null>;
-  findWithActiveProducts(slug: string): Promise<CategoryWithProducts | null>;
+  findWithActiveProducts(
+    slug: string,
+    input?: { limit?: number },
+  ): Promise<CategoryWithProducts | null>;
   findAdminList(): Promise<AdminCategory[]>;
   findOptions(): Promise<CategoryOption[]>;
   findById(id: string): Promise<Category | null>;
@@ -25,4 +28,5 @@ export interface CategoryRepository {
   delete(id: string): Promise<void>;
   countProducts(categoryId: string): Promise<number>;
   isImageInUse(imageUrl: string): Promise<boolean>;
+  listAllImageUrls(): Promise<string[]>;
 }

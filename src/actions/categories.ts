@@ -1,10 +1,18 @@
 'use server';
 
-import { revalidatePath, updateTag } from 'next/cache';
-
 import { z } from 'zod';
 
+import { invalidateCategoryCaches } from '@/actions/_shared/cache';
+import {
+  createSlugSchema,
+  createUploadUrlSchema,
+  getFieldErrors,
+  INVALID_UPLOAD_ERROR,
+  readOptionalString,
+  toDomainFormError,
+} from '@/actions/_shared/form';
 import { requireAdmin } from '@/lib/auth-guard';
+import { logger } from '@/lib/logger';
 import {
   CATEGORY_IMAGE_CONTENT_TYPES,
   CATEGORY_IMAGE_MAX_SIZE,
@@ -16,8 +24,6 @@ import {
   type ImageCleanup,
 } from '@/modules/catalog';
 import { isDomainError } from '@/shared/domain/errors';
-
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type CategoryFormField = 'name' | 'slug' | 'description' | 'imageUrl';
 
@@ -35,12 +41,7 @@ const categoryFieldsSchema = z.object({
     .trim()
     .min(2, 'Informe ao menos 2 caracteres.')
     .max(60, 'Use no máximo 60 caracteres.'),
-  slug: z
-    .string()
-    .trim()
-    .min(2, 'Informe ao menos 2 caracteres.')
-    .max(60, 'Use no máximo 60 caracteres.')
-    .regex(SLUG_PATTERN, 'Use apenas letras minúsculas, números e hífens.'),
+  slug: createSlugSchema(60),
   description: z.string().trim().max(280, 'Use no máximo 280 caracteres.').optional(),
 });
 
@@ -52,63 +53,22 @@ const updateCategorySchema = categoryFieldsSchema.extend({
   imageUrl: z.url('Informe uma URL válida.').optional(),
 });
 
-const uploadUrlSchema = z.object({
-  fileName: z.string().trim().min(1).max(255),
-  contentType: z.enum(CATEGORY_IMAGE_CONTENT_TYPES),
-  size: z.number().int().positive().max(CATEGORY_IMAGE_MAX_SIZE),
-});
-
-function readOptionalString(value: FormDataEntryValue | null): string | undefined {
-  if (typeof value !== 'string') {
-    return undefined;
-  }
-
-  const trimmed = value.trim();
-
-  return trimmed.length > 0 ? trimmed : undefined;
-}
-
-function getFieldErrors(error: z.ZodError): Partial<Record<CategoryFormField, string>> {
-  const fieldErrors: Partial<Record<CategoryFormField, string>> = {};
-
-  for (const issue of error.issues) {
-    const field = issue.path[0];
-
-    if (typeof field === 'string' && !(field in fieldErrors)) {
-      fieldErrors[field as CategoryFormField] = issue.message;
-    }
-  }
-
-  return fieldErrors;
-}
+const uploadUrlSchema = createUploadUrlSchema(
+  CATEGORY_IMAGE_CONTENT_TYPES,
+  CATEGORY_IMAGE_MAX_SIZE,
+);
 
 function toCategoryFormError(error: unknown): CategoryFormState {
-  if (isDomainError(error)) {
-    if (error.code === 'SLUG_TAKEN') {
-      return {
-        status: 'error',
-        message: error.message,
-        fieldErrors: { slug: error.message },
-      };
-    }
-
-    if (error.code === 'IMAGE_NOT_MANAGED') {
-      return {
-        status: 'error',
-        message: 'Revise os campos destacados.',
-        fieldErrors: { imageUrl: error.message },
-      };
-    }
-
-    if (error.code === 'CATEGORY_NOT_FOUND' || error.code === 'CATEGORY_HAS_PRODUCTS') {
-      return { status: 'error', message: error.message };
-    }
-  }
-
-  return {
-    status: 'error',
-    message: 'Não foi possível salvar a categoria. Tente novamente.',
-  };
+  return toDomainFormError<CategoryFormField>(
+    error,
+    {
+      SLUG_TAKEN: { field: 'slug' },
+      IMAGE_NOT_MANAGED: { field: 'imageUrl', message: 'Revise os campos destacados.' },
+      CATEGORY_NOT_FOUND: {},
+      CATEGORY_HAS_PRODUCTS: {},
+    },
+    'Não foi possível salvar a categoria. Tente novamente.',
+  );
 }
 
 export async function createCategory(
@@ -128,20 +88,19 @@ export async function createCategory(
     return {
       status: 'error',
       message: 'Revise os campos destacados.',
-      fieldErrors: getFieldErrors(parsed.error),
+      fieldErrors: getFieldErrors<CategoryFormField>(parsed.error),
     };
   }
 
   try {
     await createCategoryUseCase(parsed.data);
   } catch (error) {
-    console.error('[categories] failed to create category', error);
+    logger.with({ flow: 'catalog' }).error('failed to create category', { error });
 
     return toCategoryFormError(error);
   }
 
-  updateTag('categories');
-  revalidatePath('/dashboard/categories');
+  invalidateCategoryCaches();
 
   return { status: 'success', message: 'Categoria criada com sucesso.' };
 }
@@ -172,7 +131,7 @@ export async function updateCategory(
     return {
       status: 'error',
       message: 'Revise os campos destacados.',
-      fieldErrors: getFieldErrors(parsed.error),
+      fieldErrors: getFieldErrors<CategoryFormField>(parsed.error),
     };
   }
 
@@ -181,17 +140,12 @@ export async function updateCategory(
   try {
     result = await updateCategoryUseCase({ id: parsedId.data, ...parsed.data });
   } catch (error) {
-    console.error('[categories] failed to update category', error);
+    logger.with({ flow: 'catalog' }).error('failed to update category', { error });
 
     return toCategoryFormError(error);
   }
 
-  updateTag('categories');
-  revalidatePath('/dashboard/categories');
-
-  if (result.slugChanged) {
-    revalidatePath('/category/[slug]', 'page');
-  }
+  invalidateCategoryCaches({ slugChanged: result.slugChanged });
 
   if (result.imageCleanup === 'failed') {
     return {
@@ -225,7 +179,7 @@ export async function deleteCategory(id: string): Promise<DeleteCategoryResult> 
   try {
     result = await deleteCategoryUseCase(parsedId.data);
   } catch (error) {
-    console.error('[categories] failed to delete category', error);
+    logger.with({ flow: 'catalog' }).error('failed to delete category', { error });
 
     if (isDomainError(error)) {
       if (error.code === 'CATEGORY_NOT_FOUND' || error.code === 'CATEGORY_HAS_PRODUCTS') {
@@ -239,9 +193,7 @@ export async function deleteCategory(id: string): Promise<DeleteCategoryResult> 
     };
   }
 
-  updateTag('categories');
-  revalidatePath('/dashboard/categories');
-  revalidatePath('/category/[slug]', 'page');
+  invalidateCategoryCaches({ slugChanged: true });
 
   return { status: 'success', imageCleanup: result.imageCleanup };
 }
@@ -256,14 +208,18 @@ export async function deleteCategoryDraftImage(publicUrl: string): Promise<{ suc
   try {
     return { success: await deleteCategoryDraftImageUseCase(publicUrl) };
   } catch (error) {
-    console.error('[categories] failed to delete draft category image', { publicUrl, error });
+    logger.with({ flow: 'catalog' }).error('failed to delete draft category image', {
+      publicUrl,
+      error,
+    });
 
     return { success: false };
   }
 }
 
 export type CreateCategoryUploadUrlResult =
-  { success: true; uploadUrl: string; publicUrl: string } | { success: false; error: string };
+  | { success: true; uploadUrl: string; fields: Record<string, string>; publicUrl: string }
+  | { success: false; error: string };
 
 export async function createCategoryUploadUrl(input: {
   fileName: string;
@@ -277,18 +233,19 @@ export async function createCategoryUploadUrl(input: {
   if (!parsed.success) {
     return {
       success: false,
-      error: 'Arquivo inválido. Envie uma imagem JPG, PNG ou WebP de até 5 MB.',
+      error: INVALID_UPLOAD_ERROR,
     };
   }
 
   try {
-    const { uploadUrl, publicUrl } = await createCategoryUploadUrlUseCase({
+    const { uploadUrl, fields, publicUrl } = await createCategoryUploadUrlUseCase({
       contentType: parsed.data.contentType,
+      size: parsed.data.size,
     });
 
-    return { success: true, uploadUrl, publicUrl };
+    return { success: true, uploadUrl, fields, publicUrl };
   } catch (error) {
-    console.error('[categories] failed to create upload URL', error);
+    logger.with({ flow: 'catalog' }).error('failed to create upload URL', { error });
 
     return {
       success: false,

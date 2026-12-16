@@ -137,10 +137,15 @@ const ProductImagesField = ({
             throw new Error(result.error);
           }
 
+          const formData = new FormData();
+          for (const [fieldName, fieldValue] of Object.entries(result.fields)) {
+            formData.append(fieldName, fieldValue);
+          }
+          formData.append('file', item.file);
+
           const response = await fetch(result.uploadUrl, {
-            method: 'PUT',
-            headers: { 'Content-Type': item.file.type },
-            body: item.file,
+            method: 'POST',
+            body: formData,
           });
 
           if (!response.ok) {

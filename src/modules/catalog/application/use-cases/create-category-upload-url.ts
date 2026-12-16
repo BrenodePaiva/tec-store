@@ -6,11 +6,12 @@ import type { CategoryUseCaseDeps } from './deps';
 
 export type CreateCategoryUploadUrlInput = {
   contentType: CategoryImageContentType;
+  size: number;
 };
 
 export async function createCategoryUploadUrl(
   { imageStorage }: Pick<CategoryUseCaseDeps, 'imageStorage'>,
   input: CreateCategoryUploadUrlInput,
 ): Promise<PresignedUpload> {
-  return imageStorage.createPresignedUpload({ contentType: input.contentType });
+  return imageStorage.createPresignedUpload(input);
 }

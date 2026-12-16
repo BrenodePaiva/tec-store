@@ -25,7 +25,7 @@ export const prismaCategoryRepository: CategoryRepository = {
     return category ? toCategory(category) : null;
   },
 
-  async findWithActiveProducts(slug) {
+  async findWithActiveProducts(slug, { limit } = {}) {
     const category = await prisma.category.findUnique({
       where: { slug },
       include: {
@@ -33,6 +33,7 @@ export const prismaCategoryRepository: CategoryRepository = {
           where: { isActive: true },
           orderBy: { createdAt: 'desc' },
           include: { images: true },
+          ...(limit ? { take: limit } : {}),
         },
       },
     });
@@ -132,5 +133,16 @@ export const prismaCategoryRepository: CategoryRepository = {
     });
 
     return category !== null;
+  },
+
+  async listAllImageUrls() {
+    const categories = await prisma.category.findMany({
+      where: { imageUrl: { not: null } },
+      select: { imageUrl: true },
+    });
+
+    return categories
+      .map((category) => category.imageUrl)
+      .filter((imageUrl): imageUrl is string => Boolean(imageUrl));
   },
 };

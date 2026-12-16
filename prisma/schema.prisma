@@ -23,7 +23,8 @@ model Product {
   name               String
   slug               String         @unique
   description        String?
-  basePrice          Decimal        @db.Decimal(10, 2)
+  /// Stored in integer centavos (BRL minor units); see shared/domain/money.ts.
+  basePrice          Int
   discountPercentage Int            @default(0)
   stock              Int            @default(0)
   isActive           Boolean        @default(true)
@@ -37,6 +38,8 @@ model Product {
   orderItems         OrderItem[]
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
+
+  @@index([stripePriceId])
 }
 
 model ProductImage {
@@ -46,6 +49,7 @@ model ProductImage {
   isPrimary Boolean @default(false)
   productId String
   product   Product @relation(fields: [productId], references: [id])
+  createdAt DateTime @default(now())
 }
 
 model User {
@@ -64,6 +68,7 @@ model User {
   reviewVotes     ReviewHelpfulVote[]
   reviewReplies   ReviewReply[]
 
+  /// Role from Better Auth admin plugin; see shared/domain/roles.ts.
   role       String?
   banned     Boolean?  @default(false)
   banReason  String?
@@ -91,11 +96,16 @@ model Order {
   userId                String
   stripeCustomerId      String
   stripeSessionId       String?     @unique
+  stripeSessionUrl      String?
   stripePaymentIntentId String?     @unique
+  idempotencyKey        String?     @unique
   amount                Int
   currency              String      @default("brl")
   status                OrderStatus @default(PENDING)
   metadata              Json?
+  paidAt                DateTime?
+  failedAt              DateTime?
+  canceledAt            DateTime?
   createdAt             DateTime    @default(now())
   updatedAt             DateTime    @updatedAt
 
@@ -107,6 +117,8 @@ model Order {
   @@index([userId])
   @@index([stripeSessionId])
   @@index([stripePaymentIntentId])
+  @@index([status, createdAt])
+  @@index([createdAt])
   @@map("orders")
 }
 
@@ -137,6 +149,41 @@ enum OrderStatus {
   FAILED
   CANCELED
   REFUNDED
+}
+
+model StripeWebhookEvent {
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now())
+
+  @@map("stripe_webhook_events")
+}
+
+enum StripeSyncOperation {
+  SYNC
+  ARCHIVE
+}
+
+enum StripeSyncStatus {
+  PENDING
+  DONE
+  FAILED
+}
+
+model StripeSyncOutbox {
+  id            String              @id @default(uuid(7))
+  productId     String
+  operation     StripeSyncOperation
+  status        StripeSyncStatus     @default(PENDING)
+  attempts      Int                 @default(0)
+  lastError     String?
+  nextAttemptAt DateTime            @default(now())
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([status, nextAttemptAt])
+  @@index([productId])
+  @@map("stripe_sync_outbox")
 }
 
 enum ReviewStatus {

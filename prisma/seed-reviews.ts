@@ -568,7 +568,7 @@ async function createPaidOrderForProduct(
   });
   if (!product) throw new Error(`Produto não encontrado: ${productId}`);
 
-  const unitPrice = Math.round(Number(product.basePrice) * 100);
+  const unitPrice = product.basePrice;
   const discountPercentage = product.discountPercentage;
   const primaryImage = product.images.find((image) => image.isPrimary) ?? product.images[0];
 

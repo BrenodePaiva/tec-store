@@ -6,11 +6,12 @@ import type { ProductUseCaseDeps } from './create-product';
 
 export type CreateProductUploadUrlInput = {
   contentType: ImageContentType;
+  size: number;
 };
 
 export async function createProductUploadUrl(
   { imageStorage }: Pick<ProductUseCaseDeps, 'imageStorage'>,
   input: CreateProductUploadUrlInput,
 ): Promise<PresignedUpload> {
-  return imageStorage.createPresignedUpload({ contentType: input.contentType });
+  return imageStorage.createPresignedUpload(input);
 }

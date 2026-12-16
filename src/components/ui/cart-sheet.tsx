@@ -6,7 +6,7 @@ import Image from 'next/image';
 
 import { MinusIcon, PlusIcon, ShoppingCartIcon, Trash2Icon } from 'lucide-react';
 
-import { createCheckoutSession } from '@/actions/checkout';
+import { createCheckoutSession, type CheckoutErrorCode } from '@/actions/checkout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -26,6 +26,15 @@ import { formatMoney } from '@/shared/domain/money';
 
 type CartSheetProps = {
   className?: string;
+};
+
+const CHECKOUT_ERROR_TITLES: Record<CheckoutErrorCode, string> = {
+  UNAUTHENTICATED: 'Faça login para finalizar a compra',
+  INVALID_CART: 'Revise o carrinho',
+  EMPTY_CART: 'Seu carrinho está vazio',
+  INSUFFICIENT_STOCK: 'Estoque insuficiente',
+  PRODUCT_UNAVAILABLE: 'Produto indisponível',
+  CHECKOUT_FAILED: 'Não foi possível iniciar o checkout',
 };
 
 const CartSheet = ({ className }: CartSheetProps) => {
@@ -69,15 +78,22 @@ const CartSheet = ({ className }: CartSheetProps) => {
         quantity: item.quantity,
       }));
 
-      const { url } = await createCheckoutSession({
+      const result = await createCheckoutSession({
         items: checkoutItems,
-        successUrl: `${window.location.origin}/checkout/success`,
-        cancelUrl: `${window.location.origin}/checkout/cancel`,
+        idempotencyKey: crypto.randomUUID(),
       });
 
-      if (url) {
-        window.location.href = url;
+      if ('error' in result) {
+        toast.add({
+          title: CHECKOUT_ERROR_TITLES[result.code],
+          description: result.error,
+          type: 'error',
+          timeout: 5000,
+        });
+        return;
       }
+
+      window.location.href = result.url;
     } catch (err) {
       toast.add({
         title: 'Erro ao criar checkout',

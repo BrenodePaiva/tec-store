@@ -55,8 +55,14 @@ export const multiplyMoney = (value: Money, factor: number): Money => {
 export const sumMoney = (values: readonly Money[], currency: Currency = DEFAULT_CURRENCY): Money =>
   values.reduce((total, value) => addMoney(total, value), zeroMoney(currency));
 
+export const moneyToMajorUnits = (value: Money): number => value.amount / 100;
+
+/** Formats integer cents for masked decimal inputs such as `19990` -> `199,90`. */
+export const formatMoneyInput = (value: Money): string =>
+  (value.amount / 100).toFixed(2).replace('.', ',');
+
 export const formatMoney = (value: Money, locale = 'pt-BR'): string =>
-  (value.amount / 100).toLocaleString(locale, {
+  moneyToMajorUnits(value).toLocaleString(locale, {
     style: 'currency',
     currency: value.currency,
   });

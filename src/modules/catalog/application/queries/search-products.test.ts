@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import {
+  SEARCH_DEFAULT_LIMIT,
+  SEARCH_MAX_LIMIT,
+  SEARCH_MAX_QUERY_LENGTH,
+} from '@/modules/catalog/domain/search';
+
 import { createInMemoryProductRepository, makeProduct } from '../testing/fakes';
 
 import { searchProducts } from './search-products';
@@ -91,5 +97,49 @@ describe('searchProducts', () => {
     );
 
     expect(results.map((product) => product.slug)).toEqual(['mouse-gamer-rgb']);
+  });
+
+  it('uses a default result limit and caps excessive limit values', async () => {
+    const manyProducts = Array.from({ length: SEARCH_MAX_LIMIT + 10 }, (_, index) =>
+      makeProduct({
+        id: `mouse-${index}`,
+        name: `Mouse ${index}`,
+        slug: `mouse-${index}`,
+      }),
+    );
+    const { repository } = createInMemoryProductRepository(manyProducts);
+
+    const defaultResults = await searchProducts(
+      { productRepository: repository },
+      { query: 'mouse' },
+    );
+    const cappedResults = await searchProducts(
+      { productRepository: repository },
+      { query: 'mouse', limit: 999 },
+    );
+
+    expect(defaultResults).toHaveLength(SEARCH_DEFAULT_LIMIT);
+    expect(cappedResults).toHaveLength(SEARCH_MAX_LIMIT);
+  });
+
+  it('normalizes and bounds the query before calling the repository', async () => {
+    const { repository } = setup();
+    let receivedQuery = '';
+    let receivedLimit: number | undefined;
+
+    repository.searchActive = async ({ query, limit }) => {
+      receivedQuery = query;
+      receivedLimit = limit;
+      return [];
+    };
+
+    await searchProducts(
+      { productRepository: repository },
+      { query: `  ${'A'.repeat(SEARCH_MAX_QUERY_LENGTH + 20)}   ` },
+    );
+
+    expect(receivedQuery).toBe('a'.repeat(SEARCH_MAX_QUERY_LENGTH));
+    expect(receivedQuery).toHaveLength(SEARCH_MAX_QUERY_LENGTH);
+    expect(receivedLimit).toBe(SEARCH_DEFAULT_LIMIT);
   });
 });

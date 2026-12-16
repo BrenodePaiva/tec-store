@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   addMoney,
   formatMoney,
+  formatMoneyInput,
   money,
+  moneyToMajorUnits,
   multiplyMoney,
   parseBrlToCents,
   subtractMoney,
@@ -70,5 +72,11 @@ describe('parseBrlToCents', () => {
     expect(parseBrlToCents('abc')).toBeNull();
     expect(parseBrlToCents('-10')).toBeNull();
     expect(parseBrlToCents('10,999')).toBeNull();
+  });
+
+  it('provides display helpers for inputs and charts without changing cents', () => {
+    expect(formatMoneyInput(money(19990))).toBe('199,90');
+    expect(formatMoneyInput(money(5))).toBe('0,05');
+    expect(moneyToMajorUnits(money(19990))).toBe(199.9);
   });
 });

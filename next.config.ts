@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 
 import path from 'node:path';
 
+import { parseAssetEnv } from './src/lib/env';
+
 type ImageRemotePattern = {
   protocol: 'http' | 'https';
   hostname: string;
@@ -10,9 +12,10 @@ type ImageRemotePattern = {
 
 const imageRemotePatterns: ImageRemotePattern[] = [{ protocol: 'https', hostname: 'utfs.io' }];
 
-const s3PublicBaseUrl = process.env.AWS_S3_PUBLIC_BASE_URL?.trim();
-const s3Bucket = process.env.AWS_S3_BUCKET?.trim();
-const s3Region = process.env.AWS_REGION?.trim();
+const assetEnv = parseAssetEnv(process.env);
+const s3PublicBaseUrl = assetEnv.AWS_S3_PUBLIC_BASE_URL;
+const s3Bucket = assetEnv.AWS_S3_BUCKET;
+const s3Region = assetEnv.AWS_REGION;
 
 if (s3PublicBaseUrl) {
   try {

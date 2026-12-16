@@ -11,9 +11,9 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { formatPrice } from '@/lib/format-price';
-import type { AdminOrder } from '@/lib/order-status';
-import { statusLabels, statusVariant } from '@/lib/order-status';
+import type { AdminOrder } from '@/modules/orders/domain';
+import { statusLabels, statusVariant } from '@/modules/orders/domain';
+import { formatMoney } from '@/shared/domain/money';
 
 const OrderList = ({ orders, hasFilters }: { orders: AdminOrder[]; hasFilters?: boolean }) => {
   if (orders.length === 0) {
@@ -46,7 +46,7 @@ const OrderList = ({ orders, hasFilters }: { orders: AdminOrder[]; hasFilters?: 
                   <Badge variant={statusVariant[order.status] ?? 'outline'}>
                     {statusLabels[order.status] ?? order.status}
                   </Badge>
-                  <span className="font-semibold">{formatPrice(order.amount)}</span>
+                  <span className="font-semibold">{formatMoney(order.amount)}</span>
                 </div>
               </div>
             </AccordionTrigger>
@@ -73,11 +73,11 @@ const OrderList = ({ orders, hasFilters }: { orders: AdminOrder[]; hasFilters?: 
                             ` · ${item.discountPercentage}% de desconto`}
                         </p>
                         <span className="xm:hidden block text-sm font-medium">
-                          {formatPrice(item.subtotal)}
+                          {formatMoney(item.subtotal)}
                         </span>
                       </div>
                       <span className="xm:block hidden text-sm font-medium">
-                        {formatPrice(item.subtotal)}
+                        {formatMoney(item.subtotal)}
                       </span>
                     </li>
                     <Separator />

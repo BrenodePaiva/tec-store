@@ -16,8 +16,8 @@ import {
   createComboboxItems,
 } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
-import { statusLabels } from '@/lib/order-status';
 import { cn } from '@/lib/utils';
+import { statusLabels } from '@/modules/orders/domain';
 
 const STATUS_OPTIONS = [
   { value: '', label: 'Todos os status' },

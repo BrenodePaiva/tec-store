@@ -9,8 +9,6 @@ import type {
 } from '@/modules/catalog/domain';
 import { money, type Money } from '@/shared/domain/money';
 
-type DecimalLike = Prisma.Decimal | number | string;
-
 type ProductRecord = Prisma.ProductGetPayload<{ include: { images: true } }>;
 type ProductWithCategoryRecord = Prisma.ProductGetPayload<{
   include: { images: true; category: true };
@@ -23,11 +21,8 @@ type AdminCategoryRecord = Prisma.CategoryGetPayload<{
   include: { _count: { select: { products: true } } };
 }>;
 
-/** Prisma stores BRL as `Decimal`; the domain works with integer cents. */
-export const toMoney = (value: DecimalLike): Money => money(Math.round(Number(value) * 100));
-
-/** Integer cents to the fixed-point string Prisma expects for `Decimal`. */
-export const toDecimal = (value: Money): string => (value.amount / 100).toFixed(2);
+/** Prisma stores product prices as integer centavos; the domain uses Money. */
+export const toMoney = (value: number): Money => money(value);
 
 const toProductImage = (image: ProductRecord['images'][number]): ProductImage => ({
   id: image.id,

@@ -120,10 +120,15 @@ const CategoryImageUpload = ({
         throw new Error(result.error);
       }
 
+      const formData = new FormData();
+      for (const [fieldName, fieldValue] of Object.entries(result.fields)) {
+        formData.append(fieldName, fieldValue);
+      }
+      formData.append('file', file);
+
       const response = await fetch(result.uploadUrl, {
-        method: 'PUT',
-        headers: { 'Content-Type': file.type },
-        body: file,
+        method: 'POST',
+        body: formData,
       });
 
       if (!response.ok) {

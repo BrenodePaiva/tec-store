@@ -1,16 +1,27 @@
 'use server';
 
-import { revalidatePath, updateTag } from 'next/cache';
+import { after } from 'next/server';
 
 import { z } from 'zod';
 
+import { invalidateProductCaches } from '@/actions/_shared/cache';
+import {
+  createSlugSchema,
+  createUploadUrlSchema,
+  getFieldErrors,
+  INVALID_UPLOAD_ERROR,
+  readOptionalString,
+  toDomainFormError,
+  toFormNumber,
+} from '@/actions/_shared/form';
 import { requireAdmin } from '@/lib/auth-guard';
-import { archiveProductInStripe, syncProductToStripe } from '@/lib/stripe-sync';
+import { logger } from '@/lib/logger';
 import {
   IMAGE_CONTENT_TYPES,
   IMAGE_MAX_SIZE,
   PRODUCT_MAX_IMAGES,
   createProduct as createProductUseCase,
+  processStripeSyncOutbox,
   createProductUploadUrl as createProductUploadUrlUseCase,
   deleteProduct as deleteProductUseCase,
   deleteProductDraftImage as deleteProductDraftImageUseCase,
@@ -19,8 +30,6 @@ import {
 } from '@/modules/catalog';
 import { isDomainError } from '@/shared/domain/errors';
 import { money, parseBrlToCents } from '@/shared/domain/money';
-
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type ProductFormField =
   | 'name'
@@ -55,16 +64,6 @@ const productImagesSchema = z
     'Defina apenas uma imagem como principal.',
   );
 
-const toFormNumber = (value: unknown) => {
-  if (typeof value !== 'string') {
-    return value;
-  }
-
-  const trimmed = value.trim();
-
-  return trimmed === '' ? undefined : Number(trimmed.replace(',', '.'));
-};
-
 const discountPercentageSchema = z.preprocess(
   toFormNumber,
   z
@@ -88,12 +87,7 @@ const productFieldsSchema = z.object({
     .trim()
     .min(2, 'Informe ao menos 2 caracteres.')
     .max(100, 'Use no máximo 100 caracteres.'),
-  slug: z
-    .string()
-    .trim()
-    .min(2, 'Informe ao menos 2 caracteres.')
-    .max(100, 'Use no máximo 100 caracteres.')
-    .regex(SLUG_PATTERN, 'Use apenas letras minúsculas, números e hífens.'),
+  slug: createSlugSchema(100),
   description: z.string().trim().max(2000, 'Use no máximo 2000 caracteres.').optional(),
   basePrice: z
     .string()
@@ -114,21 +108,7 @@ const updateProductSchema = productFieldsSchema.extend({
   id: z.uuid('Produto inválido. Feche o formulário e tente novamente.'),
 });
 
-const uploadUrlSchema = z.object({
-  fileName: z.string().trim().min(1).max(255),
-  contentType: z.enum(IMAGE_CONTENT_TYPES),
-  size: z.number().int().positive().max(IMAGE_MAX_SIZE),
-});
-
-function readOptionalString(value: FormDataEntryValue | null): string | undefined {
-  if (typeof value !== 'string') {
-    return undefined;
-  }
-
-  const trimmed = value.trim();
-
-  return trimmed.length > 0 ? trimmed : undefined;
-}
+const uploadUrlSchema = createUploadUrlSchema(IMAGE_CONTENT_TYPES, IMAGE_MAX_SIZE);
 
 function readImagesField(value: FormDataEntryValue | null): unknown[] | null {
   if (typeof value !== 'string' || value.length === 0) {
@@ -144,55 +124,32 @@ function readImagesField(value: FormDataEntryValue | null): unknown[] | null {
   }
 }
 
-function getFieldErrors(error: z.ZodError): Partial<Record<ProductFormField, string>> {
-  const fieldErrors: Partial<Record<ProductFormField, string>> = {};
-
-  for (const issue of error.issues) {
-    const field = issue.path[0];
-
-    if (typeof field === 'string' && !(field in fieldErrors)) {
-      fieldErrors[field as ProductFormField] = issue.message;
-    }
-  }
-
-  return fieldErrors;
+function toProductFormError(error: unknown): ProductFormState {
+  return toDomainFormError<ProductFormField>(
+    error,
+    {
+      SLUG_TAKEN: { field: 'slug' },
+      CATEGORY_NOT_FOUND: { field: 'categoryId' },
+      PRODUCT_NOT_FOUND: {},
+      IMAGE_NOT_MANAGED: { field: 'images', message: 'Revise os campos destacados.' },
+      INVALID_PRODUCT_DATA: { field: 'images', message: 'Revise os campos destacados.' },
+    },
+    'Não foi possível salvar o produto. Tente novamente.',
+  );
 }
 
-function toProductFormError(error: unknown): ProductFormState {
-  if (isDomainError(error)) {
-    if (error.code === 'SLUG_TAKEN') {
-      return {
-        status: 'error',
-        message: error.message,
-        fieldErrors: { slug: error.message },
-      };
+function scheduleStripeSync(productId: string, action: string) {
+  after(async () => {
+    try {
+      await processStripeSyncOutbox({ productId });
+    } catch (error) {
+      logger.with({ flow: 'catalog' }).error('failed to process Stripe sync outbox after action', {
+        action,
+        productId,
+        error,
+      });
     }
-
-    if (error.code === 'CATEGORY_NOT_FOUND') {
-      return {
-        status: 'error',
-        message: error.message,
-        fieldErrors: { categoryId: error.message },
-      };
-    }
-
-    if (error.code === 'PRODUCT_NOT_FOUND') {
-      return { status: 'error', message: error.message };
-    }
-
-    if (error.code === 'IMAGE_NOT_MANAGED' || error.code === 'INVALID_PRODUCT_DATA') {
-      return {
-        status: 'error',
-        message: 'Revise os campos destacados.',
-        fieldErrors: { images: error.message },
-      };
-    }
-  }
-
-  return {
-    status: 'error',
-    message: 'Não foi possível salvar o produto. Tente novamente.',
-  };
+  });
 }
 
 export async function createProduct(
@@ -227,7 +184,7 @@ export async function createProduct(
     return {
       status: 'error',
       message: 'Revise os campos destacados.',
-      fieldErrors: getFieldErrors(parsed.error),
+      fieldErrors: getFieldErrors<ProductFormField>(parsed.error),
     };
   }
 
@@ -260,33 +217,14 @@ export async function createProduct(
       })),
     });
   } catch (error) {
-    console.error('[products] failed to create product', error);
+    logger.with({ flow: 'catalog' }).error('failed to create product', { error });
 
     return toProductFormError(error);
   }
 
-  updateTag('products');
-  updateTag('categories');
-  revalidatePath('/dashboard/products');
-  revalidatePath('/');
-  revalidatePath('/category/[slug]', 'page');
-  revalidatePath('/product/[slug]', 'page');
+  invalidateProductCaches();
 
-  try {
-    await syncProductToStripe(product.id);
-  } catch (error) {
-    console.error('[products] failed to sync product with Stripe', {
-      productId: product.id,
-      error,
-    });
-
-    return {
-      status: 'success',
-      message: 'Produto criado com sucesso.',
-      warning:
-        'O produto foi criado, mas não foi possível sincronizá-lo com o Stripe. Sincronize novamente mais tarde.',
-    };
-  }
+  scheduleStripeSync(product.id, 'create');
 
   return { status: 'success', message: 'Produto criado com sucesso.' };
 }
@@ -324,7 +262,7 @@ export async function updateProduct(
     return {
       status: 'error',
       message: 'Revise os campos destacados.',
-      fieldErrors: getFieldErrors(parsed.error),
+      fieldErrors: getFieldErrors<ProductFormField>(parsed.error),
     };
   }
 
@@ -358,17 +296,12 @@ export async function updateProduct(
       })),
     });
   } catch (error) {
-    console.error('[products] failed to update product', error);
+    logger.with({ flow: 'catalog' }).error('failed to update product', { error });
 
     return toProductFormError(error);
   }
 
-  updateTag('products');
-  updateTag('categories');
-  revalidatePath('/dashboard/products');
-  revalidatePath('/');
-  revalidatePath('/category/[slug]', 'page');
-  revalidatePath('/product/[slug]', 'page');
+  invalidateProductCaches();
 
   const warnings: string[] = [];
 
@@ -378,18 +311,7 @@ export async function updateProduct(
     );
   }
 
-  try {
-    await syncProductToStripe(result.product.id);
-  } catch (error) {
-    console.error('[products] failed to sync product with Stripe', {
-      productId: result.product.id,
-      error,
-    });
-
-    warnings.push(
-      'O produto foi atualizado, mas não foi possível sincronizá-lo com o Stripe. Sincronize novamente mais tarde.',
-    );
-  }
+  scheduleStripeSync(result.product.id, 'update');
 
   return {
     status: 'success',
@@ -419,7 +341,7 @@ export async function deleteProduct(id: string): Promise<DeleteProductResult> {
   try {
     result = await deleteProductUseCase(parsedId.data);
   } catch (error) {
-    console.error('[products] failed to delete product', error);
+    logger.with({ flow: 'catalog' }).error('failed to delete product', { error });
 
     if (isDomainError(error) && error.code === 'PRODUCT_NOT_FOUND') {
       return { status: 'error', message: error.message };
@@ -431,13 +353,7 @@ export async function deleteProduct(id: string): Promise<DeleteProductResult> {
     };
   }
 
-  updateTag('products');
-  updateTag('categories');
-  revalidatePath('/dashboard/products');
-  revalidatePath('/dashboard/categories');
-  revalidatePath('/');
-  revalidatePath('/category/[slug]', 'page');
-  revalidatePath('/product/[slug]', 'page');
+  invalidateProductCaches({ includeCategoriesDashboard: true });
 
   const warnings: string[] = [];
 
@@ -447,18 +363,7 @@ export async function deleteProduct(id: string): Promise<DeleteProductResult> {
     );
   }
 
-  try {
-    await archiveProductInStripe(parsedId.data);
-  } catch (error) {
-    console.error('[products] failed to archive product in Stripe', {
-      productId: parsedId.data,
-      error,
-    });
-
-    warnings.push(
-      'O produto foi excluído, mas não foi possível arquivá-lo no Stripe. Arquive-o manualmente no painel do Stripe.',
-    );
-  }
+  scheduleStripeSync(parsedId.data, 'delete');
 
   return {
     status: 'success',
@@ -477,14 +382,18 @@ export async function deleteProductDraftImage(publicUrl: string): Promise<{ succ
   try {
     return { success: await deleteProductDraftImageUseCase(publicUrl) };
   } catch (error) {
-    console.error('[products] failed to delete draft product image', { publicUrl, error });
+    logger.with({ flow: 'catalog' }).error('failed to delete draft product image', {
+      publicUrl,
+      error,
+    });
 
     return { success: false };
   }
 }
 
 export type CreateProductUploadUrlResult =
-  { success: true; uploadUrl: string; publicUrl: string } | { success: false; error: string };
+  | { success: true; uploadUrl: string; fields: Record<string, string>; publicUrl: string }
+  | { success: false; error: string };
 
 export async function createProductUploadUrl(input: {
   fileName: string;
@@ -498,18 +407,19 @@ export async function createProductUploadUrl(input: {
   if (!parsed.success) {
     return {
       success: false,
-      error: 'Arquivo inválido. Envie uma imagem JPG, PNG ou WebP de até 5 MB.',
+      error: INVALID_UPLOAD_ERROR,
     };
   }
 
   try {
-    const { uploadUrl, publicUrl } = await createProductUploadUrlUseCase({
+    const { uploadUrl, fields, publicUrl } = await createProductUploadUrlUseCase({
       contentType: parsed.data.contentType,
+      size: parsed.data.size,
     });
 
-    return { success: true, uploadUrl, publicUrl };
+    return { success: true, uploadUrl, fields, publicUrl };
   } catch (error) {
-    console.error('[products] failed to create upload URL', error);
+    logger.with({ flow: 'catalog' }).error('failed to create upload URL', { error });
 
     return {
       success: false,
