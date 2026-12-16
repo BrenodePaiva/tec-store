@@ -30,5 +30,21 @@ declare namespace NodeJS {
     AWS_S3_UPLOAD_PREFIX?: string;
     // # Optional public base URL (CloudFront/custom domain). Falls back to the bucket URL.
     AWS_S3_PUBLIC_BASE_URL?: string;
+
+    // # -----------------------------------------------------------------------------
+    // # GitHub Actions — deploy na Vercel e crons (referência)
+    // # Estes valores NÃO são validados nem lidos pela aplicação em runtime: configure
+    // # em Settings → Secrets and variables → Actions no repositório do GitHub
+    // # (VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID, DATABASE_URL e CRON_SECRET
+    // # como secrets; PROD_URL como variable).
+    // # -----------------------------------------------------------------------------
+    // # Token da Vercel CLI (https://vercel.com/account/tokens) — secret
+    VERCEL_TOKEN: string;
+    // # IDs do projeto Vercel (veja .vercel/project.json após `vercel link`) — secrets
+    VERCEL_ORG_ID: string;
+    VERCEL_PROJECT_ID: string;
+
+    // # URL pública da loja chamada pelo workflow de crons — variable PROD_URL
+    PROD_URL: string;
   }
 }
