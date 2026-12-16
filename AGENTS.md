@@ -69,7 +69,7 @@
 ## Storage, env & observability
 
 - S3 uploads use presigned POST with policy enforcing max 5 MB and allowed `image/*` content types. Actions return `{ uploadUrl, fields, publicUrl }`; clients submit FormData to the URL. Orphan uploads >24h are cleaned by cron. See `docs/adr/0008-uploads-s3-e-limpeza.md`.
-- Server env is accessed through `getServerEnv()`/`env` from `src/lib/env.ts` (Zod-validated); new variables must be added there, to `.env.example`, and to `.github/workflows/ci.yml`. `APP_URL` is optional and falls back to `BETTER_AUTH_URL` for Stripe return URLs; `CRON_SECRET` must be set for cron routes.
+- Server env is accessed through `getServerEnv()`/`env` from `src/lib/env.ts` (Zod-validated); new variables must be added there, to `.env.example`, and to `.github/workflows/deploy.yml`. `APP_URL` is optional and falls back to `BETTER_AUTH_URL` for Stripe return URLs; `CRON_SECRET` must be set for cron routes.
 - Logs use `logger` from `src/lib/logger.ts` (JSON with `flow` context; `setErrorReporter` hooks external reporters). Never log PII or full Stripe payloads. See `docs/runbook.md` for monitored flows and incident SQL.
 
 ## UI and Design

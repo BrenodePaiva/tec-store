@@ -14,8 +14,10 @@ qualidade nem testes de integração/E2E dos fluxos críticos.
   Sentry/OTel). IDs são permitidos; nunca logar e-mail, cartão ou payload completo.
 - `docs/runbook.md` documenta flows, consultas SQL de monitoramento e respostas a
   incidentes de webhook, pedidos pendentes, outbox e cleanup.
-- O CI (`GitHub Actions`) roda `npm ci`, `prisma migrate deploy` em Postgres 16 de
-  serviço, `lint`, `typecheck`, `test:coverage` e `build`, publicando cobertura.
+- O gate de qualidade (GitHub Actions, job `verify` do workflow de deploy) roda
+  `npm ci`, `prisma migrate deploy` em Postgres 16 de serviço, `lint`,
+  `typecheck` e `test:coverage` a cada push na `main` (sem publicar artefato de
+  cobertura); não há workflow separado de CI nem execução em push na `develop`.
 - Vitest usa `environment: 'node'` com testes colocados; use cases usam fakes em
   memória de cada módulo (`application/testing`) sem banco/rede. Cobertura mínima
   global e por camada (`domain` 85%, `application` 80%) é imposta por

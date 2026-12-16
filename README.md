@@ -218,10 +218,11 @@ primeira leitura com a lista de variáveis inválidas. Consulte `.env.example`.
   E2E_BASE_URL=https://preview.exemplo.com npm run test:e2e
   ```
 
-- **CI**: `.github/workflows/ci.yml` sobe PostgreSQL 16, aplica migrações e roda
-  lint, typecheck, cobertura e build em cada push/PR.
-- **Deploy**: `.github/workflows/deploy.yml` roda os mesmos gates de qualidade na
-  `main` e publica na Vercel (ver "Migrações e deploy" abaixo).
+- **CI/Deploy**: `.github/workflows/deploy.yml` roda o gate de qualidade na
+  `main` (PostgreSQL 16 de serviço, `prisma migrate deploy`, lint, typecheck e
+  `test:coverage`) e depois publica na Vercel (ver "Migrações e deploy" abaixo).
+  Push na `develop` não dispara workflow; rode localmente `npm run lint`,
+  `npm run typecheck` e `npm test` antes do merge.
 
 ### Resumo das três URLs de banco
 
