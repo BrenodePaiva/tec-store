@@ -21,11 +21,10 @@
     "prepare": "husky",
     "seed:demo": "tsx prisma/seed-reviews.ts && tsx prisma/seed-orders.ts",
     "stripe:listen": "stripe listen --all-snapshot --forward-to localhost:3000/api/stripe/webhook",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "tsx scripts/e2e.ts",
-    "test:e2e:only": "playwright test",
-    "postinstall": "prisma generate"
+    "test:e2e:only": "playwright test"
   },
   "lint-staged": {
     "*.{ts,tsx,mjs,js,jsx}": [

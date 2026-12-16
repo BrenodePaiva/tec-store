@@ -13,7 +13,7 @@
 - `npm run dev` / `npm run build` / `npm start`
 - `npm run lint` / `npm run lint:fix`
 - `npm run format` / `npm run format:check`
-- `npm run typecheck` (`tsc --noEmit`) — on a fresh clone run `npm run dev` or `npm run build` first so Next generates `next-env.d.ts` and `.next/types`; `PageProps`/`LayoutProps` are global generated types.
+- `npm run typecheck` (`next typegen` + `tsc --noEmit`; gera `next-env.d.ts` e `.next/types`, onde ficam os tipos globais `PageProps`/`LayoutProps`)
 - `npm test` (`vitest run`) / `npm run test:watch` / `npm run test:coverage` (thresholds enforced)
 - `npm run test:e2e` (full E2E flow: reset → seed → build → Playwright on port 3100; requires Docker container `postgres-test` on port 5433)
 - `npm run test:e2e:only` (just Playwright; database/build must already be prepared or use `E2E_BASE_URL`)

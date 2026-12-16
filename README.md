@@ -157,7 +157,7 @@ primeira leitura com a lista de variáveis inválidas. Consulte `.env.example`.
 | `npm start`                 | Servidor de produção                                                                |
 | `npm run lint`              | ESLint (inclui fronteiras de módulos)                                               |
 | `npm run lint:fix`          | ESLint com correção automática                                                      |
-| `npm run typecheck`         | `tsc --noEmit`                                                                      |
+| `npm run typecheck`         | `next typegen` + `tsc --noEmit`                                                     |
 | `npm run format`            | Prettier em todo o repositório                                                      |
 | `npm test`                  | Vitest (unitários)                                                                  |
 | `npm run test:watch`        | Vitest em modo watch                                                                |
